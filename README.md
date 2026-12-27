@@ -111,9 +111,12 @@ To see your books, sign in with your Hardcover account:
 2. Approve the access. Bookline can only read your library, not change it.
 3. The browser returns to Bookline, which fetches your books.
 
+The debug build is a separate app named Bookline Debug, so you can install it next to the production
+app. It has its own books and sign-in.
+
 To publish your own version with another application ID, register it at Hardcover with the redirect
-URI `<application ID>:/oauth/callback`, and change the client ID and the redirect URI in
-`HardcoverAuth` and the manifest.
+URIs `<application ID>:/oauth/callback` and `<application ID>.debug:/oauth/callback`, and change the
+client ID in `HardcoverAuth`.
 
 ## 🗂️ Project Structure
 

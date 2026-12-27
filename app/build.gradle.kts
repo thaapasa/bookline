@@ -38,6 +38,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Lets the debug build be installed next to the production app.
+            applicationIdSuffix = ".debug"
+        }
         release {
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true

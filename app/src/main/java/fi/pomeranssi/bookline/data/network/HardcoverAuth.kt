@@ -1,5 +1,6 @@
 package fi.pomeranssi.bookline.data.network
 
+import fi.pomeranssi.bookline.BuildConfig
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.net.HttpURLConnection
@@ -204,8 +205,11 @@ private val base64Url = Base64.getUrlEncoder().withoutPadding()
 /** Identifies Bookline to Hardcover. An app on a device can't keep a secret, so this is public. */
 private const val CLIENT_ID = "e2d31d2b-db0f-468c-9482-e17ce0ff9935"
 
-/** Must be the same as in the registration at Hardcover, and the manifest has the scheme. */
-internal const val REDIRECT_URI = "fi.pomeranssi.bookline:/oauth/callback"
+/**
+ * The debug build has its own address, so that the browser returns to the right app. The registration
+ * at Hardcover must have both, and the manifest has the scheme.
+ */
+internal const val REDIRECT_URI = "${BuildConfig.APPLICATION_ID}:/oauth/callback"
 
 private const val AUTHORIZE_URL = "https://hardcover.app/oauth2/authorize"
 private const val ISSUER = "https://api.hardcover.app"

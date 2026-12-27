@@ -1,5 +1,6 @@
 package fi.pomeranssi.bookline.data.network
 
+import fi.pomeranssi.bookline.BuildConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
@@ -16,7 +17,7 @@ class HardcoverAuthTest {
         val url = pending.authorizationUrl()
         assertTrue(url.startsWith("https://hardcover.app/oauth2/authorize?response_type=code&"))
         assertTrue("code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&" in url)
-        assertTrue("redirect_uri=fi.pomeranssi.bookline%3A%2Foauth%2Fcallback&" in url)
+        assertTrue("redirect_uri=${BuildConfig.APPLICATION_ID}%3A%2Foauth%2Fcallback&" in url)
         assertTrue("scope=read%3Acatalog+read%3Alibrary+" in url)
         assertTrue(pending.verifier !in url)
     }
@@ -40,7 +41,7 @@ class HardcoverAuthTest {
         assertNull(answerTo("code=a&state=other&iss=https%3A%2F%2Fapi.hardcover.app"))
         assertNull(answerTo("error=access_denied"))
         assertNull(answerTo("code=%zz&state=state-1"))
-        assertNull(parseSignInAnswer("fi.pomeranssi.bookline:/other?code=a&state=state-1", pending))
+        assertNull(parseSignInAnswer("${BuildConfig.APPLICATION_ID}:/other?code=a&state=state-1", pending))
         assertNull(parseSignInAnswer(REDIRECT_URI, pending))
     }
 

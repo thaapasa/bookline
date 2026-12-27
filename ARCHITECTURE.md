@@ -150,7 +150,8 @@ The app uses the [OAuth authorization code flow with PKCE](https://docs.hardcove
 1. The app saves a random state and verifier, and opens the sign-in page in the browser. It asks for
    a browser, because the Android app of Hardcover also opens links to the site.
 2. Hardcover sends the browser to `fi.pomeranssi.bookline:/oauth/callback`, which opens
-   `MainActivity`. Any app can open that address, so the app ignores one without the saved state.
+   `MainActivity`. The debug build uses the scheme `fi.pomeranssi.bookline.debug`. Any app can open
+   that address, so the app ignores one without the saved state.
 3. The app trades the code for an access token, which lasts a week, and a refresh token, which lasts
    six months.
 

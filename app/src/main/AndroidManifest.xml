@@ -34,7 +34,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="fi.pomeranssi.bookline" />
+                <data android:scheme="${applicationId}" />
             </intent-filter>
         </activity>
     </application>
