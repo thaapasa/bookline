@@ -4,18 +4,19 @@
 
 ## Project
 
-Bookline: single-module Android app (Kotlin + Jetpack Compose) that fetches a Goodreads RSS feed and
-renders the library as a timeline. Personal prototype, single professional developer.
+Bookline: single-module Android app (Kotlin + Jetpack Compose) that fetches the user's library from
+the Hardcover GraphQL API and renders it as a timeline. Personal prototype, single professional
+developer.
 
 - Package: `fi.pomeranssi.bookline`
 - Min SDK 28, target SDK 37, Java 17 source and target level, Gradle 9 (Kotlin DSL) on JDK 21.
 
 ## Authoritative docs
 
-- `ARCHITECTURE.md`: package layout, data flow, sync safety, to-read sort overrides. Always consult
-  for current layout. Update when packages or significant components change.
+- `ARCHITECTURE.md`: package layout, data flow, sync safety. Always consult for current layout.
+  Update when packages or significant components change.
 - `README.md`: user-facing feature list. Update when user-visible features change.
-- `docs/PUBLICATION.md`: Google Play release checklist, and the Goodreads terms and trademark rules
+- `docs/PUBLICATION.md`: Google Play release checklist, and the Hardcover terms and trademark rules
   that the app follows.
 
 ## Specs
@@ -49,9 +50,8 @@ mise run check-docs          # verify Markdown formatting (CI)
 CI (`.github/workflows/ci.yml`) runs the commands marked CI on every PR and push to main. Lint
 reports new-version-available checks as informational only. ktlint config is in `.editorconfig`.
 
-Unit tests exist only for pure logic with mangling risk (e.g. `SeriesParser`). Don't add test files
-elsewhere unless explicitly asked. `example-feed.rss` at repo root is sample Goodreads data for
-manual parser testing. If missing, ask the user to re-export it from Goodreads.
+Unit tests exist only for pure logic with mangling risk (e.g. `HardcoverMapper`). Don't add test
+files elsewhere unless explicitly asked. Tests use invented books and never call Hardcover.
 
 ## Tech stack
 
@@ -60,7 +60,7 @@ manual parser testing. If missing, ask the user to re-export it from Goodreads.
   libs folded into platform). Use `MaterialTheme` tokens (colors, typography, shapes), never
   hardcoded values. Support dynamic color.
 - **Room** for local persistence, **Coil 3** for images.
-- **HttpURLConnection** + `XmlPullParser` for RSS. No Retrofit/OkHttp client.
+- **HttpURLConnection** + **kotlinx.serialization** for the API. No Retrofit/OkHttp client.
 - **Compose Navigation**: one `MainActivity`, MVVM, ViewModels exposing `StateFlow<UiState>`.
 - **Manual constructor injection**: no Hilt/Dagger/Koin. Lightweight `ServiceLocator` or factory is
   acceptable.
