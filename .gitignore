@@ -16,3 +16,4 @@ airlock.local.toml
 .env
 .env.*
 !.env.example
+.mcp.json

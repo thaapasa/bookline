@@ -1,6 +1,6 @@
 {
-  // CLAUDE.md is a symlink to AGENTS.md.
-  "ignorePatterns": ["CLAUDE.md"],
+  // CLAUDE.md is a symlink to AGENTS.md. The Brilliant app writes the files in design/.
+  "ignorePatterns": ["CLAUDE.md", "design/"],
   "overrides": [
     {
       "files": ["*.md"],

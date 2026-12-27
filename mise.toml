@@ -3,6 +3,8 @@
 java = "temurin-21"
 # Formats the Markdown files. The standalone build doesn't need Node.
 "aqua:oxc-project/oxc/oxfmt" = "0.84.0"
+# The MCP server of the Brilliant design app starts with `npx`.
+node = "26"
 
 [tasks.format-docs]
 description = "Format the Markdown files"

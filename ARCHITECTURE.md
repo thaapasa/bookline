@@ -8,7 +8,8 @@ Bookline is a personal Android app that reads your library from the Hardcover AP
 books in a visually pleasing timeline. It is a small-scope, single-developer project — the emphasis
 is on clean code, not enterprise process.
 
-The requirements of each area of the app are in [`specs/`](specs/README.md).
+The requirements of each area of the app are in [`specs/`](specs/README.md). The UI design is a
+Brilliant project in [`design/Bookline/`](design/Bookline/README.md).
 
 ## Tech Stack
 

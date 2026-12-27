@@ -1,0 +1,101 @@
+ds:v1
+modes { theme: [light, dark] }
+
+// The theme of the app: ui/theme/Color.kt and Theme.kt, and the Material 3 defaults for the roles that they leave out.
+// A token has the name of its color role in MaterialTheme.colorScheme.
+
+// Roboto is the default font of Android.
+font.family: Roboto
+
+color.background { $default: #FEF7FF, dark: #141218 }
+color.error { $default: #B3261E, dark: #F2B8B5 }
+color.errorContainer { $default: #F9DEDC, dark: #8C1D18 }
+color.inverseOnSurface { $default: #F5EFF7, dark: #322F35 }
+color.inversePrimary { $default: #D0BCFF, dark: #6750A4 }
+color.inverseSurface { $default: #322F35, dark: #E6E0E9 }
+color.onBackground { $default: #1D1B20, dark: #E6E0E9 }
+color.onError { $default: #FFFFFF, dark: #601410 }
+color.onErrorContainer { $default: #410E0B, dark: #F9DEDC }
+color.onPrimary { $default: #FFFFFF, dark: #381E72 }
+color.onPrimaryContainer { $default: #21005D, dark: #EADDFF }
+color.onSecondary { $default: #FFFFFF, dark: #332D41 }
+color.onSecondaryContainer { $default: #1D192B, dark: #E8DEF8 }
+color.onSurface { $default: #1D1B20, dark: #E6E0E9 }
+color.onSurfaceVariant { $default: #49454F, dark: #CAC4D0 }
+color.onTertiary { $default: #FFFFFF, dark: #492532 }
+color.onTertiaryContainer { $default: #31111D, dark: #FFD8E4 }
+color.outline { $default: #79747E, dark: #938F99 }
+color.outlineVariant { $default: #CAC4D0, dark: #49454F }
+color.primary { $default: #6650A4, dark: #D0BCFF }
+color.primaryContainer { $default: #EADDFF, dark: #4F378B }
+color.scrim: #000000
+color.secondary { $default: #625B71, dark: #CCC2DC }
+color.secondaryContainer { $default: #E8DEF8, dark: #4A4458 }
+color.surface { $default: #FEF7FF, dark: #141218 }
+color.surfaceBright { $default: #FEF7FF, dark: #3B383E }
+color.surfaceContainer { $default: #F3EDF7, dark: #211F26 }
+color.surfaceContainerHigh { $default: #ECE6F0, dark: #2B2930 }
+color.surfaceContainerHighest { $default: #E6E0E9, dark: #36343B }
+color.surfaceContainerLow { $default: #F7F2FA, dark: #1D1B20 }
+color.surfaceContainerLowest { $default: #FFFFFF, dark: #0F0D13 }
+color.surfaceDim { $default: #DED8E1, dark: #141218 }
+color.surfaceVariant { $default: #E7E0EC, dark: #49454F }
+color.tertiary { $default: #7D5260, dark: #EFB8C8 }
+color.tertiaryContainer { $default: #FFD8E4, dark: #633B48 }
+
+// Shadows are black in both modes.
+color.shadow: #000000
+
+// The strength of shadows, and of the scrim behind a dialog and behind the full-screen cover.
+opacity.scrim: 0.32
+opacity.shadow: 0.3
+opacity.coverScrim: 0.9
+
+// The colors of drawable/book_cover_placeholder.xml, shown while a cover loads.
+color.coverPlaceholder: #E0D8CF
+color.coverPlaceholderIcon: #8C7B6B
+
+// space.N is N.dp in the code.
+space.0: 0
+space.1: 1
+space.2: 2
+space.4: 4
+space.6: 6
+space.8: 8
+space.10: 10
+space.12: 12
+space.14: 14
+space.16: 16
+space.20: 20
+space.24: 24
+space.28: 28
+space.32: 32
+space.40: 40
+space.48: 48
+
+// The widths of borders and dividers, in dp.
+stroke.none: 0
+stroke.thin: 1
+stroke.thick: 2
+
+// The corner sizes of MaterialTheme.shapes.
+shape.none: 0
+shape.extraSmall: 4
+shape.small: 8
+shape.medium: 12
+shape.large: 16
+shape.extraLarge: 28
+shape.full: 9999
+
+// The text styles of MaterialTheme.typography. ui/theme/Type.kt sets only bodyLarge, to its default values.
+typography.headlineMedium: { fontFamily: font.family, fontSize: 28, fontWeight: 400, lineHeight: 1.28571, letterSpacing: 0.0 }
+typography.headlineSmall: { fontFamily: font.family, fontSize: 24, fontWeight: 400, lineHeight: 1.33333, letterSpacing: 0.0 }
+typography.titleLarge: { fontFamily: font.family, fontSize: 22, fontWeight: 400, lineHeight: 1.27273, letterSpacing: 0.0 }
+typography.titleMedium: { fontFamily: font.family, fontSize: 16, fontWeight: 500, lineHeight: 1.5, letterSpacing: 0.0125 }
+typography.titleSmall: { fontFamily: font.family, fontSize: 14, fontWeight: 500, lineHeight: 1.42857, letterSpacing: 0.00714 }
+typography.bodyLarge: { fontFamily: font.family, fontSize: 16, fontWeight: 400, lineHeight: 1.5, letterSpacing: 0.03125 }
+typography.bodyMedium: { fontFamily: font.family, fontSize: 14, fontWeight: 400, lineHeight: 1.42857, letterSpacing: 0.01429 }
+typography.bodySmall: { fontFamily: font.family, fontSize: 12, fontWeight: 400, lineHeight: 1.33333, letterSpacing: 0.03333 }
+typography.labelLarge: { fontFamily: font.family, fontSize: 14, fontWeight: 500, lineHeight: 1.42857, letterSpacing: 0.00714 }
+typography.labelMedium: { fontFamily: font.family, fontSize: 12, fontWeight: 500, lineHeight: 1.33333, letterSpacing: 0.04167 }
+typography.labelSmall: { fontFamily: font.family, fontSize: 11, fontWeight: 500, lineHeight: 1.45455, letterSpacing: 0.04545 }

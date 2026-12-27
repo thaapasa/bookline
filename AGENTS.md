@@ -31,6 +31,11 @@ Requirements live in `specs/`, one file per app area. Format: `specs/README.md`.
 - "Free choices", and any detail that the specs don't name, are yours to decide. Change one without
   asking if that gives the current task a better result, such as in design, architecture, or UX.
 
+## Design
+
+The UI design is a Brilliant project. Structure and mapping to the code:
+`design/Bookline/README.md`. Code reviews skip `design/`.
+
 ## Common commands
 
 ```bash
