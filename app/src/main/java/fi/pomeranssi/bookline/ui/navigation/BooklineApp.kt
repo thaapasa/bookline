@@ -8,7 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.DropdownMenu
@@ -16,7 +15,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -169,9 +167,7 @@ fun BooklineApp() {
     val seriesListVm = seriesListViewModel()
     val libraryVm = libraryViewModel()
     val isTopLevel = TopLevelRoute.entries.any { it.route == currentDestination?.route }
-    val isToReadRoute = currentDestination?.route == TopLevelRoute.ToRead.route
     val isTimelineRoute = currentDestination?.route == TopLevelRoute.Timeline.route
-    val reorderMode by toReadVm.reorderMode.collectAsState()
     val allCollapsed by timelineVm.allCollapsed.collectAsState()
 
     // Collect counts for the top bar subtitle
@@ -237,9 +233,6 @@ fun BooklineApp() {
                     onAboutClick = {
                         navController.navigate(ABOUT_ROUTE) { launchSingleTop = true }
                     },
-                    showReorderToggle = isToReadRoute,
-                    reorderMode = reorderMode,
-                    onReorderToggle = { toReadVm.toggleReorderMode() },
                     showCollapseToggle = isTimelineRoute,
                     allCollapsed = allCollapsed,
                     onCollapseAll = { timelineVm.collapseAll() },
@@ -407,9 +400,6 @@ private fun BooklineTopBar(
     subtitle: String? = null,
     onSettingsClick: () -> Unit,
     onAboutClick: () -> Unit,
-    showReorderToggle: Boolean = false,
-    reorderMode: Boolean = false,
-    onReorderToggle: () -> Unit = {},
     showCollapseToggle: Boolean = false,
     allCollapsed: Boolean = false,
     onCollapseAll: () -> Unit = {},
@@ -442,25 +432,6 @@ private fun BooklineTopBar(
                                 stringResource(R.string.action_expand_all)
                             } else {
                                 stringResource(R.string.action_collapse_all)
-                            },
-                    )
-                }
-            }
-            if (showReorderToggle) {
-                IconButton(onClick = onReorderToggle) {
-                    Icon(
-                        imageVector = Icons.Default.SwapVert,
-                        contentDescription =
-                            if (reorderMode) {
-                                stringResource(R.string.action_exit_reorder)
-                            } else {
-                                stringResource(R.string.action_reorder_list)
-                            },
-                        tint =
-                            if (reorderMode) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                LocalContentColor.current
                             },
                     )
                 }

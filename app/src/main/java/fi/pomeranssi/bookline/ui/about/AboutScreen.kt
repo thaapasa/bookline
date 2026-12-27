@@ -53,7 +53,6 @@ private val OPEN_SOURCE_LIBRARIES =
         "Kotlin & kotlinx.coroutines",
         "Coil 3",
         "OkHttp & Okio",
-        "Reorderable",
     )
 
 @OptIn(ExperimentalMaterial3Api::class)

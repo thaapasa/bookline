@@ -13,9 +13,7 @@ visually rich timeline — giving you a fresh perspective on your reading journe
 - **Reading Timeline** — your books laid out chronologically, grouped by year and month with
   collapsible sections. A "Currently Reading" section sits at the top. Collapse/expand individual
   sections or all at once via the top bar toggle.
-- **To Read** — your to-read shelf with manual **drag-to-reorder** support. Turn on reordering in
-  the top bar and drag a book by its handle; positions persist across syncs. Haptic feedback and
-  elevation animation while dragging.
+- **To Read** — your to-read shelf.
 - **Series** — browse your book series as cards with a fan of overlapping covers. Filter series by
   name. Tap a series to see all books in reading order.
 - **Library** — search all your books by title or author, and filter by Goodreads shelf using
@@ -38,8 +36,6 @@ visually rich timeline — giving you a fresh perspective on your reading journe
 ### Series Detail
 
 - All books in a series listed by position number
-- Series rename / merge functionality (edit icon in top bar)
-- Alias display ("Also known as: …") when a series has been renamed
 
 ### Goodreads Integration
 
@@ -52,8 +48,7 @@ visually rich timeline — giving you a fresh perspective on your reading journe
 
 - **Material You theming** — dynamic color support with Material 3
 - **Dark mode** — full light and dark theme support
-- **Animated UI** — section collapse/expand chevron rotation, drag elevation, save-confirmation fade
-  animations
+- **Animated UI** — section collapse/expand chevron rotation, save-confirmation fade animations
 - **Localized** — English (default) and Finnish (as _Lukujana_), selectable in-app from Settings or
   via the Android 13+ system per-app language settings
 

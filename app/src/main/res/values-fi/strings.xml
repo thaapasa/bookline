@@ -10,8 +10,6 @@
     <!-- Top bar -->
     <string name="action_expand_all">Laajenna kaikki</string>
     <string name="action_collapse_all">Supista kaikki</string>
-    <string name="action_reorder_list">Järjestele listaa</string>
-    <string name="action_exit_reorder">Poistu järjestelytilasta</string>
     <string name="action_menu">Valikko</string>
     <string name="menu_settings">Asetukset</string>
     <string name="menu_about">Tietoja</string>
@@ -41,7 +39,6 @@
     <string name="action_close">Sulje</string>
     <string name="action_expand">Laajenna</string>
     <string name="action_collapse">Supista</string>
-    <string name="action_reorder">Järjestele</string>
 
     <!-- Timeline sections -->
     <string name="timeline_currently_reading">Luettavana</string>
@@ -84,11 +81,6 @@
 
     <!-- Series -->
     <string name="cover_from_series">Sarjan %1$s kansi</string>
-    <string name="action_rename_series">Nimeä sarja uudelleen</string>
-    <string name="series_also_known_as">Tunnetaan myös nimellä: %1$s</string>
-    <string name="rename_series_title">Nimeä sarja uudelleen</string>
-    <string name="series_name_label">Sarjan nimi</string>
-    <string name="action_rename">Nimeä uudelleen</string>
 
     <!-- Book detail -->
     <string name="book_details_title">Kirjan tiedot</string>

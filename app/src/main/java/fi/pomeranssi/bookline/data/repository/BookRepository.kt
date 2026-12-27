@@ -6,7 +6,6 @@ import fi.pomeranssi.bookline.data.db.BookEntity
 import fi.pomeranssi.bookline.data.db.BookSeriesDao
 import fi.pomeranssi.bookline.data.db.BookSeriesEntity
 import fi.pomeranssi.bookline.data.db.BookSortOverrideDao
-import fi.pomeranssi.bookline.data.db.BookSortOverrideEntity
 import fi.pomeranssi.bookline.data.db.SeriesInfoDao
 import fi.pomeranssi.bookline.data.db.SeriesInfoEntity
 import fi.pomeranssi.bookline.data.network.GoodreadsFeedService
@@ -125,19 +124,6 @@ class BookRepository(
                 )
         }
 
-    /** Update the sort date override for a to-read book. */
-    suspend fun updateToReadSortDate(
-        bookId: String,
-        sortDateMs: Long,
-    ) {
-        bookSortOverrideDao.upsert(BookSortOverrideEntity(bookId, sortDateMs))
-    }
-
-    /** Batch-update sort date overrides for multiple to-read books. */
-    suspend fun updateToReadSortDates(updates: Map<String, Long>) {
-        bookSortOverrideDao.upsertAll(updates.map { (id, ms) -> BookSortOverrideEntity(id, ms) })
-    }
-
     /**
      * Immediately delete all stale books (those not present in the latest
      * successful sync). Also cleans up orphaned series entries and sort overrides.
@@ -222,18 +208,6 @@ class BookRepository(
                     book.seriesEntries.firstOrNull { it.seriesName == seriesName }?.position
                         ?: Double.MAX_VALUE
                 }
-        }
-
-    /**
-     * Observe the alternative parsed names for a series (aliases that differ from displayName).
-     */
-    fun observeSeriesAliases(displayName: String): Flow<List<String>> =
-        seriesInfoDao.observeByDisplayName(displayName).map { entity ->
-            entity
-                ?.parsedNameSet()
-                ?.filter { it != displayName }
-                ?.sorted()
-                .orEmpty()
         }
 
     /** Returns true when the cached data is stale or absent. */
@@ -333,52 +307,6 @@ class BookRepository(
         }
 
     class EmptyFeedException : RuntimeException("Feed returned no books")
-
-    /**
-     * Rename a series. If the new name matches an existing series (by
-     * displayName or parsedNames), the two are merged automatically.
-     */
-    suspend fun renameSeries(
-        oldName: String,
-        newName: String,
-    ) = withContext(Dispatchers.IO) {
-        if (oldName == newName) return@withContext
-
-        val oldInfo = seriesInfoDao.getByDisplayName(oldName) ?: return@withContext
-        val oldParsedNames = oldInfo.parsedNameSet()
-
-        // Check if newName matches an existing series (by displayName or parsedNames)
-        val existingByDisplay = seriesInfoDao.getByDisplayName(newName)
-        val existingByParsed =
-            if (existingByDisplay == null) {
-                seriesInfoDao.findByParsedName(newName)
-            } else {
-                null
-            }
-        val mergeTarget = existingByDisplay ?: existingByParsed
-
-        if (mergeTarget != null && mergeTarget.displayName != oldName) {
-            // Merge: combine parsed names, keep target's display name
-            val mergedParsedNames = mergeTarget.parsedNameSet() + oldParsedNames
-            seriesInfoDao.upsert(
-                mergeTarget.copy(
-                    parsedNames = SeriesInfoEntity.encodeParsedNames(mergedParsedNames),
-                ),
-            )
-            seriesInfoDao.delete(oldName)
-            bookSeriesDao.updateSeriesName(oldName, mergeTarget.displayName)
-        } else {
-            // Rename in place: delete old, insert new with updated display name
-            seriesInfoDao.delete(oldName)
-            seriesInfoDao.upsert(
-                SeriesInfoEntity(
-                    displayName = newName,
-                    parsedNames = SeriesInfoEntity.encodeParsedNames(oldParsedNames),
-                ),
-            )
-            bookSeriesDao.updateSeriesName(oldName, newName)
-        }
-    }
 
     /**
      * Builds a map from each parsedName → displayName from all series_info rows.

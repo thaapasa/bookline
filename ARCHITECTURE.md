@@ -105,7 +105,6 @@ Goodreads RSS feed (XML/HTTP, paginated)
         │                  applies series_info display name mappings
         │                  30-day retention cleanup (not immediate deletion)
         │                  dormancy protection for long-unused app
-        │                  renameSeries(): rename/merge via series_info table
         │
         ▼
    Room (BookDao +      ──  single source of truth, emits Flow<List<Book>>
@@ -123,28 +122,11 @@ Goodreads RSS feed (XML/HTTP, paginated)
 
 1. **Timeline** — chronological view of books read (main screen)
 2. **Series** — browse book series with fan-style cover cards
-3. **To Read** — books on the to-read shelf, with manual drag-to-reorder
+3. **To Read** — books on the to-read shelf
 4. **Library** — all books with search (title/author) and shelf filter chips
 5. **Book detail** — cover, metadata, rating, description; series names link to series detail
-6. **Series detail** — books in a series ordered by position, rename/merge via edit icon
+6. **Series detail** — books in a series ordered by position
 7. **Settings** — language, Goodreads RSS feed URL, data management
-
-## To-Read Sort Overrides
-
-The to-read list supports manual reordering via drag-and-drop (toggle with the ⇅ button in the top
-app bar). Position is determined by an **effective sort date** (epoch milliseconds), sorted
-descending:
-
-- **Default**: `userDateAdded` × 86 400 000 (epoch days → ms)
-- **Override**: stored in the `book_sort_overrides` table, independent of the main `books` table so
-  it survives feed sync
-
-When a book is dragged to a new position, its override is set to:
-
-- **Top**: `max(now, topNeighbor + 1 day)` — new Goodreads books naturally appear above since they
-  get a fresh date
-- **Between two books**: midpoint of neighbors' effective dates
-- **Bottom**: bottom neighbor − 1 day
 
 ## Sync Safety
 
@@ -180,8 +162,6 @@ This protects against:
   `lastSyncedMs` and survive for 30 more days.
 - **Temporary Goodreads API issues**: books briefly missing from the feed are retained and reappear
   on the next successful sync.
-- **Manual sort overrides**: `book_sort_overrides` are only orphan-cleaned after book deletion, so
-  to-read ordering survives for the retention period.
 
 ### Dormancy protection
 
