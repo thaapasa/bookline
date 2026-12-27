@@ -11,14 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
+      - name: Install tools with mise
+        uses: jdx/mise-action@v5
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Check Markdown formatting (oxfmt)
+        run: mise run check-docs
 
       - name: Check formatting (Spotless + ktlint)
         run: ./gradlew spotlessCheck

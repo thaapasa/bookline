@@ -1,3 +1,13 @@
 [tools]
 # The Gradle daemon requires Java 21, see `gradle/gradle-daemon-jvm.properties`.
 java = "temurin-21"
+# Formats the Markdown files. The standalone build doesn't need Node.
+"aqua:oxc-project/oxc/oxfmt" = "0.84.0"
+
+[tasks.format-docs]
+description = "Format the Markdown files"
+run = "oxfmt '**/*.md'"
+
+[tasks.check-docs]
+description = "Check the format of the Markdown files"
+run = "oxfmt --check '**/*.md'"
