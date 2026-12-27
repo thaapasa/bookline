@@ -71,26 +71,6 @@ manual parser testing. If missing, ask the user to re-export it from Goodreads.
 - No multi-module splits unless explicitly discussed.
 - No release or deploy pipelines. Release builds run locally in Android Studio.
 
-## Architecture essentials (full detail in ARCHITECTURE.md)
-
-- **Offline-first**: Room is the single source of truth. `BookRepository.sync()` fetches all RSS
-  pages, upserts into `books` + `book_series` + `series_info`, then emits via `Flow`.
-- **SyncCoordinator** (`ui/common/`): Mutex-backed singleton that all ViewModels delegate to; at
-  most one sync runs at a time. `checkSync()` for auto-sync on resume, `requestSync()` for
-  pull-to-refresh. Shared `isRefreshing` + `lastSyncResult` StateFlows drive all screens.
-- **30-day retention**: don't delete books missing from the feed immediately; `lastSyncedMs` keeps
-  them, which protects against partial syncs and Goodreads outages. After >30 days of inactivity,
-  all timestamps are refreshed before sync to avoid mass deletion.
-- **Stale books**: `lastSyncedMs < lastSuccessfulSyncMs` renders at 50% opacity with a warning
-  badge.
-- **To-read manual reorder**: `book_sort_overrides` holds an effective sort date (epoch ms) per
-  book, separate from `books` so it survives sync. Default: `userDateAdded` × 86 400 000.
-  Drag-to-reorder computes midpoint / ±1 day vs neighbors.
-- **Series rename/merge**: `series_info` maps parsed series name → display name. `BookRepository`
-  applies it when writing `book_series`, in `sync()` and `renameSeries()`.
-- **Settings**: `SettingsRepository` stores the feed URL Keystore-encrypted and the sync timestamp
-  in plain text, both in SharedPreferences.
-
 ## Code conventions
 
 - Keep composables small and focused; extract reusable pieces early.
