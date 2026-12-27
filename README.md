@@ -2,53 +2,48 @@
 
 **A timeline for your books.**
 
-Bookline is an Android app that reads the RSS feed exported from
-[Goodreads](https://www.goodreads.com/) and presents your read (and to-read) books in a beautiful,
-visually rich timeline — giving you a fresh perspective on your reading journey.
+Bookline is an Android app that reads your library from [Hardcover](https://hardcover.app/) and
+shows the books that you have read, and the ones that you want to read, on a timeline.
+
+Bookline is an unofficial app. It is not affiliated with, endorsed by, or sponsored by Hardcover.
 
 ## ✨ Features
 
 ### Core Screens
 
-- **Reading Timeline** — your books laid out chronologically, grouped by year and month with
-  collapsible sections. A "Currently Reading" section sits at the top. Collapse/expand individual
-  sections or all at once via the top bar toggle.
-- **To Read** — your to-read shelf.
-- **Series** — browse your book series as cards with a fan of overlapping covers. Filter series by
-  name. Tap a series to see all books in reading order.
-- **Library** — search all your books by title or author, and filter by Goodreads shelf using
-  horizontal filter chips. Results update in real time.
-- **Did Not Finish** — books on Goodreads' Did Not Finish shelf are toned down (flat card, greyscale
-  cover, muted accents) with a "Did not finish" status and the date they were set aside, so they
-  stand out from finished reads at a glance. Filter them via the `did-not-finish` shelf chip in
-  Library.
+- **Reading Timeline** — your books by the year and month when you read them. A book that you have
+  read many times appears once for each reading. The books that you are reading now or have paused
+  come first. You can collapse one section or all of them.
+- **To Read** — the books that you want to read, with the latest added first.
+- **Series** — the series of your books as cards with a fan of covers. Filter them by name, and open
+  a series to see its books in order.
+- **Library** — all your books. Search by title or author, and filter by reading status or by your
+  Hardcover lists.
+- **Did Not Finish** — books that you gave up have a gray cover and muted colors, so that they stand
+  out from the books that you finished.
 
 ### Book Detail
 
-- Full cover image (tap to view full-screen), title, author, user rating (stars), reading status,
-  and formatted read date
-- Series membership with position number — tap a series name to jump to its detail view
-- Metadata section: average rating, ISBN, page count, published year, dates added/created, and
-  shelves
-- HTML-rendered book description from Goodreads
-- A button that opens the book's Goodreads page
+- Cover (tap to view full-screen), title, author, reading status, and your rating with half stars
+- All series of the book, with links to them
+- The start and end dates of every reading
+- Average rating, ISBN, page count, publication year, date added, and your lists that have the book
+- Description, and a link to the page of the book in Hardcover
 
-### Series Detail
+### Hardcover Integration
 
-- All books in a series listed by position number
-
-### Goodreads Integration
-
-- **RSS feed sync** — automatic background sync on app resume; manual pull-to-refresh on every
-  screen
-- **Offline-ready** — books are cached locally in Room so you can browse your collection without a
-  network connection
+- **Sync** — fetches your whole library when you open the app and the last sync is more than an hour
+  old. To sync at any time, pull down a list.
+- **Offline-ready** — the books are saved on the device, so you can browse them without a network
+  connection.
+- **Read-only** — Bookline doesn't change anything in Hardcover.
 
 ### Look & Feel
 
 - **Material You theming** — dynamic color support with Material 3
 - **Dark mode** — full light and dark theme support
-- **Animated UI** — section collapse/expand chevron rotation, save-confirmation fade animations
+- **Animated UI** — the arrow of a section turns when you collapse or expand it, and the message
+  about deleted books fades in
 - **Localized** — English (default) and Finnish (as _Lukujana_), selectable in-app from Settings or
   via the Android 13+ system per-app language settings
 
@@ -69,7 +64,7 @@ visually rich timeline — giving you a fresh perspective on your reading journe
 | **Language**      | Kotlin 2.3+                                    |
 | **UI**            | Jetpack Compose with Material 3 / Material You |
 | **Async**         | Kotlin Coroutines + Flow                       |
-| **Networking**    | HttpURLConnection (no library needed for RSS)  |
+| **Networking**    | HttpURLConnection and kotlinx.serialization    |
 | **Image loading** | Coil 3 (Compose)                               |
 | **Local storage** | Room                                           |
 | **Navigation**    | Compose Navigation                             |
@@ -108,13 +103,15 @@ mise install
 ./gradlew installDebug
 ```
 
-### Goodreads RSS Feed
+### Hardcover API token
 
-To use Bookline you need your Goodreads RSS feed URL. You can find it on your Goodreads profile:
+To see your books, give Bookline a token for the Hardcover API:
 
-1. Go to **My Books** on Goodreads.
-2. At the bottom of the page, find the **RSS** link for your shelf.
-3. Copy the URL and paste it into Bookline's settings.
+1. In Bookline, open **Settings** and tap **Create a token in Hardcover**. The page opens with the
+   needed permissions already selected: `read:catalog`, `read:library`, `read:lists` and
+   `read:me:content`.
+2. Create the token and copy it.
+3. Paste the token into Bookline and tap **Save**. Bookline checks the token and fetches your books.
 
 ## 🗂️ Project Structure
 
@@ -149,8 +146,8 @@ bookline/
 
 ## 🔒 Privacy
 
-Bookline collects no user data and includes no analytics or telemetry. All data (feed URL, cached
-books) stays on your device, and network requests go only to Goodreads. See the full
+Bookline collects no user data and includes no analytics or telemetry. All data (API token, saved
+books) stays on your device, and network requests go only to Hardcover. See the full
 [privacy policy](https://pomeranssi.fi/bookline/privacy-policy.html) — also linked from the in-app
 About screen (top bar menu), which shows the app version and a link to this repository.
 

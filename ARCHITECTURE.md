@@ -1,12 +1,12 @@
 # Bookline — Architecture
 
-> **Last updated:** 2026-03-13
+> **Last updated:** 2026-12-27
 
 ## Overview
 
-Bookline is a personal Android app that reads Goodreads RSS feeds and displays your books in a
-visually pleasing timeline. It is a small-scope, single-developer project — the emphasis is on clean
-code, not enterprise process.
+Bookline is a personal Android app that reads your library from the Hardcover API and displays your
+books in a visually pleasing timeline. It is a small-scope, single-developer project — the emphasis
+is on clean code, not enterprise process.
 
 The requirements of each area of the app are in [`specs/`](specs/README.md).
 
@@ -20,9 +20,8 @@ The requirements of each area of the app are in [`specs/`](specs/README.md).
 | Min SDK       | 28 (Android 9) · Target SDK 37                                         |
 | Build         | Gradle 9 with Kotlin DSL + version catalog (`libs.versions.toml`)      |
 | Async         | Kotlin Coroutines + Flow                                               |
-| Networking    | HttpURLConnection (no library for a single GET)                        |
+| Networking    | HttpURLConnection (no library for a single request)                    |
 | JSON parsing  | kotlinx.serialization                                                  |
-| XML parsing   | Kotlin XML / XmlPullParser for RSS                                     |
 | Image loading | Coil 3 (Compose)                                                       |
 | Local storage | Room (SQLite)                                                          |
 | Navigation    | Compose Navigation                                                     |
@@ -39,55 +38,47 @@ Single `:app` module — no multi-module split planned unless complexity grows.
 ```
 fi.pomeranssi.bookline
 ├── data                          # Data layer
-│   ├── db                        # Room database, DAOs, entities
-│   │   ├── BookEntity            # Room entity for books (maps to/from domain Book)
-│   │   ├── BookDao               # DAO with Flow queries, upsert, and retention-based cleanup
-│   │   ├── BookSeriesEntity      # Room entity for book-series memberships (many-to-many)
-│   │   ├── BookSeriesDao         # DAO for series queries + orphan cleanup
-│   │   ├── BookSortOverrideEntity # Room entity for to-read manual sort date overrides
-│   │   ├── BookSortOverrideDao   # DAO for sort override CRUD + orphan cleanup
-│   │   ├── SeriesInfoEntity     # Room entity for series display name mapping
-│   │   ├── SeriesInfoDao        # DAO for series info (rename/merge lookups)
-│   │   └── BooklineDatabase      # Room database singleton
-│   ├── network                   # RSS feed fetching & parsing
-│   │   ├── HardcoverApi          # Fetches the library from the Hardcover GraphQL API
+│   ├── db                        # Room database
+│   │   ├── LibraryEntities       # Tables for books, readings, series, lists and the time of the last sync
+│   │   ├── LibraryDao            # Observes all books, and replaces them in one transaction
+│   │   └── BooklineDatabase
+│   ├── network                   # Hardcover GraphQL API
+│   │   ├── HardcoverApi          # Fetches the library, and turns failures into a SyncError
 │   │   ├── HardcoverDto          # The JSON of the API as data classes
-│   │   ├── SyncError             # Why a sync failed
-│   │   ├── GoodreadsFeedService  # HTTP GET for RSS feed (HttpURLConnection)
-│   │   ├── GoodreadsRssParser    # XmlPullParser-based RSS → Book parser
-│   │   └── SeriesParser          # Extracts series name + position from book titles
-│   └── repository                # Repository implementations
-│       ├── BookRepository        # Offline-first: Room as source of truth, sync from RSS feed
-│       └── SettingsRepository    # SharedPreferences: Keystore-encrypted feed URL, plain sync timestamp
-├── domain                        # Domain layer (models, use cases if needed)
+│   │   ├── HardcoverMapper       # JSON classes → Book
+│   │   └── SyncError             # Why a sync failed
+│   └── repository
+│       ├── BookRepository        # The saved books, and the series and the to-read list made from them
+│       └── SettingsRepository    # The Hardcover token, encrypted
+├── domain
 │   └── model
-│       ├── Book                  # Book data class + ReadingStatus sealed interface
-│       ├── Series                # Series data class (name, books, coverUrls, authors)
-│       ├── SeriesEntry           # Book's membership in a series (seriesName + position)
-│       └── ToReadBookItem        # Book + effectiveSortDateMs for to-read list ordering
+│       ├── Book                  # Book, ReadingStatus, Reading and BookList
+│       ├── Series                # A series with the user's books in it
+│       └── SeriesEntry           # The place of a book in a series
 ├── ui                            # Presentation layer
 │   ├── theme                     # Material 3 theme (Color, Type, Theme)
 │   ├── navigation                # NavHost, route definitions, BooklineApp scaffold
 │   │   ├── BooklineApp           # Top-level scaffold with TopAppBar + BottomNavBar
 │   │   └── TopLevelRoute         # Enum of bottom-nav destinations
-│   ├── components                # Shared UI components (BookCard, SeriesCard, BookCover, SearchField, SyncErrorBanner, placeholders)
+│   ├── components                # Shared UI components (BookCard, SeriesCard, BookCover, RatingStars, SyncErrorBanner, placeholders)
 │   ├── common                    # Cross-cutting utilities (SyncCoordinator, DateFormatters, PreviewData fixtures)
 │   ├── timeline                  # Timeline screen (main screen)
+│   │   ├── TimelineEntry         # Turns books into cards, one for each reading
 │   │   ├── TimelineScreen        # LazyColumn of book cards with covers
-│   │   └── TimelineViewModel     # Loads feed, exposes TimelineUiState
-│   ├── shelves                   # Shelf browser / To Read screen
-│   ├── library                   # Library screen (all books with search + shelf filter)
-│   │   ├── LibraryScreen         # Search field, shelf chip row, LazyColumn of BookCards
-│   │   └── LibraryViewModel      # Search/shelf filtering, exposes LibraryUiState
+│   │   └── TimelineViewModel     # Groups the cards into sections, exposes TimelineUiState
+│   ├── shelves                   # To Read screen
+│   ├── library                   # Library screen (all books with search and filters)
+│   │   ├── LibraryScreen         # Search field, chips for lists and statuses, LazyColumn of BookCards
+│   │   └── LibraryViewModel      # Search and filters, exposes LibraryUiState
 │   ├── series                    # Book Series screens (list + detail)
 │   │   ├── SeriesListScreen      # LazyColumn of series cards, pull-to-refresh
 │   │   ├── SeriesListViewModel   # Observes all series, exposes SeriesListUiState
 │   │   ├── SeriesDetailScreen    # Books in a series ordered by position
-│   │   └── SeriesDetailViewModel # Loads single series by name
+│   │   └── SeriesDetailViewModel # Loads one series by id
 │   ├── detail                    # Book detail screen (series names link to series detail)
-│   ├── settings                  # Settings screen (RSS URL config)
+│   ├── settings                  # Settings screen (language, token, saved books)
 │   │   ├── SettingsScreen        # Compose UI for settings
-│   │   └── SettingsViewModel     # ViewModel for settings state
+│   │   └── SettingsViewModel     # Saves and removes the token, deletes the saved books
 │   └── about                     # About screen (version, disclaimer, external links)
 │       └── AboutScreen           # Static content, no ViewModel needed
 └── MainActivity.kt               # Single Activity entry point
@@ -96,27 +87,22 @@ fi.pomeranssi.bookline
 ## Data Flow
 
 ```
-Goodreads RSS feed (XML/HTTP, paginated)
+Hardcover GraphQL API
         │
         ▼
-   GoodreadsRssParser  ──  XmlPullParser streaming parse → List<Book>
-        │                  SeriesParser extracts series info from titles
-        ▼
-   SyncCoordinator     ──  Mutex-based singleton, at most one sync at a time
-        │                  checkSync() skips if running; requestSync() joins existing
-        ▼
-   BookRepository      ──  sync(): fetches all pages, upserts books + book_series
-        │                  applies series_info display name mappings
-        │                  30-day retention cleanup (not immediate deletion)
-        │                  dormancy protection for long-unused app
+   HardcoverApi        ──  one request for the whole library
         │
         ▼
-   Room (BookDao +      ──  single source of truth, emits Flow<List<Book>>
-    BookSeriesDao +         book_series table tracks many-to-many series memberships
-    SeriesInfoDao)          series_info table maps parsed names → display names
+   HardcoverMapper     ──  checks that nothing is missing, JSON classes → List<Book>
         │
         ▼
-   ViewModel           ──  observes Flow, exposes StateFlow<UiState> + isRefreshing
+   SyncCoordinator     ──  at most one request at a time, writes only if the token is still the same
+        │
+        ▼
+   BookRepository      ──  replaces all books in one transaction, exposes Flow<List<Book>>
+        │
+        ▼
+   ViewModel           ──  exposes StateFlow<UiState>, isRefreshing and the last error
         │
         ▼
    Compose Screen      ──  observes state, pull-to-refresh triggers sync
@@ -126,67 +112,35 @@ Goodreads RSS feed (XML/HTTP, paginated)
 
 1. **Timeline** — chronological view of books read (main screen)
 2. **Series** — browse book series with fan-style cover cards
-3. **To Read** — books on the to-read shelf
-4. **Library** — all books with search (title/author) and shelf filter chips
-5. **Book detail** — cover, metadata, rating, description; series names link to series detail
+3. **To Read** — books with the status Want to read, latest added first
+4. **Library** — all books with search (title/author), and filters by list and reading status
+5. **Book detail** — cover, metadata, rating, readings, description; series names link to series
+   detail
 6. **Series detail** — books in a series ordered by position
-7. **Settings** — language, Goodreads RSS feed URL, data management
+7. **Settings** — language, Hardcover token, data management
 
 ## Sync Safety
 
-The sync system is designed to prevent data loss from network failures, partial syncs, and
-concurrent sync requests.
+A sync fetches the whole library or fails. A failed sync changes nothing.
 
-### Concurrency control
+- **One transaction**: a sync deletes the old books and inserts the new ones in one transaction, and
+  every screen reads the books with one query. So no screen shows half of a sync.
+- **Missing rows**: Hardcover can limit the number of rows in an answer without an error. The query
+  also asks for the number of books and of rows in each list, and the sync fails if they don't
+  match.
+- **One request at a time**: `SyncCoordinator` ignores a sync while another one runs. A new token
+  waits for its turn. The work runs in a scope that lives as long as the app, so leaving a screen
+  doesn't stop it.
+- **Automatic sync**: the main lists call `checkSync` when they resume. It syncs when the last
+  successful sync is over an hour old, or when the database has no time for it. The time is in the
+  database, so it disappears together with the books.
+- **New token**: the app checks a token by fetching the library with it. The token and the books are
+  saved only if that works, so a token without a needed permission is refused too.
+- **Removed token**: a sync remembers the token that it started with. If the token has changed when
+  the answer arrives, the sync drops the answer. Removing the token never waits for the network.
 
-A shared `SyncCoordinator` singleton (in `ui/common/`) guarantees at most one sync runs at a time
-using a Kotlin `Mutex`. All ViewModels delegate to this coordinator:
-
-- **Auto-sync** (`checkSync`): called on screen resume; skips if a sync is already running or data
-  is fresh (< 24 hours old).
-- **Manual refresh** (`requestSync`): called by pull-to-refresh; if a sync is already running, the
-  existing sync is observed (no duplicate started).
-- **Shared state**: `isRefreshing` and `lastSyncResult` are `StateFlow`s observed by all screens
-  simultaneously.
-
-### 30-day data retention
-
-Books removed from the Goodreads RSS feed are **not** immediately deleted. Instead, each book's
-`lastSyncedMs` timestamp tracks when it was last seen in a successful sync. After a successful sync,
-only books whose `lastSyncedMs` is more than 30 days older than the current sync timestamp are
-deleted:
-
-```sql
-DELETE FROM books WHERE lastSyncedMs > 0 AND lastSyncedMs < :syncTimestamp - 30_DAYS
-```
-
-This protects against:
-
-- **Partial sync failures**: if only some pages load, books from unfetched pages keep their old
-  `lastSyncedMs` and survive for 30 more days.
-- **Temporary Goodreads API issues**: books briefly missing from the feed are retained and reappear
-  on the next successful sync.
-
-### Dormancy protection
-
-If the app hasn't been used for more than 30 days (last successful sync is
-
-> 30 days ago), all existing books' `lastSyncedMs` is refreshed to `now` before the sync begins.
-> This prevents mass deletion of books whose timestamps became stale due to app inactivity rather
-> than feed absence.
-
-### Stale book UI
-
-Books not present in the latest successful sync (`lastSyncedMs < lastSuccessfulSyncMs`) are marked
-as `isStale = true` in the domain model. They appear at 50% opacity with a small warning badge on
-their cover image. This is computed in `BookRepository`'s observe methods and applies uniformly
-across all screens (Timeline, Library, Series, To Read, Book Detail).
-
-### Sync error reporting
-
-When a sync fails, `SyncCoordinator.lastSyncResult` emits a `SyncResult.Error`. All list screens
-show a `SyncErrorBanner` at the top of their content with the error message and a retry button. The
-banner auto-clears when a subsequent sync succeeds.
+The token and the answers have private data. They are never logged, and the errors have only what
+Hardcover says about the failure. Redirects are off, so that the token goes to no other host.
 
 ## Localization
 
@@ -208,20 +162,20 @@ banner auto-clears when a subsequent sync succeeds.
   `Text` / `MonthName` / `CurrentlyReading` / `DateUnknown`) and the composable resolves it against
   the current locale, because ViewModels outlive locale changes. Dates are formatted with
   `DateFormatters.displayDate` (localized `FormatStyle.MEDIUM`, resolved per call).
-- **Sync error messages** (exception text shown in `SyncErrorBanner`) stay in English — they are
-  diagnostic strings originating from exceptions in the data layer; only the "Sync failed:" wrapper
-  is localized.
+- **Sync errors** are data (`SyncError`), and the UI turns them into text. Only the technical reason
+  in `SyncError.Other` stays in English.
 
 ## Design Decisions
 
 - **Few tests** — this is a quick personal prototype. Unit tests cover only pure logic that is easy
-  to break, such as `SeriesParser`. Otherwise code quality is maintained via clean architecture and
-  code review.
+  to break, such as mapping the answer of Hardcover to books. Otherwise code quality is maintained
+  via clean architecture and code review.
 - **No deployment pipeline** — GitHub Actions checks formatting, lint, unit tests and the debug
   build. Release builds run locally in Android Studio.
 - **No DI framework** — simple constructor injection keeps the dependency graph transparent. A
   `ServiceLocator` or manual factory is fine at this scale.
-- **Offline-first** — Room acts as the single source of truth after the first fetch; network is only
-  used to refresh.
+- **Offline-first** — the UI shows only what is in Room, and the network is used only to replace it.
+- **No database migrations** — when the version of the database changes, Room deletes the tables,
+  and the next check fetches the books again.
 - **Single module** — avoids build complexity; package-level separation provides enough boundary
   enforcement.
