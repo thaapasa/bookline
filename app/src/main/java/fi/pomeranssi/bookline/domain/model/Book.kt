@@ -46,8 +46,15 @@ data class Book(
     val lastReadAt: LocalDate?
         get() = readings.mapNotNull { it.finishedAt }.maxOrNull()
 
+    /** Latest first. The readings without dates come last. */
+    val sortedReadings: List<Reading>
+        get() =
+            readings.sortedWith(
+                compareByDescending<Reading> { it.startedAt ?: it.finishedAt }.thenByDescending { it.id },
+            )
+
     val latestReading: Reading?
-        get() = readings.maxWithOrNull(compareBy({ it.startedAt ?: it.finishedAt }, { it.id }))
+        get() = sortedReadings.firstOrNull()
 
     /**
      * The date to show with [status]. When the user has given up a book that they finished earlier,

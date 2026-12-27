@@ -24,6 +24,7 @@ import fi.pomeranssi.bookline.ui.theme.BooklineTheme
 
 /**
  * Renders simple HTML (bold, italic, underline, line breaks) as styled Compose text.
+ * Plain text keeps its line breaks.
  */
 @Composable
 fun HtmlText(
@@ -39,8 +40,12 @@ fun HtmlText(
     )
 }
 
+private val HTML_LINE_BREAK = Regex("<(p|br)\\b", RegexOption.IGNORE_CASE)
+private val LINE_BREAK = Regex("\r?\n")
+
 private fun htmlToAnnotatedString(html: String): AnnotatedString {
-    val spanned: Spanned = Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT)
+    val withLineBreaks = if (HTML_LINE_BREAK.containsMatchIn(html)) html else html.replace(LINE_BREAK, "<br>")
+    val spanned: Spanned = Html.fromHtml(withLineBreaks, Html.FROM_HTML_MODE_COMPACT)
     return buildAnnotatedString {
         append(spanned.toString())
         for (span in spanned.getSpans(0, spanned.length, Any::class.java)) {

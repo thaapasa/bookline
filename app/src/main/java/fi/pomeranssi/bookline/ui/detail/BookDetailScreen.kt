@@ -19,8 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -49,11 +47,13 @@ import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import fi.pomeranssi.bookline.R
 import fi.pomeranssi.bookline.domain.model.Book
+import fi.pomeranssi.bookline.domain.model.Reading
 import fi.pomeranssi.bookline.ui.common.DateFormatters
 import fi.pomeranssi.bookline.ui.common.PreviewData
 import fi.pomeranssi.bookline.ui.components.BookCover
 import fi.pomeranssi.bookline.ui.components.HtmlText
 import fi.pomeranssi.bookline.ui.components.LoadingContent
+import fi.pomeranssi.bookline.ui.components.RatingStars
 import fi.pomeranssi.bookline.ui.components.ReadingStatusLabel
 import fi.pomeranssi.bookline.ui.theme.BooklineTheme
 import java.util.Locale
@@ -133,6 +133,26 @@ private fun BookDetailContent(
 
         // Meta info
         MetaSection(book)
+
+        // Readings
+        if (book.readings.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            HorizontalDivider()
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.readings_title),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                book.sortedReadings.forEach { reading ->
+                    Text(
+                        text = readingText(reading),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+        }
 
         // Description
         if (book.description != null) {
@@ -217,16 +237,7 @@ private fun BookDetailHeader(
             Spacer(modifier = Modifier.height(8.dp))
 
             book.rating?.let { rating ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    repeat(rating.toInt()) {
-                        Icon(
-                            imageVector = Icons.Default.Star,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
+                RatingStars(rating = rating, starSize = 20.dp, tint = MaterialTheme.colorScheme.primary)
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -247,7 +258,6 @@ private fun MetaSection(book: Book) {
             book.isbn?.let { add(stringResource(R.string.meta_isbn) to it) }
             book.pages?.let { add(stringResource(R.string.meta_pages) to it.toString()) }
             book.publishedYear?.let { add(stringResource(R.string.meta_published) to it.toString()) }
-            book.lastReadAt?.let { add(stringResource(R.string.meta_last_read) to it.format(DateFormatters.displayDate)) }
             add(stringResource(R.string.meta_date_added) to book.dateAdded.format(DateFormatters.displayDate))
             if (book.lists.isNotEmpty()) {
                 add(stringResource(R.string.meta_lists) to book.lists.joinToString(", ") { it.name })
@@ -257,11 +267,6 @@ private fun MetaSection(book: Book) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // Average rating with stars
         book.averageRating?.let { rating ->
-            val fullStars =
-                kotlin.math
-                    .round(rating)
-                    .toInt()
-                    .coerceIn(0, 5)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = stringResource(R.string.meta_average_rating),
@@ -269,22 +274,12 @@ private fun MetaSection(book: Book) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.width(120.dp),
                 )
-                repeat(fullStars) {
-                    Icon(
-                        imageVector = Icons.Default.Star,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                repeat(5 - fullStars) {
-                    Icon(
-                        imageVector = Icons.Default.StarBorder,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                RatingStars(
+                    rating = rating,
+                    starSize = 14.dp,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    showEmptyStars = true,
+                )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = String.format(Locale.getDefault(), "%.2f", rating),
@@ -308,6 +303,19 @@ private fun MetaSection(book: Book) {
                 )
             }
         }
+    }
+}
+
+/** The start and end dates of a reading, or the one that Hardcover has. */
+@Composable
+private fun readingText(reading: Reading): String {
+    val start = reading.startedAt?.format(DateFormatters.displayDate)
+    val end = reading.finishedAt?.format(DateFormatters.displayDate)
+    return when {
+        start != null && end != null -> stringResource(R.string.reading_period, start, end)
+        start != null -> stringResource(R.string.reading_started, start)
+        end != null -> stringResource(R.string.reading_ended, end)
+        else -> stringResource(R.string.reading_without_dates)
     }
 }
 

@@ -11,13 +11,13 @@ How the app shows one book, in the lists and on its own page. The information co
       Hardcover. If the edition has no title, cover or page count, it comes from the book.
 - [x] The publication year is the year when the book first came out, not the year of the edition. If
       Hardcover doesn't have it, the year comes from the edition.
-- [ ] The user's rating can have half stars.
-- [ ] A book can have many readings, each with a start date and an end date. Where a list shows a
+- [x] The user's rating can have half stars.
+- [x] A book can have many readings, each with a start date and an end date. Where a list shows a
       book once, its read date is the end date of the latest finished reading.
 
 ## In lists
 
-- [ ] Each book shows its cover, title, author, the user's rating, reading status, page count and
+- [x] Each book shows its cover, title, author, the user's rating, reading status, page count and
       publication year, when Hardcover has them.
 - [x] A book in a series shows the series name and the book's number, if it has one. A list of one
       series shows only the number.
@@ -29,11 +29,11 @@ How the app shows one book, in the lists and on its own page. The information co
 
 ## Book details
 
-- [ ] The page shows the cover, title, author, series, the user's rating and the reading status.
+- [x] The page shows the cover, title, author, series, the user's rating and the reading status.
 - [x] User can view the cover in full screen.
 - [x] User can open each series of the book.
-- [ ] The page shows the start and end dates of every reading of the book.
+- [x] The page shows the start and end dates of every reading of the book.
 - [x] The page shows the average rating, ISBN, page count, publication year, the date when the book
       was added and the user's Hardcover lists that have the book, when Hardcover has them.
-- [ ] The page shows the description of the book.
+- [x] The page shows the description of the book.
 - [x] User can open the book's Hardcover page in the browser.

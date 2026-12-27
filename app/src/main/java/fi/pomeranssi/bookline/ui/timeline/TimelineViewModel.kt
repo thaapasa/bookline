@@ -5,8 +5,6 @@ import androidx.lifecycle.viewModelScope
 import fi.pomeranssi.bookline.data.network.SyncError
 import fi.pomeranssi.bookline.data.repository.BookRepository
 import fi.pomeranssi.bookline.data.repository.SettingsRepository
-import fi.pomeranssi.bookline.domain.model.Book
-import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import fi.pomeranssi.bookline.ui.common.SyncCoordinator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -49,17 +47,13 @@ class TimelineViewModel(
             bookRepository.observeBooks(),
             settingsRepository.isConnected,
             collapsedSections,
-        ) { allBooks, isConnected, collapsed ->
+        ) { books, isConnected, collapsed ->
             if (isConnected) {
-                val books =
-                    allBooks
-                        .filter { it.status != ReadingStatus.WantToRead }
-                        .sortedWith(
-                            compareByDescending<Book> { it.statusDate }
-                                .thenByDescending { it.dateAdded }
-                                .thenByDescending { it.id },
-                        )
-                TimelineUiState.Success(sections = groupIntoSections(books, collapsed), totalBookCount = books.size)
+                val entries = timelineEntries(books)
+                TimelineUiState.Success(
+                    sections = groupIntoSections(entries, collapsed),
+                    totalBookCount = entries.distinctBy { it.book.id }.size,
+                )
             } else {
                 TimelineUiState.NotConnected
             }
@@ -114,20 +108,20 @@ class TimelineViewModel(
     }
 
     private fun groupIntoSections(
-        books: List<Book>,
+        entries: List<TimelineEntry>,
         collapsed: Set<String>,
     ): List<TimelineSection> =
         buildList {
-            addCurrentlyReadingSection(books, collapsed)
-            addReadDateSections(books, collapsed)
-            addNoDateSection(books, collapsed)
+            addCurrentlyReadingSection(entries, collapsed)
+            addReadDateSections(entries, collapsed)
+            addNoDateSection(entries, collapsed)
         }
 
     private fun MutableList<TimelineSection>.addCurrentlyReadingSection(
-        books: List<Book>,
+        entries: List<TimelineEntry>,
         collapsed: Set<String>,
     ) {
-        val currentlyReading = books.filter { it.isInProgress }
+        val currentlyReading = entries.filter { it.isInProgress }
         if (currentlyReading.isEmpty()) return
 
         add(
@@ -136,32 +130,29 @@ class TimelineViewModel(
                 title = SectionTitle.CurrentlyReading,
                 level = SectionLevel.Top,
                 isCollapsed = KEY_CURRENTLY_READING in collapsed,
-                bookCount = currentlyReading.size,
+                entryCount = currentlyReading.size,
             ),
         )
         if (KEY_CURRENTLY_READING !in collapsed) {
-            currentlyReading.forEach { add(TimelineSection.BookItem(it)) }
+            currentlyReading.forEach { add(TimelineSection.Item(it)) }
         }
     }
 
     private fun MutableList<TimelineSection>.addReadDateSections(
-        books: List<Book>,
+        entries: List<TimelineEntry>,
         collapsed: Set<String>,
     ) {
-        val withDate =
-            books.filter {
-                !it.isInProgress && it.statusDate != null
-            }
         val byYear =
-            withDate
-                .groupBy { it.statusDate!!.year }
+            entries
+                .filter { it.date != null }
+                .groupBy { it.date!!.year }
                 .toSortedMap(compareByDescending { it })
 
-        for ((year, yearBooks) in byYear) {
+        for ((year, yearEntries) in byYear) {
             val yKey = yearKey(year)
             val byMonth =
-                yearBooks
-                    .groupBy { it.statusDate!!.month }
+                yearEntries
+                    .groupBy { it.date!!.month }
                     .toSortedMap(compareByDescending { it.value })
             val monthKeys = byMonth.keys.map { monthKey(year, it.value) }
 
@@ -171,12 +162,12 @@ class TimelineViewModel(
                     title = SectionTitle.Text(year.toString()),
                     level = SectionLevel.Year,
                     isCollapsed = yKey in collapsed,
-                    bookCount = yearBooks.size,
+                    entryCount = yearEntries.size,
                     childKeys = monthKeys,
                 ),
             )
             if (yKey !in collapsed) {
-                for ((month, monthBooks) in byMonth) {
+                for ((month, monthEntries) in byMonth) {
                     val mKey = monthKey(year, month.value)
                     add(
                         TimelineSection.Header(
@@ -184,11 +175,11 @@ class TimelineViewModel(
                             title = SectionTitle.MonthName(month),
                             level = SectionLevel.Month,
                             isCollapsed = mKey in collapsed,
-                            bookCount = monthBooks.size,
+                            entryCount = monthEntries.size,
                         ),
                     )
                     if (mKey !in collapsed) {
-                        monthBooks.forEach { add(TimelineSection.BookItem(it)) }
+                        monthEntries.forEach { add(TimelineSection.Item(it)) }
                     }
                 }
             }
@@ -196,13 +187,10 @@ class TimelineViewModel(
     }
 
     private fun MutableList<TimelineSection>.addNoDateSection(
-        books: List<Book>,
+        entries: List<TimelineEntry>,
         collapsed: Set<String>,
     ) {
-        val noDate =
-            books.filter {
-                !it.isInProgress && it.statusDate == null
-            }
+        val noDate = entries.filter { !it.isInProgress && it.date == null }
         if (noDate.isEmpty()) return
 
         add(
@@ -211,17 +199,14 @@ class TimelineViewModel(
                 title = SectionTitle.DateUnknown,
                 level = SectionLevel.Top,
                 isCollapsed = KEY_NO_DATE in collapsed,
-                bookCount = noDate.size,
+                entryCount = noDate.size,
             ),
         )
         if (KEY_NO_DATE !in collapsed) {
-            noDate.forEach { add(TimelineSection.BookItem(it)) }
+            noDate.forEach { add(TimelineSection.Item(it)) }
         }
     }
 }
-
-private val Book.isInProgress: Boolean
-    get() = status == ReadingStatus.CurrentlyReading || status == ReadingStatus.Paused
 
 sealed interface TimelineUiState {
     data object Loading : TimelineUiState
@@ -260,11 +245,11 @@ sealed interface TimelineSection {
         val title: SectionTitle,
         val level: SectionLevel,
         val isCollapsed: Boolean,
-        val bookCount: Int,
+        val entryCount: Int,
         val childKeys: List<String> = emptyList(),
     ) : TimelineSection
 
-    data class BookItem(
-        val book: Book,
+    data class Item(
+        val entry: TimelineEntry,
     ) : TimelineSection
 }

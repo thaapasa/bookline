@@ -134,7 +134,7 @@ private fun TimelineContent(
             key = { section ->
                 when (section) {
                     is TimelineSection.Header -> section.key
-                    is TimelineSection.BookItem -> section.book.id
+                    is TimelineSection.Item -> section.entry.key
                 }
             },
         ) { section ->
@@ -152,10 +152,13 @@ private fun TimelineContent(
                     )
                 }
 
-                is TimelineSection.BookItem -> {
+                is TimelineSection.Item -> {
+                    val entry = section.entry
                     BookCard(
-                        book = section.book,
-                        onClick = { onBookClick(section.book.id) },
+                        book = entry.book,
+                        status = entry.status,
+                        date = entry.date,
+                        onClick = { onBookClick(entry.book.id) },
                     )
                 }
             }
@@ -202,7 +205,7 @@ private fun SectionHeader(
             modifier = Modifier.weight(1f),
         )
         Text(
-            text = "${header.bookCount}",
+            text = "${header.entryCount}",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(end = 4.dp),
@@ -248,40 +251,43 @@ private fun sectionTitleText(title: SectionTitle): String =
         }
     }
 
-private val previewSections =
-    listOf(
-        TimelineSection.Header(
-            key = "currently-reading",
-            title = SectionTitle.CurrentlyReading,
-            level = SectionLevel.Top,
-            isCollapsed = false,
-            bookCount = 1,
-        ),
-        TimelineSection.BookItem(PreviewData.bookCurrentlyReading),
-        TimelineSection.Header(
-            key = "2025",
-            title = SectionTitle.Text("2025"),
-            level = SectionLevel.Year,
-            isCollapsed = false,
-            bookCount = 3,
-            childKeys = listOf("2025-12", "2025-11"),
-        ),
-        TimelineSection.Header(
-            key = "2025-12",
-            title = SectionTitle.MonthName(Month.DECEMBER),
-            level = SectionLevel.Month,
-            isCollapsed = false,
-            bookCount = 1,
-        ),
-        TimelineSection.BookItem(PreviewData.bookRead),
-        TimelineSection.Header(
-            key = "2025-11",
-            title = SectionTitle.MonthName(Month.NOVEMBER),
-            level = SectionLevel.Month,
-            isCollapsed = true,
-            bookCount = 2,
-        ),
-    )
+/** The book in progress, and the later reading of a book that was read twice. */
+private val previewSections: List<TimelineSection> =
+    timelineEntries(listOf(PreviewData.bookCurrentlyReading, PreviewData.bookRead)).let { entries ->
+        listOf(
+            TimelineSection.Header(
+                key = "currently-reading",
+                title = SectionTitle.CurrentlyReading,
+                level = SectionLevel.Top,
+                isCollapsed = false,
+                entryCount = 1,
+            ),
+            TimelineSection.Item(entries[0]),
+            TimelineSection.Header(
+                key = "2025",
+                title = SectionTitle.Text("2025"),
+                level = SectionLevel.Year,
+                isCollapsed = false,
+                entryCount = 3,
+                childKeys = listOf("2025-12", "2025-11"),
+            ),
+            TimelineSection.Header(
+                key = "2025-12",
+                title = SectionTitle.MonthName(Month.DECEMBER),
+                level = SectionLevel.Month,
+                isCollapsed = false,
+                entryCount = 1,
+            ),
+            TimelineSection.Item(entries[1]),
+            TimelineSection.Header(
+                key = "2025-11",
+                title = SectionTitle.MonthName(Month.NOVEMBER),
+                level = SectionLevel.Month,
+                isCollapsed = true,
+                entryCount = 2,
+            ),
+        )
+    }
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 640)
 @Composable

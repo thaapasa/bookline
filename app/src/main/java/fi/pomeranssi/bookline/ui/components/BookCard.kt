@@ -3,20 +3,15 @@ package fi.pomeranssi.bookline.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,20 +31,24 @@ import fi.pomeranssi.bookline.domain.model.Book
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import fi.pomeranssi.bookline.ui.common.PreviewData
 import fi.pomeranssi.bookline.ui.theme.BooklineTheme
+import java.time.LocalDate
 
 private val COVER_WIDTH = 85.dp
 
 private val DESATURATED = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 
+/** The timeline gives the [status] and the [date] of one reading. The other lists show those of the book. */
 @Composable
 fun BookCard(
     book: Book,
     modifier: Modifier = Modifier,
+    status: ReadingStatus = book.status,
+    date: LocalDate? = book.statusDate,
     showSeriesInfo: Boolean = true,
     onClick: () -> Unit = {},
 ) {
     // Did-not-finish books are toned down: flatter card, grey cover, muted accents
-    val didNotFinish = book.status == ReadingStatus.DidNotFinish
+    val didNotFinish = status == ReadingStatus.DidNotFinish
     val accentColor =
         if (didNotFinish) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary
     Card(
@@ -120,23 +119,14 @@ fun BookCard(
 
                     // Rating row
                     book.rating?.let { rating ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            repeat(rating.toInt()) {
-                                Icon(
-                                    imageVector = Icons.Default.Star,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                    tint = accentColor,
-                                )
-                            }
-                        }
+                        RatingStars(rating = rating, starSize = 16.dp, tint = accentColor)
                     }
                 }
 
                 Column {
                     ReadingStatusLabel(
-                        status = book.status,
-                        date = book.statusDate,
+                        status = status,
+                        date = date,
                         style = MaterialTheme.typography.labelSmall,
                         iconSize = 14.dp,
                     )

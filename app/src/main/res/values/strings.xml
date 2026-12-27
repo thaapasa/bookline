@@ -94,13 +94,17 @@
 
     <!-- Book detail -->
     <string name="book_details_title">Book Details</string>
+    <string name="readings_title">Readings</string>
+    <string name="reading_period">%1$s – %2$s</string>
+    <string name="reading_started">Started %1$s</string>
+    <string name="reading_ended">Ended %1$s</string>
+    <string name="reading_without_dates">Dates unknown</string>
     <string name="description_title">Description</string>
     <string name="hardcover" translatable="false">Hardcover</string>
     <string name="meta_average_rating">Average rating</string>
     <string name="meta_isbn" translatable="false">ISBN</string>
     <string name="meta_pages">Pages</string>
     <string name="meta_published">Published</string>
-    <string name="meta_last_read">Last read</string>
     <string name="meta_date_added">Date added</string>
     <string name="meta_lists">Lists</string>
 

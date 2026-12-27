@@ -94,11 +94,15 @@
 
     <!-- Book detail -->
     <string name="book_details_title">Kirjan tiedot</string>
+    <string name="readings_title">Lukukerrat</string>
+    <string name="reading_period">%1$s – %2$s</string>
+    <string name="reading_started">Aloitettu %1$s</string>
+    <string name="reading_ended">Lopetettu %1$s</string>
+    <string name="reading_without_dates">Päivämäärät tuntemattomat</string>
     <string name="description_title">Kuvaus</string>
     <string name="meta_average_rating">Keskiarvosana</string>
     <string name="meta_pages">Sivuja</string>
     <string name="meta_published">Julkaistu</string>
-    <string name="meta_last_read">Viimeksi luettu</string>
     <string name="meta_date_added">Lisätty</string>
     <string name="meta_lists">Listat</string>
 
