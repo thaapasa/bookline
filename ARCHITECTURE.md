@@ -74,7 +74,7 @@ fi.pomeranssi.bookline
 │   │   └── LibraryViewModel      # Search and filters, exposes LibraryUiState
 │   ├── series                    # Book Series screens (list + detail)
 │   │   ├── SeriesListScreen      # LazyColumn of series cards, pull-to-refresh
-│   │   ├── SeriesListViewModel   # Observes all series, exposes SeriesListUiState
+│   │   ├── SeriesListViewModel   # Observes the main series, exposes SeriesListUiState
 │   │   ├── SeriesDetailScreen    # Books in a series ordered by position
 │   │   └── SeriesDetailViewModel # Loads one series by id
 │   ├── detail                    # Book detail screen (series names link to series detail)
@@ -113,7 +113,7 @@ Hardcover GraphQL API
 ## Key Screens
 
 1. **Timeline** — chronological view of books read (main screen)
-2. **Series** — browse book series with fan-style cover cards
+2. **Series** — browse the main series of the books with fan-style cover cards
 3. **To Read** — books with the status Want to read, latest added first
 4. **Library** — all books with search (title/author), and filters by list and reading status
 5. **Book detail** — cover, metadata, rating, readings, description; series names link to series

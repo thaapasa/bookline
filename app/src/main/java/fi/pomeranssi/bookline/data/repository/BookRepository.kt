@@ -30,8 +30,17 @@ class BookRepository(
                 .sortedWith(compareByDescending<Book> { it.dateAdded }.thenByDescending { it.id })
         }
 
-    /** All series of the books, with the most recently read first. */
-    fun observeAllSeries(): Flow<List<Series>> =
+    /**
+     * The series that are the main series of at least one book, with the most recently read first.
+     * Hardcover also has series for other reading orders and for wider universes, which would show the
+     * same books many times.
+     */
+    fun observeMainSeries(): Flow<List<Series>> =
+        observeAllSeries().map { allSeries ->
+            allSeries.filter { series -> series.books.any { it.mainSeries?.seriesId == series.id } }
+        }
+
+    private fun observeAllSeries(): Flow<List<Series>> =
         observeBooks().map { books ->
             books
                 .flatMap { book -> book.series.map { it to book } }
@@ -52,6 +61,7 @@ class BookRepository(
                 }.sortedWith(compareByDescending<Series> { it.lastReadAt }.thenBy { it.name })
         }
 
+    /** Finds any series of the books, because the book page links to all of them. */
     fun observeSeries(id: Int): Flow<Series?> = observeAllSeries().map { series -> series.firstOrNull { it.id == id } }
 
     /** The time of the last successful sync, or null if the books have to be fetched again. */

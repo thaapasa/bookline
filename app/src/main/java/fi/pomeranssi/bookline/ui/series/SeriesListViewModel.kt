@@ -24,7 +24,7 @@ class SeriesListViewModel(
     val filterText = MutableStateFlow("")
 
     val uiState: StateFlow<SeriesListUiState> =
-        combine(bookRepository.observeAllSeries(), settingsRepository.isConnected) { series, isConnected ->
+        combine(bookRepository.observeMainSeries(), settingsRepository.isConnected) { series, isConnected ->
             if (isConnected) SeriesListUiState.Success(series = series) else SeriesListUiState.NotConnected
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SeriesListUiState.Loading)
 
