@@ -1,0 +1,133 @@
+package fi.pomeranssi.bookline.data.network
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+// The answer to the query in HardcoverApi. The properties without a default value are always in the
+// answer, because the query asks for them.
+
+@Serializable
+internal data class ResponseDto(
+    val data: DataDto? = null,
+    val errors: List<GraphQlErrorDto> = emptyList(),
+)
+
+@Serializable
+internal data class GraphQlErrorDto(
+    val message: String,
+)
+
+/** The body of an answer whose HTTP status isn't 200. */
+@Serializable
+internal data class HttpErrorDto(
+    val error: String? = null,
+    val scope: String? = null,
+)
+
+@Serializable
+internal data class DataDto(
+    val me: List<LibraryDto>,
+)
+
+@Serializable
+data class LibraryDto(
+    @SerialName("user_books") val userBooks: List<UserBookDto>,
+    @SerialName("user_books_aggregate") val userBooksAggregate: AggregateDto,
+    val lists: List<ListDto>,
+)
+
+@Serializable
+data class AggregateDto(
+    val aggregate: CountDto,
+)
+
+@Serializable
+data class CountDto(
+    val count: Int,
+)
+
+@Serializable
+data class UserBookDto(
+    val id: Int,
+    @SerialName("status_id") val statusId: Int,
+    val rating: Double?,
+    @SerialName("date_added") val dateAdded: String,
+    @SerialName("user_book_reads") val reads: List<ReadDto>,
+    val edition: EditionDto?,
+    val book: BookDto,
+)
+
+@Serializable
+data class ReadDto(
+    val id: Int,
+    @SerialName("started_at") val startedAt: String?,
+    @SerialName("finished_at") val finishedAt: String?,
+)
+
+@Serializable
+data class EditionDto(
+    val title: String?,
+    val pages: Int?,
+    @SerialName("release_date") val releaseDate: String?,
+    @SerialName("isbn_13") val isbn13: String?,
+    @SerialName("isbn_10") val isbn10: String?,
+    val image: ImageDto?,
+)
+
+@Serializable
+data class BookDto(
+    val id: Int,
+    val title: String?,
+    val description: String?,
+    val pages: Int?,
+    @SerialName("release_date") val releaseDate: String?,
+    val rating: Double?,
+    val image: ImageDto?,
+    val contributions: List<ContributionDto>,
+    @SerialName("featured_book_series_id") val featuredBookSeriesId: Long?,
+    @SerialName("book_series") val bookSeries: List<BookSeriesDto>,
+)
+
+@Serializable
+data class ImageDto(
+    val url: String?,
+)
+
+@Serializable
+data class ContributionDto(
+    val contribution: String?,
+    val author: AuthorDto?,
+)
+
+@Serializable
+data class AuthorDto(
+    val name: String,
+)
+
+@Serializable
+data class BookSeriesDto(
+    val id: Long,
+    val position: Double?,
+    val details: String?,
+    val series: SeriesDto?,
+)
+
+@Serializable
+data class SeriesDto(
+    val id: Int,
+    val name: String,
+)
+
+@Serializable
+data class ListDto(
+    val id: Int,
+    val name: String,
+    val slug: String?,
+    @SerialName("list_books") val books: List<ListBookDto>,
+    @SerialName("list_books_aggregate") val booksAggregate: AggregateDto,
+)
+
+@Serializable
+data class ListBookDto(
+    @SerialName("book_id") val bookId: Int,
+)

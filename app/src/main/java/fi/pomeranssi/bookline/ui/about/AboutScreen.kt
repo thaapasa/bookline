@@ -50,7 +50,7 @@ private const val APACHE_LICENSE_URL = "https://www.apache.org/licenses/LICENSE-
 private val OPEN_SOURCE_LIBRARIES =
     listOf(
         "AndroidX Jetpack (Compose, Material 3, Navigation, Room, Lifecycle)",
-        "Kotlin & kotlinx.coroutines",
+        "Kotlin, kotlinx.coroutines & kotlinx.serialization",
         "Coil 3",
         "OkHttp & Okio",
     )

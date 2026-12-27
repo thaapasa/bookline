@@ -21,6 +21,7 @@ The requirements of each area of the app are in [`specs/`](specs/README.md).
 | Build         | Gradle 9 with Kotlin DSL + version catalog (`libs.versions.toml`)      |
 | Async         | Kotlin Coroutines + Flow                                               |
 | Networking    | HttpURLConnection (no library for a single GET)                        |
+| JSON parsing  | kotlinx.serialization                                                  |
 | XML parsing   | Kotlin XML / XmlPullParser for RSS                                     |
 | Image loading | Coil 3 (Compose)                                                       |
 | Local storage | Room (SQLite)                                                          |
@@ -49,6 +50,9 @@ fi.pomeranssi.bookline
 │   │   ├── SeriesInfoDao        # DAO for series info (rename/merge lookups)
 │   │   └── BooklineDatabase      # Room database singleton
 │   ├── network                   # RSS feed fetching & parsing
+│   │   ├── HardcoverApi          # Fetches the library from the Hardcover GraphQL API
+│   │   ├── HardcoverDto          # The JSON of the API as data classes
+│   │   ├── SyncError             # Why a sync failed
 │   │   ├── GoodreadsFeedService  # HTTP GET for RSS feed (HttpURLConnection)
 │   │   ├── GoodreadsRssParser    # XmlPullParser-based RSS → Book parser
 │   │   └── SeriesParser          # Extracts series name + position from book titles
