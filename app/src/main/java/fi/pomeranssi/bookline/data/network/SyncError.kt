@@ -5,10 +5,10 @@ sealed interface SyncError {
     /** No answer from Hardcover, such as without a network connection. */
     data object Network : SyncError
 
-    /** The token is wrong, or it has expired. */
-    data object InvalidToken : SyncError
+    /** Hardcover no longer accepts the user's sign-in, so the user has to sign in again. */
+    data object SignInExpired : SyncError
 
-    /** The token is fine but doesn't have the permission [scope]. */
+    /** The sign-in is fine but doesn't have the permission [scope]. */
     data class MissingPermission(
         val scope: String,
     ) : SyncError

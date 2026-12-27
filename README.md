@@ -103,15 +103,17 @@ mise install
 ./gradlew installDebug
 ```
 
-### Hardcover API token
+### Sign in to Hardcover
 
-To see your books, give Bookline a token for the Hardcover API:
+To see your books, sign in with your Hardcover account:
 
-1. In Bookline, open **Settings** and tap **Create a token in Hardcover**. The page opens with the
-   needed permissions already selected: `read:catalog`, `read:library`, `read:lists` and
-   `read:me:content`.
-2. Create the token and copy it.
-3. Paste the token into Bookline and tap **Save**. Bookline checks the token and fetches your books.
+1. In Bookline, open **Settings** and tap **Sign in with Hardcover**. The browser opens.
+2. Approve the access. Bookline can only read your library, not change it.
+3. The browser returns to Bookline, which fetches your books.
+
+To publish your own version with another application ID, register it at Hardcover with the redirect
+URI `<application ID>:/oauth/callback`, and change the client ID and the redirect URI in
+`HardcoverAuth` and the manifest.
 
 ## 🗂️ Project Structure
 
@@ -146,8 +148,8 @@ bookline/
 
 ## 🔒 Privacy
 
-Bookline collects no user data and includes no analytics or telemetry. All data (API token, saved
-books) stays on your device, and network requests go only to Hardcover. See the full
+Bookline collects no user data and includes no analytics or telemetry. All data (sign-in tokens,
+saved books) stays on your device, and network requests go only to Hardcover. See the full
 [privacy policy](https://pomeranssi.fi/bookline/privacy-policy.html) — also linked from the in-app
 About screen (top bar menu), which shows the app version and a link to this repository.
 

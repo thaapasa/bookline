@@ -7,8 +7,8 @@ Pre-release checklist for shipping Bookline to Google Play.
 
 ## Status
 
-Bookline reads the user's own library from the Hardcover API with a token that the user makes. It
-has no agreement with Hardcover. Personal use only at present, and **not ready for a public
+Bookline reads the user's own library from the Hardcover API, after the user signs in to Hardcover.
+It has no agreement with Hardcover. Personal use only at present, and **not ready for a public
 release**: see the open blockers below.
 
 ## Blockers (must fix before public release)
@@ -26,15 +26,17 @@ release**: see the open blockers below.
 - Required by Google Play for any app collecting/storing user data.
 - The policy is at https://pomeranssi.fi/bookline/privacy-policy.html, with the source in the
   pomeranssi.fi site repo. The About screen, the Play Store listing and the Play Console link to it.
-- **Open** — the policy describes the Goodreads feed URL. Update it: the app saves a Hardcover API
-  token, encrypted, and the user's books. It connects only to Hardcover. The rest still holds: no
-  analytics, and uninstalling the app deletes all data.
+- **Open** — the policy describes the Goodreads feed URL. Update it: the user signs in to Hardcover
+  in the browser, and the app saves the tokens from the sign-in, encrypted, and the user's books. It
+  connects only to Hardcover. The rest still holds: no analytics, and uninstalling the app deletes
+  all data.
 
 ### 3. Login with OAuth
 
-- **Open** — the API documentation says: "Never ask a user to paste a PAT into your app." A PAT is a
-  personal access token, which is what Bookline asks for. That is fine while the only user makes the
-  token for their own use. A public release needs OAuth instead.
+- Done. The API documentation says: "Never ask a user to paste a PAT into your app." A PAT is a
+  personal access token. Bookline uses OAuth instead.
+- Bookline is registered under **Developer Apps** in the owner's Hardcover account. Deleting the
+  registration signs out every user.
 
 ### 4. Hardcover terms
 
@@ -72,7 +74,7 @@ The [API documentation](https://docs.hardcover.app/api/getting-started/) has the
 
 ## Pre-release checklist
 
-- [ ] Replace the token with OAuth.
+- [x] Replace the token with OAuth.
 - [ ] Read the policies page of Hardcover.
 - [ ] Update the privacy policy.
 - [ ] Update the Play Store listing (EN + FI) and its screenshots.

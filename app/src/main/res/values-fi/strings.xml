@@ -32,7 +32,6 @@
 
     <!-- Common actions -->
     <string name="action_back">Takaisin</string>
-    <string name="action_save">Tallenna</string>
     <string name="action_cancel">Peruuta</string>
     <string name="action_retry">Yritä uudelleen</string>
     <string name="action_refresh">Päivitä</string>
@@ -48,11 +47,11 @@
     <string name="empty_no_books">Täällä ei ole vielä kirjoja.</string>
     <string name="empty_reading_list">Lukulistasi ilmestyy tähän.</string>
     <string name="empty_no_series">Täällä ei ole vielä sarjoja.</string>
-    <string name="not_connected">Aseta Hardcoverin API-avain asetuksissa, niin näet kirjasi.</string>
+    <string name="not_connected">Kirjaudu Hardcoveriin asetuksissa, niin näet kirjasi.</string>
     <string name="sync_failed">Synkronointi epäonnistui: %1$s</string>
     <string name="sync_error_network">Hardcoveriin ei saada yhteyttä. Tarkista verkkoyhteys.</string>
-    <string name="sync_error_invalid_token">Hardcover ei hyväksy API-avaintasi. Aseta uusi avain asetuksissa.</string>
-    <string name="sync_error_missing_permission">API-avaimelta puuttuu käyttöoikeus %1$s. Luo uusi avain ja aseta se asetuksissa.</string>
+    <string name="sync_error_sign_in_expired">Hardcover-kirjautumisesi ei ole enää voimassa. Kirjaudu uudelleen asetuksissa.</string>
+    <string name="sync_error_missing_permission">Lukujanalta puuttuu käyttöoikeus %1$s. Kirjaudu uudelleen asetuksissa.</string>
     <string name="sync_error_rate_limited">Hardcoveriin on lähetetty liikaa pyyntöjä. Yritä myöhemmin uudelleen.</string>
     <plurals name="sync_error_rate_limited_minutes">
         <item quantity="one">Hardcoveriin on lähetetty liikaa pyyntöjä. Yritä uudelleen %d minuutin kuluttua.</item>
@@ -110,25 +109,24 @@
     <string name="settings_title">Asetukset</string>
     <string name="settings_language_section">Kieli</string>
     <string name="settings_language_system">Järjestelmän oletus</string>
-    <string name="settings_token_section">Hardcover-yhteys</string>
-    <string name="settings_token_description">Lukujana hakee kirjastosi API-avaimella, jonka luot Hardcoverissa. Avain tallennetaan salattuna tälle laitteelle.</string>
-    <string name="settings_token_permissions">Avain tarvitsee nämä käyttöoikeudet, ja linkki valitsee ne puolestasi: %1$s.</string>
-    <string name="settings_token_create">Luo avain Hardcoverissa</string>
-    <string name="settings_token_label">API-avain</string>
-    <string name="settings_token_connected">✓ Yhdistetty Hardcoveriin</string>
-    <string name="settings_token_not_set">Avainta ei ole asetettu.</string>
-    <string name="settings_token_refused">Hardcover ei hyväksy tätä avainta. Tarkista, että kopioit koko avaimen.</string>
-    <string name="settings_token_remove">Poista avain</string>
-    <string name="remove_token_dialog_title">Poistetaanko avain?</string>
-    <string name="remove_token_dialog_text">API-avain ja kaikki tallennetut kirjat poistetaan tältä laitteelta. Hardcover-kirjastosi säilyy.</string>
-    <string name="action_remove">Poista</string>
-    <string name="settings_saved">✓ Tallennettu</string>
+    <string name="settings_connection_section">Hardcover-yhteys</string>
+    <string name="settings_sign_in_description">Lukujana hakee kirjastosi Hardcoverista. Selain avautuu, ja valitset siellä, saako Lukujana nähdä kirjasi.</string>
+    <string name="settings_sign_in">Kirjaudu Hardcoveriin</string>
+    <string name="settings_signed_in">✓ Kirjautunut Hardcoveriin</string>
+    <string name="settings_signed_out">Et ole kirjautunut.</string>
+    <string name="settings_sign_in_refused">Kirjaudu uudelleen, jotta kirjasi pysyvät ajan tasalla.</string>
+    <string name="settings_sign_in_denied">Et antanut Lukujanalle lupaa nähdä kirjojasi.</string>
+    <string name="settings_sign_in_too_late">Kirjautuminen vanheni. Yritä uudelleen.</string>
+    <string name="settings_sign_in_failed">Kirjautuminen epäonnistui: %1$s</string>
+    <string name="settings_sign_out">Kirjaudu ulos</string>
+    <string name="sign_out_dialog_title">Kirjaudutaanko ulos?</string>
+    <string name="sign_out_dialog_text">Lukujana kirjautuu ulos Hardcoverista, ja kaikki tallennetut kirjat poistetaan tältä laitteelta. Hardcover-kirjastosi säilyy.</string>
     <string name="settings_data_section">Tietojen hallinta</string>
-    <string name="settings_clear_description">Poista kaikki tallennetut kirjat tältä laitteelta. API-avain säilyy, ja kirjat haetaan uudelleen seuraavassa synkronoinnissa.</string>
+    <string name="settings_clear_description">Poista kaikki tallennetut kirjat tältä laitteelta. Pysyt kirjautuneena, ja kirjat haetaan uudelleen seuraavassa synkronoinnissa.</string>
     <string name="settings_clear_all_data">Poista tallennetut kirjat</string>
     <string name="settings_database_cleared">✓ Tallennetut kirjat poistettu</string>
     <string name="clear_dialog_title">Poistetaanko tallennetut kirjat?</string>
-    <string name="clear_dialog_text">Kaikki tallennetut kirjat poistetaan tältä laitteelta. API-avaimesi ja Hardcover-kirjastosi säilyvät, ja kirjat haetaan uudelleen seuraavassa synkronoinnissa.</string>
+    <string name="clear_dialog_text">Kaikki tallennetut kirjat poistetaan tältä laitteelta. Pysyt kirjautuneena ja Hardcover-kirjastosi säilyy, ja kirjat haetaan uudelleen seuraavassa synkronoinnissa.</string>
     <string name="action_clear">Poista</string>
 
     <!-- About -->

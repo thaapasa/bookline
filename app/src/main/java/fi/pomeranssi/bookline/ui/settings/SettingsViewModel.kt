@@ -4,53 +4,44 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fi.pomeranssi.bookline.data.network.SyncError
 import fi.pomeranssi.bookline.data.repository.SettingsRepository
+import fi.pomeranssi.bookline.ui.common.SignInState
 import fi.pomeranssi.bookline.ui.common.SyncCoordinator
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(
     settingsRepository: SettingsRepository,
     private val syncCoordinator: SyncCoordinator,
 ) : ViewModel() {
-    val isConnected: StateFlow<Boolean> = settingsRepository.isConnected
+    val connection: StateFlow<Connection> =
+        combine(settingsRepository.isConnected, syncCoordinator.lastError, ::connectionOf)
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5_000),
+                connectionOf(settingsRepository.isConnected.value, syncCoordinator.lastError.value),
+            )
 
-    /** The new token that the user is typing. The app never shows the saved token. */
-    private val _tokenField = MutableStateFlow("")
-    val tokenField: StateFlow<String> = _tokenField.asStateFlow()
-
-    private val _saveState = MutableStateFlow<TokenSaveState>(TokenSaveState.Idle)
-    val saveState: StateFlow<TokenSaveState> = _saveState.asStateFlow()
+    val signInState: StateFlow<SignInState> = syncCoordinator.signInState
 
     /** Whether the user has just deleted the saved books (for a brief confirmation). */
     private val _booksDeleted = MutableStateFlow(false)
     val booksDeleted: StateFlow<Boolean> = _booksDeleted.asStateFlow()
 
-    fun onTokenChanged(value: String) {
-        _tokenField.value = value
-        _saveState.value = TokenSaveState.Idle
-    }
-
-    fun saveToken() {
-        _saveState.value = TokenSaveState.Saving
+    /** Calls [openBrowser] with the sign-in page. It returns false if the device has no browser. */
+    fun signIn(openBrowser: (String) -> Boolean) {
         _booksDeleted.value = false
         viewModelScope.launch {
-            val error = syncCoordinator.connect(_tokenField.value)
-            if (error == null) {
-                _tokenField.value = ""
-                _saveState.value = TokenSaveState.Saved
-            } else {
-                _saveState.value = TokenSaveState.Failed(error)
-            }
+            if (!openBrowser(syncCoordinator.startSignIn())) syncCoordinator.failSignIn("No browser")
         }
     }
 
-    fun removeToken() {
-        viewModelScope.launch {
-            syncCoordinator.disconnect()
-            _saveState.value = TokenSaveState.Idle
-        }
+    fun signOut() {
+        viewModelScope.launch { syncCoordinator.signOut() }
     }
 
     fun deleteBooks() {
@@ -61,14 +52,20 @@ class SettingsViewModel(
     }
 }
 
-sealed interface TokenSaveState {
-    data object Idle : TokenSaveState
+enum class Connection {
+    SignedOut,
+    SignedIn,
 
-    data object Saving : TokenSaveState
-
-    data object Saved : TokenSaveState
-
-    data class Failed(
-        val error: SyncError,
-    ) : TokenSaveState
+    /** The user has to sign in again before the next sync can work. */
+    Refused,
 }
+
+private fun connectionOf(
+    isConnected: Boolean,
+    lastError: SyncError?,
+): Connection =
+    when {
+        !isConnected -> Connection.SignedOut
+        lastError == SyncError.SignInExpired || lastError is SyncError.MissingPermission -> Connection.Refused
+        else -> Connection.SignedIn
+    }

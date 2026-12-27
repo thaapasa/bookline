@@ -7,8 +7,8 @@ import org.junit.Test
 
 class SyncErrorTest {
     @Test
-    fun `401 means a bad token`() {
-        assertEquals(SyncError.InvalidToken, errorOf(401, """{"error":"invalid_token","error_description":"No"}"""))
+    fun `401 means an expired sign-in`() {
+        assertEquals(SyncError.SignInExpired, errorOf(401, """{"error":"invalid_token","error_description":"No"}"""))
     }
 
     @Test

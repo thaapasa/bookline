@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import fi.pomeranssi.bookline.data.db.BooklineDatabase
 import fi.pomeranssi.bookline.data.network.HardcoverApi
+import fi.pomeranssi.bookline.data.network.HardcoverAuth
 import fi.pomeranssi.bookline.data.repository.BookRepository
 import fi.pomeranssi.bookline.data.repository.SettingsRepository
 import fi.pomeranssi.bookline.ui.common.SyncCoordinator
@@ -25,12 +26,12 @@ class BooklineApplication : Application() {
     }
 
     val syncCoordinator: SyncCoordinator by lazy {
-        SyncCoordinator(settingsRepository, bookRepository, HardcoverApi(), applicationScope)
+        SyncCoordinator(settingsRepository, bookRepository, HardcoverApi(), HardcoverAuth(), applicationScope)
     }
 
     override fun onCreate() {
         super.onCreate()
-        applicationScope.launch(Dispatchers.IO) { settingsRepository.deleteGoodreadsData() }
+        applicationScope.launch(Dispatchers.IO) { settingsRepository.deleteOldData() }
     }
 }
 

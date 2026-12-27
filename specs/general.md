@@ -1,7 +1,7 @@
 # General
 
 The requirements and the decisions that apply to the whole app. The app shows the books of one
-Hardcover user on that user's own Android device. It has no server and no user accounts.
+Hardcover user on that user's own Android device. It has no server and no user accounts of its own.
 
 - [x] The app works on Android 9 and later.
 - [x] User can browse the saved books without a network connection. Cover images that the device
@@ -21,11 +21,11 @@ User can change the language in [Settings](settings.md#language).
 
 ## Privacy and security
 
-The Hardcover token gives access to the user's Hardcover library.
+Signing in gives the app tokens for the user's Hardcover library.
 
 - [x] The app collects no analytics or other usage data.
-- [x] The token is encrypted when it is saved on the device. The app sends it only to the Hardcover
-      API, and never writes it to the device log.
+- [x] The tokens are encrypted when they are saved on the device. The app sends them only to
+      Hardcover, and never writes them to the device log.
 - [x] Saved books and settings stay on the device. They are not part of Android backups or device
       transfers, and uninstalling the app deletes them.
 
@@ -42,13 +42,15 @@ The app has no agreement with Hardcover. The reasons for these requirements are 
 
 ## Saved data
 
-Hardcover is the source of the books, so the app can fetch them again. Only the token and the
+Hardcover is the source of the books, so the app can fetch them again. Only the sign-in and the
 settings exist just on the device.
 
 - [x] Upgrading from a version that used Goodreads deletes the saved books, the order of the to-read
       list, the series names, the feed URL and the login of the Goodreads browser. Nothing is moved
       to Hardcover.
-- [x] The token and the settings stay when the app is updated. The saved books can be deleted and
+- [x] The app deletes an API token that the user pasted in an earlier version. The user has to sign
+      in once.
+- [x] The sign-in and the settings stay when the app is updated. The saved books can be deleted and
       fetched again.
 
 ## Not required

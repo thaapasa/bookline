@@ -32,7 +32,6 @@
 
     <!-- Common actions -->
     <string name="action_back">Back</string>
-    <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_retry">Retry</string>
     <string name="action_refresh">Refresh</string>
@@ -48,11 +47,11 @@
     <string name="empty_no_books">No books here yet.</string>
     <string name="empty_reading_list">Your reading list will appear here.</string>
     <string name="empty_no_series">No series here yet.</string>
-    <string name="not_connected">Set your Hardcover API token in Settings to see your books.</string>
+    <string name="not_connected">Sign in to Hardcover in Settings to see your books.</string>
     <string name="sync_failed">Sync failed: %1$s</string>
     <string name="sync_error_network">Can\'t reach Hardcover. Check your network connection.</string>
-    <string name="sync_error_invalid_token">Hardcover doesn\'t accept your token. Set a new one in Settings.</string>
-    <string name="sync_error_missing_permission">The token doesn\'t have the permission %1$s. Create a new token and set it in Settings.</string>
+    <string name="sync_error_sign_in_expired">Your Hardcover sign-in is no longer valid. Sign in again in Settings.</string>
+    <string name="sync_error_missing_permission">Bookline doesn\'t have the permission %1$s. Sign in again in Settings.</string>
     <string name="sync_error_rate_limited">Too many requests to Hardcover. Try again later.</string>
     <plurals name="sync_error_rate_limited_minutes">
         <item quantity="one">Too many requests to Hardcover. Try again in %d minute.</item>
@@ -114,25 +113,24 @@
     <string name="settings_language_system">System default</string>
     <string name="language_english" translatable="false">English</string>
     <string name="language_finnish" translatable="false">Suomi</string>
-    <string name="settings_token_section">Hardcover connection</string>
-    <string name="settings_token_description">Bookline reads your library with an API token that you create in Hardcover. The token is stored encrypted on this device.</string>
-    <string name="settings_token_permissions">The token needs these permissions, and the link selects them for you: %1$s.</string>
-    <string name="settings_token_create">Create a token in Hardcover</string>
-    <string name="settings_token_label">API token</string>
-    <string name="settings_token_connected">✓ Connected to Hardcover</string>
-    <string name="settings_token_not_set">No token is set.</string>
-    <string name="settings_token_refused">Hardcover doesn\'t accept this token. Check that you copied the whole token.</string>
-    <string name="settings_token_remove">Remove token</string>
-    <string name="remove_token_dialog_title">Remove token?</string>
-    <string name="remove_token_dialog_text">This removes the token and all saved books from this device. Your library in Hardcover stays.</string>
-    <string name="action_remove">Remove</string>
-    <string name="settings_saved">✓ Saved</string>
+    <string name="settings_connection_section">Hardcover connection</string>
+    <string name="settings_sign_in_description">Bookline reads your library from Hardcover. The browser opens, and you choose there whether Bookline can see your books.</string>
+    <string name="settings_sign_in">Sign in with Hardcover</string>
+    <string name="settings_signed_in">✓ Signed in to Hardcover</string>
+    <string name="settings_signed_out">You haven\'t signed in.</string>
+    <string name="settings_sign_in_refused">Sign in again to keep your books up to date.</string>
+    <string name="settings_sign_in_denied">You didn\'t give Bookline access to your books.</string>
+    <string name="settings_sign_in_too_late">The sign-in expired. Try again.</string>
+    <string name="settings_sign_in_failed">Sign-in failed: %1$s</string>
+    <string name="settings_sign_out">Sign out</string>
+    <string name="sign_out_dialog_title">Sign out?</string>
+    <string name="sign_out_dialog_text">This signs you out of Hardcover in Bookline and deletes all saved books from this device. Your library in Hardcover stays.</string>
     <string name="settings_data_section">Data Management</string>
-    <string name="settings_clear_description">Delete all saved books from this device. The token stays, and the books come back at the next sync.</string>
+    <string name="settings_clear_description">Delete all saved books from this device. You stay signed in, and the books come back at the next sync.</string>
     <string name="settings_clear_all_data">Delete saved books</string>
     <string name="settings_database_cleared">✓ Saved books deleted</string>
     <string name="clear_dialog_title">Delete saved books?</string>
-    <string name="clear_dialog_text">This deletes all saved books from this device. Your token and your library in Hardcover stay, and the books come back at the next sync.</string>
+    <string name="clear_dialog_text">This deletes all saved books from this device. You stay signed in and your library in Hardcover stays, and the books come back at the next sync.</string>
     <string name="action_clear">Delete</string>
 
     <!-- About -->

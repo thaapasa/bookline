@@ -81,8 +81,8 @@ internal fun syncErrorText(error: SyncError): String =
             stringResource(R.string.sync_error_network)
         }
 
-        SyncError.InvalidToken -> {
-            stringResource(R.string.sync_error_invalid_token)
+        SyncError.SignInExpired -> {
+            stringResource(R.string.sync_error_sign_in_expired)
         }
 
         is SyncError.MissingPermission -> {
@@ -109,7 +109,7 @@ internal fun syncErrorText(error: SyncError): String =
 private fun SyncErrorBannerPreview() {
     BooklineTheme(dynamicColor = false) {
         SyncErrorBanner(
-            error = SyncError.InvalidToken,
+            error = SyncError.SignInExpired,
             onRetry = {},
             modifier = Modifier.padding(16.dp),
         )

@@ -1,6 +1,6 @@
 # Settings
 
-The settings of the app, and the About page. User sets the Hardcover token here too, as
+The settings of the app, and the About page. User signs in to Hardcover here too, as
 [Sync](sync.md#connecting-to-hardcover) describes.
 
 ## Language
@@ -12,7 +12,7 @@ The settings of the app, and the About page. User sets the Hardcover token here 
 ## Data management
 
 - [x] User can delete all saved books. The app asks for a confirmation first.
-- [x] Deleting all saved books keeps the token. The books come back at the next sync.
+- [x] Deleting all saved books keeps the user signed in. The books come back at the next sync.
 
 ## About
 

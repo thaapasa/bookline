@@ -83,7 +83,7 @@ fun EmptyContent(
     }
 }
 
-/** Shared empty state for the time before the user has set a Hardcover token. */
+/** Shared empty state for the time before the user has signed in to Hardcover. */
 @Composable
 fun NotConnectedContent(modifier: Modifier = Modifier) {
     EmptyContent(

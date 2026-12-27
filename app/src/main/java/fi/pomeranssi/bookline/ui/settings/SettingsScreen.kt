@@ -1,7 +1,10 @@
 package fi.pomeranssi.bookline.ui.settings
 
 import android.app.LocaleManager
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.LocaleList
 import androidx.annotation.RequiresApi
@@ -17,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -49,22 +51,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import fi.pomeranssi.bookline.R
 import fi.pomeranssi.bookline.data.network.SyncError
+import fi.pomeranssi.bookline.ui.common.SignInState
 import fi.pomeranssi.bookline.ui.components.syncErrorText
 import fi.pomeranssi.bookline.ui.theme.BooklineTheme
-
-/** What the query of `HardcoverApi` needs. */
-private val TOKEN_PERMISSIONS = listOf("read:catalog", "read:library", "read:lists", "read:me:content")
-
-/** The form for a new token, with the permissions already selected. */
-private val NEW_TOKEN_URL = "https://hardcover.app/account/api/keys/new?scope=" + TOKEN_PERMISSIONS.joinToString("+")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,9 +68,8 @@ fun SettingsScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isConnected by viewModel.isConnected.collectAsState()
-    val tokenField by viewModel.tokenField.collectAsState()
-    val saveState by viewModel.saveState.collectAsState()
+    val connection by viewModel.connection.collectAsState()
+    val signInState by viewModel.signInState.collectAsState()
     val booksDeleted by viewModel.booksDeleted.collectAsState()
 
     Scaffold(
@@ -96,12 +90,10 @@ fun SettingsScreen(
     ) { innerPadding ->
         val context = LocalContext.current
         SettingsContent(
-            isConnected = isConnected,
-            tokenField = tokenField,
-            onTokenChanged = viewModel::onTokenChanged,
-            saveState = saveState,
-            onSaveToken = viewModel::saveToken,
-            onRemoveToken = viewModel::removeToken,
+            connection = connection,
+            signInState = signInState,
+            onSignIn = { viewModel.signIn { url -> openInBrowser(context, url) } },
+            onSignOut = viewModel::signOut,
             onDeleteBooks = viewModel::deleteBooks,
             booksDeleted = booksDeleted,
             currentLanguageTag =
@@ -122,12 +114,10 @@ fun SettingsScreen(
 
 @Composable
 private fun SettingsContent(
-    isConnected: Boolean,
-    tokenField: String,
-    onTokenChanged: (String) -> Unit,
-    saveState: TokenSaveState,
-    onSaveToken: () -> Unit,
-    onRemoveToken: () -> Unit,
+    connection: Connection,
+    signInState: SignInState,
+    onSignIn: () -> Unit,
+    onSignOut: () -> Unit,
     onDeleteBooks: () -> Unit,
     booksDeleted: Boolean,
     currentLanguageTag: String?,
@@ -156,13 +146,11 @@ private fun SettingsContent(
             Spacer(modifier = Modifier.height(16.dp))
         }
 
-        TokenSection(
-            isConnected = isConnected,
-            tokenField = tokenField,
-            onTokenChanged = onTokenChanged,
-            saveState = saveState,
-            onSaveToken = onSaveToken,
-            onRemoveToken = onRemoveToken,
+        ConnectionSection(
+            connection = connection,
+            signInState = signInState,
+            onSignIn = onSignIn,
+            onSignOut = onSignOut,
         )
 
         Spacer(modifier = Modifier.height(32.dp))
@@ -224,82 +212,104 @@ private fun SettingsContent(
 }
 
 @Composable
-private fun TokenSection(
-    isConnected: Boolean,
-    tokenField: String,
-    onTokenChanged: (String) -> Unit,
-    saveState: TokenSaveState,
-    onSaveToken: () -> Unit,
-    onRemoveToken: () -> Unit,
+private fun ConnectionSection(
+    connection: Connection,
+    signInState: SignInState,
+    onSignIn: () -> Unit,
+    onSignOut: () -> Unit,
 ) {
-    val uriHandler = LocalUriHandler.current
-    val isSaving = saveState == TokenSaveState.Saving
-    var showRemoveConfirmation by remember { mutableStateOf(false) }
+    val isWorking = signInState == SignInState.Working
+    var showSignOutConfirmation by remember { mutableStateOf(false) }
 
     Text(
-        text = stringResource(R.string.settings_token_section),
+        text = stringResource(R.string.settings_connection_section),
         style = MaterialTheme.typography.titleMedium,
     )
 
     Spacer(modifier = Modifier.height(4.dp))
 
     Text(
-        text = stringResource(if (isConnected) R.string.settings_token_connected else R.string.settings_token_not_set),
+        text =
+            stringResource(
+                when (connection) {
+                    Connection.SignedOut -> R.string.settings_signed_out
+                    Connection.SignedIn -> R.string.settings_signed_in
+                    Connection.Refused -> R.string.settings_sign_in_refused
+                },
+            ),
         style = MaterialTheme.typography.bodyMedium,
-        color = if (isConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        color =
+            when (connection) {
+                Connection.SignedOut -> MaterialTheme.colorScheme.onSurfaceVariant
+                Connection.SignedIn -> MaterialTheme.colorScheme.primary
+                Connection.Refused -> MaterialTheme.colorScheme.error
+            },
     )
 
-    Spacer(modifier = Modifier.height(8.dp))
+    if (connection != Connection.SignedIn) {
+        Spacer(modifier = Modifier.height(8.dp))
 
-    Text(
-        text = stringResource(R.string.settings_token_description),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-
-    Spacer(modifier = Modifier.height(8.dp))
-
-    Text(
-        text = stringResource(R.string.settings_token_permissions, TOKEN_PERMISSIONS.joinToString(", ")),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-
-    TextButton(onClick = { uriHandler.openUri(NEW_TOKEN_URL) }) {
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
+        Text(
+            text = stringResource(R.string.settings_sign_in_description),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(stringResource(R.string.settings_token_create))
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            onClick = onSignIn,
+            enabled = !isWorking,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(stringResource(R.string.settings_sign_in))
+        }
     }
 
-    OutlinedTextField(
-        value = tokenField,
-        onValueChange = onTokenChanged,
-        label = { Text(stringResource(R.string.settings_token_label)) },
-        singleLine = true,
-        enabled = !isSaving,
-        visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password),
-        modifier = Modifier.fillMaxWidth(),
-    )
+    SignInProgress(signInState)
 
-    Spacer(modifier = Modifier.height(16.dp))
+    if (connection != Connection.SignedOut) {
+        Spacer(modifier = Modifier.height(12.dp))
 
-    Button(
-        onClick = onSaveToken,
-        enabled = tokenField.isNotBlank() && !isSaving,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(stringResource(R.string.action_save))
+        OutlinedButton(
+            onClick = { showSignOutConfirmation = true },
+            enabled = !isWorking,
+            colors =
+                ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error,
+                ),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.settings_sign_out))
+        }
     }
 
-    when (saveState) {
-        TokenSaveState.Idle -> {}
+    if (showSignOutConfirmation) {
+        ConfirmationDialog(
+            title = stringResource(R.string.sign_out_dialog_title),
+            text = stringResource(R.string.sign_out_dialog_text),
+            confirmLabel = stringResource(R.string.settings_sign_out),
+            onDismiss = { showSignOutConfirmation = false },
+            onConfirm = {
+                showSignOutConfirmation = false
+                onSignOut()
+            },
+        )
+    }
+}
 
-        TokenSaveState.Saving -> {
+@Composable
+private fun SignInProgress(state: SignInState) {
+    when (state) {
+        SignInState.Idle -> {}
+
+        SignInState.Working -> {
             LinearProgressIndicator(
                 modifier =
                     Modifier
@@ -308,57 +318,48 @@ private fun TokenSection(
             )
         }
 
-        TokenSaveState.Saved -> {
-            Text(
-                text = stringResource(R.string.settings_saved),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 8.dp),
-            )
+        SignInState.Denied -> {
+            SignInFailure(stringResource(R.string.settings_sign_in_denied))
         }
 
-        is TokenSaveState.Failed -> {
-            Text(
-                text =
-                    if (saveState.error == SyncError.InvalidToken) {
-                        stringResource(R.string.settings_token_refused)
-                    } else {
-                        syncErrorText(saveState.error)
-                    },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(top = 8.dp),
+        is SignInState.Failed -> {
+            SignInFailure(
+                when (val error = state.error) {
+                    SyncError.SignInExpired -> stringResource(R.string.settings_sign_in_too_late)
+                    is SyncError.Other -> stringResource(R.string.settings_sign_in_failed, error.reason)
+                    else -> syncErrorText(error)
+                },
             )
         }
     }
+}
 
-    if (isConnected) {
-        Spacer(modifier = Modifier.height(12.dp))
+@Composable
+private fun SignInFailure(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.padding(top = 8.dp),
+    )
+}
 
-        OutlinedButton(
-            onClick = { showRemoveConfirmation = true },
-            enabled = !isSaving,
-            colors =
-                ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error,
-                ),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.settings_token_remove))
-        }
-    }
-
-    if (showRemoveConfirmation) {
-        ConfirmationDialog(
-            title = stringResource(R.string.remove_token_dialog_title),
-            text = stringResource(R.string.remove_token_dialog_text),
-            confirmLabel = stringResource(R.string.action_remove),
-            onDismiss = { showRemoveConfirmation = false },
-            onConfirm = {
-                showRemoveConfirmation = false
-                onRemoveToken()
-            },
-        )
+/**
+ * Opens [url] in the browser, and returns false if there is none. The selector matches only browsers.
+ * Without it, the Android app of Hardcover can open the page, because it handles the links of the site.
+ */
+private fun openInBrowser(
+    context: Context,
+    url: String,
+): Boolean {
+    val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+    intent.selector =
+        Intent(Intent.ACTION_VIEW, Uri.fromParts("https", "", null)).addCategory(Intent.CATEGORY_BROWSABLE)
+    return try {
+        context.startActivity(intent)
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
     }
 }
 
@@ -469,15 +470,13 @@ private fun ConfirmationDialog(
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 780)
 @Composable
-private fun SettingsContentRefusedTokenPreview() {
+private fun SettingsContentSignedOutPreview() {
     BooklineTheme(dynamicColor = false) {
         SettingsContent(
-            isConnected = false,
-            tokenField = "token",
-            onTokenChanged = {},
-            saveState = TokenSaveState.Failed(SyncError.InvalidToken),
-            onSaveToken = {},
-            onRemoveToken = {},
+            connection = Connection.SignedOut,
+            signInState = SignInState.Denied,
+            onSignIn = {},
+            onSignOut = {},
             onDeleteBooks = {},
             booksDeleted = false,
             currentLanguageTag = "",
@@ -488,15 +487,13 @@ private fun SettingsContentRefusedTokenPreview() {
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 780)
 @Composable
-private fun SettingsContentConnectedPreview() {
+private fun SettingsContentSignedInPreview() {
     BooklineTheme(dynamicColor = false) {
         SettingsContent(
-            isConnected = true,
-            tokenField = "",
-            onTokenChanged = {},
-            saveState = TokenSaveState.Saved,
-            onSaveToken = {},
-            onRemoveToken = {},
+            connection = Connection.SignedIn,
+            signInState = SignInState.Idle,
+            onSignIn = {},
+            onSignOut = {},
             onDeleteBooks = {},
             booksDeleted = false,
             currentLanguageTag = "fi",
@@ -510,9 +507,9 @@ private fun SettingsContentConnectedPreview() {
 private fun ConfirmationDialogPreview() {
     BooklineTheme(dynamicColor = false) {
         ConfirmationDialog(
-            title = stringResource(R.string.remove_token_dialog_title),
-            text = stringResource(R.string.remove_token_dialog_text),
-            confirmLabel = stringResource(R.string.action_remove),
+            title = stringResource(R.string.sign_out_dialog_title),
+            text = stringResource(R.string.sign_out_dialog_text),
+            confirmLabel = stringResource(R.string.settings_sign_out),
             onDismiss = {},
             onConfirm = {},
         )

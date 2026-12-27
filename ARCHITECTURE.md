@@ -43,13 +43,15 @@ fi.pomeranssi.bookline
 │   │   ├── LibraryDao            # Observes all books, and replaces them in one transaction
 │   │   └── BooklineDatabase
 │   ├── network                   # Hardcover GraphQL API
-│   │   ├── HardcoverApi          # Fetches the library, and turns failures into a SyncError
+│   │   ├── HardcoverApi          # Fetches the library
+│   │   ├── HardcoverAuth         # OAuth sign-in, renewing and revoking the tokens
+│   │   ├── HardcoverHttp         # Sends requests, and turns failures into a SyncError
 │   │   ├── HardcoverDto          # The JSON of the API as data classes
 │   │   ├── HardcoverMapper       # JSON classes → Book
 │   │   └── SyncError             # Why a sync failed
 │   └── repository
 │       ├── BookRepository        # The saved books, and the series and the to-read list made from them
-│       └── SettingsRepository    # The Hardcover token, encrypted
+│       └── SettingsRepository    # The Hardcover session, encrypted
 ├── domain
 │   └── model
 │       ├── Book                  # Book, ReadingStatus, Reading and BookList
@@ -76,9 +78,9 @@ fi.pomeranssi.bookline
 │   │   ├── SeriesDetailScreen    # Books in a series ordered by position
 │   │   └── SeriesDetailViewModel # Loads one series by id
 │   ├── detail                    # Book detail screen (series names link to series detail)
-│   ├── settings                  # Settings screen (language, token, saved books)
+│   ├── settings                  # Settings screen (language, sign-in, saved books)
 │   │   ├── SettingsScreen        # Compose UI for settings
-│   │   └── SettingsViewModel     # Saves and removes the token, deletes the saved books
+│   │   └── SettingsViewModel     # Signs in and out, deletes the saved books
 │   └── about                     # About screen (version, disclaimer, external links)
 │       └── AboutScreen           # Static content, no ViewModel needed
 └── MainActivity.kt               # Single Activity entry point
@@ -96,7 +98,7 @@ Hardcover GraphQL API
    HardcoverMapper     ──  checks that nothing is missing, JSON classes → List<Book>
         │
         ▼
-   SyncCoordinator     ──  at most one request at a time, writes only if the token is still the same
+   SyncCoordinator     ──  at most one request at a time, writes only if the session is still the same
         │
         ▼
    BookRepository      ──  replaces all books in one transaction, exposes Flow<List<Book>>
@@ -117,7 +119,7 @@ Hardcover GraphQL API
 5. **Book detail** — cover, metadata, rating, readings, description; series names link to series
    detail
 6. **Series detail** — books in a series ordered by position
-7. **Settings** — language, Hardcover token, data management
+7. **Settings** — language, Hardcover sign-in, data management
 
 ## Sync Safety
 
@@ -128,19 +130,34 @@ A sync fetches the whole library or fails. A failed sync changes nothing.
 - **Missing rows**: Hardcover can limit the number of rows in an answer without an error. The query
   also asks for the number of books and of rows in each list, and the sync fails if they don't
   match.
-- **One request at a time**: `SyncCoordinator` ignores a sync while another one runs. A new token
-  waits for its turn. The work runs in a scope that lives as long as the app, so leaving a screen
-  doesn't stop it.
+- **One request at a time**: `SyncCoordinator` ignores a sync while another one runs. The sync after
+  a sign-in waits for its turn. The work runs in a scope that lives as long as the app, so leaving a
+  screen doesn't stop it.
 - **Automatic sync**: the main lists call `checkSync` when they resume. It syncs when the last
   successful sync is over an hour old, or when the database has no time for it. The time is in the
   database, so it disappears together with the books.
-- **New token**: the app checks a token by fetching the library with it. The token and the books are
-  saved only if that works, so a token without a needed permission is refused too.
-- **Removed token**: a sync remembers the token that it started with. If the token has changed when
-  the answer arrives, the sync drops the answer. Removing the token never waits for the network.
+- **Signing out**: a sync remembers the session that it started with. If the session has changed
+  when the answer arrives, the sync drops the answer. Signing out never waits for the network.
 
-The token and the answers have private data. They are never logged, and the errors have only what
-Hardcover says about the failure. Redirects are off, so that the token goes to no other host.
+The tokens and the answers have private data. They are never logged, and the errors have only what
+Hardcover says about the failure. Redirects are off, so that the tokens go to no other host.
+
+## Sign-in
+
+The app uses the [OAuth authorization code flow with PKCE](https://docs.hardcover.app/api/oauth/).
+`SyncCoordinator` runs it, and `HardcoverAuth` has the requests.
+
+1. The app saves a random state and verifier, and opens the sign-in page in the browser. It asks for
+   a browser, because the Android app of Hardcover also opens links to the site.
+2. Hardcover sends the browser to `fi.pomeranssi.bookline:/oauth/callback`, which opens
+   `MainActivity`. Any app can open that address, so the app ignores one without the saved state.
+3. The app trades the code for an access token, which lasts a week, and a refresh token, which lasts
+   six months.
+
+A sync renews the tokens when the access token is about to expire, or when Hardcover refuses it. A
+refresh token works once, and Hardcover ends the session if it gets the same one twice. So only one
+renewal runs at a time, requests are never repeated on their own, and the new tokens are on the disk
+before the app uses them. If the answer to a renewal gets lost, the user has to sign in again.
 
 ## Localization
 
