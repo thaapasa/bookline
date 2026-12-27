@@ -1,7 +1,7 @@
 # General
 
 The requirements and the decisions that apply to the whole app. The app shows the books of one
-Goodreads user on that user's own Android device. It has no server and no user accounts.
+Hardcover user on that user's own Android device. It has no server and no user accounts.
 
 - [x] The app works on Android 9 and later.
 - [x] User can browse the saved books without a network connection. Cover images that the device
@@ -21,34 +21,35 @@ User can change the language in [Settings](settings.md#language).
 
 ## Privacy and security
 
-The feed URL contains a private key that gives access to the user's Goodreads books.
+The Hardcover token gives access to the user's Hardcover library.
 
 - [x] The app collects no analytics or other usage data.
-- [x] The feed URL is encrypted when it is saved on the device.
+- [ ] The token is encrypted when it is saved on the device. The app sends it only to the Hardcover
+      API, and never writes it to the device log.
 - [x] Saved books and settings stay on the device. They are not part of Android backups or device
       transfers, and uninstalling the app deletes them.
-- [x] User logs in to Goodreads on the Goodreads website inside the app. The app's own code doesn't
-      read the password.
 
-## Goodreads
+## Hardcover
 
-The app has no agreement with Goodreads or its owner, Amazon. The reasons for these requirements are
-in the [publication plan](../docs/PUBLICATION.md).
+The app has no agreement with Hardcover. The reasons for these requirements are in the
+[publication plan](../docs/PUBLICATION.md).
 
 - [x] The app is free.
-- [x] The [About page](settings.md#about) says that the app is unofficial.
-- [x] The app doesn't use the Goodreads logo. It uses the name only to tell where the books come
+- [ ] The [About page](settings.md#about) says that the app is unofficial.
+- [ ] The app doesn't use the Hardcover logo. It uses the name only to tell where the books come
       from.
-- [x] The app identifies itself to Goodreads when it fetches the feed.
+- [ ] The app identifies itself to Hardcover when it uses the API.
 
 ## Saved data
 
-Goodreads is the source of the books, so the app can fetch them again. The order of the
-[to-read list](to-read.md), the names of renamed [series](series.md) and the feed URL exist only on
-the device.
+Hardcover is the source of the books, so the app can fetch them again. Only the token and the
+settings exist just on the device.
 
-- [x] Data saved with version 1.0 or later works in the latest version. The app upgrades it to the
-      latest format on its own.
+- [ ] Upgrading from a version that used Goodreads deletes the saved books, the order of the to-read
+      list, the series names, the feed URL and the login of the Goodreads browser. Nothing is moved
+      to Hardcover.
+- [ ] The token and the settings stay when the app is updated. The saved books can be deleted and
+      fetched again.
 
 ## Not required
 
@@ -72,6 +73,6 @@ them, and reviews don't raise them. If one becomes a real problem, the owner fix
 
 ## Technical notes
 
-- `BooklineDatabase` deletes all tables when it has no migration from the saved version. Every
-  change to the tables needs a migration, because the to-read order and the series names can't be
-  fetched again.
+- `BooklineDatabase` deletes all tables when it has no migration from the saved version. This is
+  fine for every change to the tables, because the next sync fetches the books again. The app then
+  has to sync at once, also when the last sync was recent.

@@ -35,12 +35,12 @@ After editing a spec, format it with oxfmt: `mise run format-docs`.
 ## Areas
 
 - [General](general.md): what applies to the whole app, such as privacy, saved data, languages and
-  the rules for using Goodreads.
-- [Sync](sync.md): connecting the app to a Goodreads feed, fetching books and handling books that
-  disappear from the feed.
+  the rules for using Hardcover.
+- [Sync](sync.md): connecting the app to Hardcover and fetching books.
 - [Books](books.md): how a book looks in lists, and the book details page.
+- [Editing](editing.md): changing the library in Hardcover from the app.
 - [Timeline](timeline.md): books grouped by the time they were read.
 - [To read](to-read.md): the to-read list and its order.
-- [Series](series.md): finding, browsing, renaming and merging series.
+- [Series](series.md): browsing the series of the user's books.
 - [Library](library.md): searching and filtering all books.
 - [Settings](settings.md): language, data management and the About page.

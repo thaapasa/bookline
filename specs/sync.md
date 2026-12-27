@@ -1,48 +1,38 @@
 # Sync
 
-The app fetches the user's books from the RSS feed that Goodreads makes for each user, and saves
-them on the device. The feed is read-only: changes in the app don't go to Goodreads.
+The app fetches the user's books from [Hardcover](https://hardcover.app) with its API, and saves
+them on the device. Hardcover is the source of the books. The saved books make the app fast and let
+it work offline.
 
-## Connecting to Goodreads
+## Connecting to Hardcover
 
-- [x] Until a feed is set, the main lists tell the user to set it in Settings.
-- [x] User can paste the feed URL in Settings.
-- [x] User can let the app find the feed URL from the Goodreads website. This works after the user
-      has logged in to Goodreads inside the app.
-- [x] The app asks before it saves a feed URL that it found.
-- [x] If the app finds no feed, it says so and offers to try again.
-
-## Goodreads website
-
-- [x] User can browse the Goodreads website inside the app. The back button goes to the previous web
-      page first.
-- [x] User can switch between the mobile and desktop versions of the website.
+- [ ] Until a token is set, the main lists tell the user to set it in Settings.
+- [ ] User can paste a Hardcover API token in Settings. A link opens the Hardcover page where the
+      user makes the token, and the text tells which permissions the token needs.
+- [ ] The app checks a new token with Hardcover before it saves it. If Hardcover refuses the token,
+      the app says so and keeps the old one.
+- [ ] After saving a token, the app syncs right away.
+- [ ] Settings shows whether a token is set, but never shows the token itself.
+- [ ] User can remove the token. The app asks for a confirmation, and deletes the saved books too.
 
 ## Fetching books
 
-- [x] The app syncs on its own when the user opens it, or returns to the timeline, the series list
-      or the library, and the last successful sync is more than 24 hours old.
+- [ ] The app syncs on its own when the user opens it or returns to a main list, and the last
+      successful sync is more than an hour old.
 - [x] User can start a sync by pulling down any of the main lists.
 - [x] Only one sync runs at a time.
-- [x] A sync fetches all pages of the feed. Books show up as each page arrives.
+- [ ] A sync fetches the whole library and replaces the saved books in one step. A failed sync
+      changes nothing.
+- [ ] A book that the user has removed from Hardcover disappears from the app at the next sync.
 - [x] The main lists show when a sync is running.
-- [x] If a sync fails, the main lists show the reason and a button to try again. The saved books
-      stay.
-- [x] A feed without any books counts as a failed sync, because it usually means a temporary problem
-      at Goodreads.
+- [ ] If a sync fails, the main lists show the reason and a button to try again, also when the app
+      has no saved books.
+- [ ] If Hardcover no longer accepts the token, the app tells the user to set a new one in Settings.
 
-## Missing books
+## Not required
 
-A book can be missing from the feed because the user removed it from Goodreads, or because a sync
-got only a part of the books. A missing book is one that the latest successful sync didn't return.
-
-- [x] The app keeps a missing book for 30 days, and then deletes it at the next successful sync.
-- [x] If the last successful sync is more than 30 days old, the 30 days start again at the next
-      sync. A long break doesn't delete books.
-- [x] A missing book looks [different from other books](books.md#in-lists).
-- [x] User can delete missing books at once in [Settings](settings.md#data-management).
-
-## Open questions
-
-- If a sync fails before any books are saved, the lists say that the feed has no books, and don't
-  show the reason. Should they show the reason?
+- Logging in to Hardcover with OAuth. The app has one user, who makes a token by hand. It would
+  matter if other people started to use the app.
+- Syncing in the background when the app is closed.
+- Keeping books that are missing from a sync. A sync gets the whole library or fails, so a missing
+  book is one that the user removed.

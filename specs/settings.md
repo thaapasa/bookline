@@ -1,7 +1,7 @@
 # Settings
 
-The settings of the app, and the About page. User sets the feed URL here too, as
-[Sync](sync.md#connecting-to-goodreads) describes.
+The settings of the app, and the About page. User sets the Hardcover token here too, as
+[Sync](sync.md#connecting-to-hardcover) describes.
 
 ## Language
 
@@ -11,17 +11,13 @@ The settings of the app, and the About page. User sets the feed URL here too, as
 
 ## Data management
 
-- [x] User can delete all [missing books](sync.md#missing-books) at once. The button shows how many
-      there are.
-- [x] User can delete all saved books and the order of the to-read list. The app asks for a
-      confirmation first.
-- [x] Deleting all saved books keeps the feed URL and the names of renamed series. The books come
-      back at the next sync.
+- [x] User can delete all saved books. The app asks for a confirmation first.
+- [ ] Deleting all saved books keeps the token. The books come back at the next sync.
 
 ## About
 
 - [x] The page shows the name, version and description of the app.
-- [x] The page says that the app is unofficial, and not affiliated with, endorsed by or sponsored by
-      Goodreads or Amazon.
+- [ ] The page says that the app is unofficial, and not affiliated with, endorsed by or sponsored by
+      Hardcover.
 - [x] The page has links to the privacy policy and the source code.
 - [x] The page lists the open-source libraries in the app and links to their license.
