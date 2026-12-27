@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.RssFeed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -59,7 +58,6 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
-    onFindRssFeed: () -> Unit = {},
 ) {
     val urlField by viewModel.urlField.collectAsState()
     val saved by viewModel.saved.collectAsState()
@@ -99,7 +97,6 @@ fun SettingsScreen(
             staleFlushed = staleFlushed,
             onClearDatabase = viewModel::clearDatabase,
             dbCleared = dbCleared,
-            onFindRssFeed = onFindRssFeed,
             currentLanguageTag =
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     currentAppLanguageTag(context)
@@ -127,7 +124,6 @@ private fun SettingsContent(
     staleFlushed: Boolean,
     onClearDatabase: () -> Unit,
     dbCleared: Boolean,
-    onFindRssFeed: () -> Unit,
     currentLanguageTag: String?,
     onLanguageSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -166,20 +162,6 @@ private fun SettingsContent(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        OutlinedButton(
-            onClick = onFindRssFeed,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Icon(
-                imageVector = Icons.Default.RssFeed,
-                contentDescription = null,
-                modifier = Modifier.padding(end = 8.dp),
-            )
-            Text(stringResource(R.string.settings_autodetect))
-        }
 
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -426,7 +408,6 @@ private fun SettingsContentPreview() {
             staleFlushed = false,
             onClearDatabase = {},
             dbCleared = false,
-            onFindRssFeed = {},
             currentLanguageTag = "",
             onLanguageSelected = {},
         )
@@ -447,7 +428,6 @@ private fun SettingsContentSavedWithStaleBooksPreview() {
             staleFlushed = false,
             onClearDatabase = {},
             dbCleared = false,
-            onFindRssFeed = {},
             currentLanguageTag = "fi",
             onLanguageSelected = {},
         )

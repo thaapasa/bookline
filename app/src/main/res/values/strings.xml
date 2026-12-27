@@ -10,7 +10,6 @@
     <!-- Top bar -->
     <string name="action_expand_all">Expand all</string>
     <string name="action_collapse_all">Collapse all</string>
-    <string name="action_toggle_mobile_desktop">Toggle mobile/desktop view</string>
     <string name="action_reorder_list">Reorder list</string>
     <string name="action_exit_reorder">Exit reorder mode</string>
     <string name="action_menu">Menu</string>
@@ -39,8 +38,6 @@
     <string name="action_cancel">Cancel</string>
     <string name="action_retry">Retry</string>
     <string name="action_refresh">Refresh</string>
-    <string name="action_dismiss">Dismiss</string>
-    <string name="action_try_again">Try Again</string>
     <string name="action_close">Close</string>
     <string name="action_expand">Expand</string>
     <string name="action_collapse">Collapse</string>
@@ -99,7 +96,6 @@
     <!-- Book detail -->
     <string name="book_details_title">Book Details</string>
     <string name="description_title">Description</string>
-    <string name="link_in_app">In app</string>
     <string name="meta_average_rating">Average rating</string>
     <string name="meta_isbn" translatable="false">ISBN</string>
     <string name="meta_pages">Pages</string>
@@ -116,8 +112,7 @@
     <string name="language_english" translatable="false">English</string>
     <string name="language_finnish" translatable="false">Suomi</string>
     <string name="settings_feed_section">Goodreads RSS Feed</string>
-    <string name="settings_feed_description">Paste the URL of your Goodreads RSS feed, or use auto-detect to find it after logging in to Goodreads. The URL contains a private access key and is stored encrypted on this device.</string>
-    <string name="settings_autodetect">Auto-detect from Goodreads</string>
+    <string name="settings_feed_description">Paste the URL of your Goodreads RSS feed. The URL contains a private access key and is stored encrypted on this device.</string>
     <string name="settings_feed_url_label">Feed URL</string>
     <string name="settings_feed_url_placeholder" translatable="false">https://www.goodreads.com/review/list_rss/…</string>
     <string name="settings_saved">✓ Saved</string>
@@ -135,14 +130,6 @@
     <string name="clear_dialog_title">Clear all data?</string>
     <string name="clear_dialog_text">This will delete all cached books, series, and sorting preferences. Your feed URL will be kept. Data will be reloaded from Goodreads on next refresh.</string>
     <string name="action_clear">Clear</string>
-
-    <!-- Goodreads screen / RSS detection -->
-    <string name="rss_searching">Searching for RSS feed…</string>
-    <string name="action_find_rss_feed">Find RSS feed</string>
-    <string name="rss_found_title">RSS Feed Found</string>
-    <string name="rss_found_text">Found your Goodreads RSS feed URL. Save it to start syncing your books?</string>
-    <string name="rss_not_found_title">RSS Feed Not Found</string>
-    <string name="rss_not_found_text">Could not find an RSS feed link on this page. Make sure you are logged in to Goodreads, then try again.</string>
 
     <!-- About -->
     <string name="about_title">About</string>

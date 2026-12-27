@@ -33,7 +33,7 @@ visually rich timeline — giving you a fresh perspective on your reading journe
 - Metadata section: average rating, ISBN, page count, published year, dates added/created, and
   shelves
 - HTML-rendered book description from Goodreads
-- Buttons that open the book's Goodreads page in the embedded browser or outside the app
+- A button that opens the book's Goodreads page
 
 ### Series Detail
 
@@ -45,8 +45,6 @@ visually rich timeline — giving you a fresh perspective on your reading journe
 
 - **RSS feed sync** — automatic background sync on app resume; manual pull-to-refresh on every
   screen
-- **Embedded Goodreads browser** — accessible from the globe icon in the top bar on any screen.
-  Supports JavaScript, DOM storage, and in-WebView back navigation.
 - **Offline-ready** — books are cached locally in Room so you can browse your collection without a
   network connection
 
@@ -141,7 +139,6 @@ bookline/
 │       │   │   ├── series/          # Series list & detail screens + ViewModels
 │       │   │   ├── library/         # Library screen + ViewModel
 │       │   │   ├── detail/          # Book detail screen + ViewModel
-│       │   │   ├── goodreads/       # Embedded Goodreads WebView
 │       │   │   ├── settings/        # Settings screen + ViewModel
 │       │   │   └── theme/           # Material 3 theming
 │       │   └── MainActivity.kt

@@ -5,11 +5,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
@@ -35,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -51,11 +48,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import fi.pomeranssi.bookline.R
 import fi.pomeranssi.bookline.booklineApp
-import fi.pomeranssi.bookline.data.repository.SettingsRepository
 import fi.pomeranssi.bookline.ui.about.AboutScreen
 import fi.pomeranssi.bookline.ui.detail.BookDetailScreen
 import fi.pomeranssi.bookline.ui.detail.BookDetailViewModel
-import fi.pomeranssi.bookline.ui.goodreads.GoodreadsScreen
 import fi.pomeranssi.bookline.ui.library.LibraryScreen
 import fi.pomeranssi.bookline.ui.library.LibraryUiState
 import fi.pomeranssi.bookline.ui.library.LibraryViewModel
@@ -76,7 +71,6 @@ import java.net.URLEncoder
 
 private const val SETTINGS_ROUTE = "settings"
 private const val ABOUT_ROUTE = "about"
-private const val GOODREADS_ROUTE = "goodreads"
 private const val BOOK_DETAIL_ROUTE = "book/{bookId}"
 private const val SERIES_DETAIL_ROUTE = "series_detail/{seriesName}"
 
@@ -174,18 +168,9 @@ fun BooklineApp() {
     val toReadVm = toReadViewModel()
     val seriesListVm = seriesListViewModel()
     val libraryVm = libraryViewModel()
-    val settingsRepository = LocalContext.current.booklineApp.settingsRepository
-
-    var goodreadsUrlOverride by remember { mutableStateOf<String?>(null) }
-    var goodreadsAutoDetect by remember { mutableStateOf(false) }
-    var onToggleMobileDesktop by remember { mutableStateOf<(() -> Unit)?>(null) }
-
-    val isTopLevel =
-        TopLevelRoute.entries.any { it.route == currentDestination?.route } ||
-            currentDestination?.route == GOODREADS_ROUTE
+    val isTopLevel = TopLevelRoute.entries.any { it.route == currentDestination?.route }
     val isToReadRoute = currentDestination?.route == TopLevelRoute.ToRead.route
     val isTimelineRoute = currentDestination?.route == TopLevelRoute.Timeline.route
-    val isGoodreadsRoute = currentDestination?.route == GOODREADS_ROUTE
     val reorderMode by toReadVm.reorderMode.collectAsState()
     val allCollapsed by timelineVm.allCollapsed.collectAsState()
 
@@ -246,10 +231,6 @@ fun BooklineApp() {
             if (isTopLevel) {
                 BooklineTopBar(
                     subtitle = subtitle,
-                    onGoodreadsClick = {
-                        goodreadsUrlOverride = null
-                        navController.navigate(GOODREADS_ROUTE) { launchSingleTop = true }
-                    },
                     onSettingsClick = {
                         navController.navigate(SETTINGS_ROUTE) { launchSingleTop = true }
                     },
@@ -259,8 +240,6 @@ fun BooklineApp() {
                     showReorderToggle = isToReadRoute,
                     reorderMode = reorderMode,
                     onReorderToggle = { toReadVm.toggleReorderMode() },
-                    showMobileToggle = isGoodreadsRoute,
-                    onMobileToggle = { onToggleMobileDesktop?.invoke() },
                     showCollapseToggle = isTimelineRoute,
                     allCollapsed = allCollapsed,
                     onCollapseAll = { timelineVm.collapseAll() },
@@ -291,12 +270,6 @@ fun BooklineApp() {
             toReadVm = toReadVm,
             seriesListVm = seriesListVm,
             libraryVm = libraryVm,
-            settingsRepository = settingsRepository,
-            goodreadsUrlOverride = goodreadsUrlOverride,
-            onGoodreadsUrlOverride = { goodreadsUrlOverride = it },
-            goodreadsAutoDetect = goodreadsAutoDetect,
-            onGoodreadsAutoDetect = { goodreadsAutoDetect = it },
-            onRegisterMobileToggle = { onToggleMobileDesktop = it },
         )
     }
 }
@@ -344,12 +317,6 @@ private fun BooklineNavHost(
     toReadVm: ToReadViewModel,
     seriesListVm: SeriesListViewModel,
     libraryVm: LibraryViewModel,
-    settingsRepository: SettingsRepository,
-    goodreadsUrlOverride: String?,
-    onGoodreadsUrlOverride: (String?) -> Unit,
-    goodreadsAutoDetect: Boolean,
-    onGoodreadsAutoDetect: (Boolean) -> Unit,
-    onRegisterMobileToggle: ((() -> Unit)?) -> Unit,
 ) {
     fun navigateToBook(bookId: String) {
         navController.navigate("book/$bookId") { launchSingleTop = true }
@@ -392,36 +359,10 @@ private fun BooklineNavHost(
                 modifier = Modifier.padding(innerPadding),
             )
         }
-        composable(GOODREADS_ROUTE) {
-            val urlOverride = goodreadsUrlOverride
-            val autoDetect = goodreadsAutoDetect
-            onGoodreadsUrlOverride(null)
-            onGoodreadsAutoDetect(false)
-            val feedUrl by settingsRepository.feedUrl.collectAsState()
-            val isFeedConfigured = feedUrl.isNotBlank()
-            GoodreadsScreen(
-                initialUrl = urlOverride ?: "https://www.goodreads.com",
-                modifier = Modifier.padding(innerPadding),
-                onRssFeedDetected =
-                    if (!isFeedConfigured || autoDetect) {
-                        { url ->
-                            settingsRepository.saveFeedUrl(url)
-                        }
-                    } else {
-                        null
-                    },
-                autoDetect = autoDetect,
-                onRegisterMobileToggle = onRegisterMobileToggle,
-            )
-        }
         composable(SETTINGS_ROUTE) {
             SettingsScreen(
                 viewModel = settingsViewModel(),
                 onNavigateBack = { navController.popBackStack() },
-                onFindRssFeed = {
-                    onGoodreadsAutoDetect(true)
-                    navController.navigate(GOODREADS_ROUTE) { launchSingleTop = true }
-                },
             )
         }
         composable(ABOUT_ROUTE) {
@@ -437,10 +378,6 @@ private fun BooklineNavHost(
             BookDetailScreen(
                 viewModel = bookDetailViewModel(bookId),
                 onNavigateBack = { navController.popBackStack() },
-                onOpenGoodreads = { url ->
-                    onGoodreadsUrlOverride(url)
-                    navController.navigate(GOODREADS_ROUTE) { launchSingleTop = true }
-                },
                 onSeriesClick = ::navigateToSeries,
             )
         }
@@ -468,14 +405,11 @@ private fun BooklineNavHost(
 @Composable
 private fun BooklineTopBar(
     subtitle: String? = null,
-    onGoodreadsClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onAboutClick: () -> Unit,
     showReorderToggle: Boolean = false,
     reorderMode: Boolean = false,
     onReorderToggle: () -> Unit = {},
-    showMobileToggle: Boolean = false,
-    onMobileToggle: () -> Unit = {},
     showCollapseToggle: Boolean = false,
     allCollapsed: Boolean = false,
     onCollapseAll: () -> Unit = {},
@@ -512,14 +446,6 @@ private fun BooklineTopBar(
                     )
                 }
             }
-            if (showMobileToggle) {
-                IconButton(onClick = onMobileToggle) {
-                    Icon(
-                        imageVector = Icons.Default.SwapHoriz,
-                        contentDescription = stringResource(R.string.action_toggle_mobile_desktop),
-                    )
-                }
-            }
             if (showReorderToggle) {
                 IconButton(onClick = onReorderToggle) {
                     Icon(
@@ -538,13 +464,6 @@ private fun BooklineTopBar(
                             },
                     )
                 }
-            }
-            IconButton(onClick = onGoodreadsClick) {
-                Icon(
-                    imageVector = Icons.Default.AutoStories,
-                    contentDescription = stringResource(R.string.goodreads),
-                    modifier = Modifier.size(24.dp),
-                )
             }
             IconButton(onClick = { menuExpanded = true }) {
                 Icon(

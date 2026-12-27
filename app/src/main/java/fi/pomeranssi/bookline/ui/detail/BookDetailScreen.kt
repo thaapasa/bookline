@@ -22,7 +22,6 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -68,7 +67,6 @@ import java.util.Locale
 fun BookDetailScreen(
     viewModel: BookDetailViewModel,
     onNavigateBack: () -> Unit,
-    onOpenGoodreads: (String) -> Unit,
     modifier: Modifier = Modifier,
     onSeriesClick: (String) -> Unit = {},
 ) {
@@ -96,7 +94,6 @@ fun BookDetailScreen(
         } else {
             BookDetailContent(
                 book = currentBook,
-                onOpenGoodreads = onOpenGoodreads,
                 onSeriesClick = onSeriesClick,
                 modifier = Modifier.padding(innerPadding),
             )
@@ -107,7 +104,6 @@ fun BookDetailScreen(
 @Composable
 private fun BookDetailContent(
     book: Book,
-    onOpenGoodreads: (String) -> Unit,
     onSeriesClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -150,40 +146,25 @@ private fun BookDetailContent(
             )
         }
 
-        // Goodreads links
+        // Goodreads link
         if (!book.goodreadsUrl.isNullOrBlank()) {
             Spacer(modifier = Modifier.height(16.dp))
             HorizontalDivider()
             Spacer(modifier = Modifier.height(8.dp))
             val context = LocalContext.current
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            TextButton(
+                onClick = {
+                    val intent = Intent(Intent.ACTION_VIEW, book.goodreadsUrl.toUri())
+                    context.startActivity(intent)
+                },
             ) {
-                TextButton(
-                    onClick = { onOpenGoodreads(book.goodreadsUrl) },
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.OpenInBrowser,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(stringResource(R.string.link_in_app))
-                }
-                TextButton(
-                    onClick = {
-                        val intent = Intent(Intent.ACTION_VIEW, book.goodreadsUrl.toUri())
-                        context.startActivity(intent)
-                    },
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.AutoStories,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(stringResource(R.string.goodreads))
-                }
+                Icon(
+                    imageVector = Icons.Default.AutoStories,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(stringResource(R.string.goodreads))
             }
         }
     }
@@ -447,7 +428,6 @@ private fun BookDetailContentPreview() {
     BooklineTheme(dynamicColor = false) {
         BookDetailContent(
             book = PreviewData.bookRead,
-            onOpenGoodreads = {},
             onSeriesClick = {},
         )
     }
@@ -459,7 +439,6 @@ private fun BookDetailContentToReadPreview() {
     BooklineTheme(dynamicColor = false) {
         BookDetailContent(
             book = PreviewData.bookToRead,
-            onOpenGoodreads = {},
             onSeriesClick = {},
         )
     }

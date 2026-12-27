@@ -80,7 +80,6 @@ fi.pomeranssi.bookline
 │   │   ├── SeriesListViewModel   # Observes all series, exposes SeriesListUiState
 │   │   ├── SeriesDetailScreen    # Books in a series ordered by position
 │   │   └── SeriesDetailViewModel # Loads single series by name
-│   ├── goodreads                 # Embedded Goodreads WebView (accessible from top bar icon)
 │   ├── detail                    # Book detail screen (series names link to series detail)
 │   ├── settings                  # Settings screen (RSS URL config)
 │   │   ├── SettingsScreen        # Compose UI for settings
@@ -126,10 +125,9 @@ Goodreads RSS feed (XML/HTTP, paginated)
 2. **Series** — browse book series with fan-style cover cards
 3. **To Read** — books on the to-read shelf, with manual drag-to-reorder
 4. **Library** — all books with search (title/author) and shelf filter chips
-5. **Goodreads** — embedded WebView (accessible from top bar globe icon on all screens)
-6. **Book detail** — cover, metadata, rating, description; series names link to series detail
-7. **Series detail** — books in a series ordered by position, rename/merge via edit icon
-8. **Settings** — language, Goodreads RSS feed URL, data management
+5. **Book detail** — cover, metadata, rating, description; series names link to series detail
+6. **Series detail** — books in a series ordered by position, rename/merge via edit icon
+7. **Settings** — language, Goodreads RSS feed URL, data management
 
 ## To-Read Sort Overrides
 

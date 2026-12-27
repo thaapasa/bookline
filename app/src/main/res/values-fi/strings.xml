@@ -10,7 +10,6 @@
     <!-- Top bar -->
     <string name="action_expand_all">Laajenna kaikki</string>
     <string name="action_collapse_all">Supista kaikki</string>
-    <string name="action_toggle_mobile_desktop">Vaihda mobiili-/työpöytänäkymä</string>
     <string name="action_reorder_list">Järjestele listaa</string>
     <string name="action_exit_reorder">Poistu järjestelytilasta</string>
     <string name="action_menu">Valikko</string>
@@ -39,8 +38,6 @@
     <string name="action_cancel">Peruuta</string>
     <string name="action_retry">Yritä uudelleen</string>
     <string name="action_refresh">Päivitä</string>
-    <string name="action_dismiss">Sulje</string>
-    <string name="action_try_again">Yritä uudelleen</string>
     <string name="action_close">Sulje</string>
     <string name="action_expand">Laajenna</string>
     <string name="action_collapse">Supista</string>
@@ -96,7 +93,6 @@
     <!-- Book detail -->
     <string name="book_details_title">Kirjan tiedot</string>
     <string name="description_title">Kuvaus</string>
-    <string name="link_in_app">Sovelluksessa</string>
     <string name="meta_average_rating">Keskiarvosana</string>
     <string name="meta_pages">Sivuja</string>
     <string name="meta_published">Julkaistu</string>
@@ -110,8 +106,7 @@
     <string name="settings_language_section">Kieli</string>
     <string name="settings_language_system">Järjestelmän oletus</string>
     <string name="settings_feed_section">Goodreads-RSS-syöte</string>
-    <string name="settings_feed_description">Liitä Goodreads-RSS-syötteesi osoite tai etsi se automaattisesti kirjauduttuasi Goodreadsiin. Osoite sisältää yksityisen avaimen, ja se tallennetaan salattuna tälle laitteelle.</string>
-    <string name="settings_autodetect">Etsi automaattisesti Goodreadsista</string>
+    <string name="settings_feed_description">Liitä Goodreads-RSS-syötteesi osoite. Osoite sisältää yksityisen avaimen, ja se tallennetaan salattuna tälle laitteelle.</string>
     <string name="settings_feed_url_label">Syötteen osoite</string>
     <string name="settings_saved">✓ Tallennettu</string>
     <string name="settings_data_section">Tietojen hallinta</string>
@@ -128,14 +123,6 @@
     <string name="clear_dialog_title">Tyhjennetäänkö kaikki tiedot?</string>
     <string name="clear_dialog_text">Tämä poistaa kaikki välimuistissa olevat kirjat, sarjat ja järjestysasetukset. Syötteen osoite säilytetään. Tiedot ladataan Goodreadsista uudelleen seuraavalla päivityksellä.</string>
     <string name="action_clear">Tyhjennä</string>
-
-    <!-- Goodreads screen / RSS detection -->
-    <string name="rss_searching">Etsitään RSS-syötettä…</string>
-    <string name="action_find_rss_feed">Etsi RSS-syöte</string>
-    <string name="rss_found_title">RSS-syöte löytyi</string>
-    <string name="rss_found_text">Goodreads-RSS-syötteesi osoite löytyi. Tallennetaanko se kirjojen synkronointia varten?</string>
-    <string name="rss_not_found_title">RSS-syötettä ei löytynyt</string>
-    <string name="rss_not_found_text">Tältä sivulta ei löytynyt RSS-syötteen linkkiä. Varmista, että olet kirjautunut Goodreadsiin, ja yritä sitten uudelleen.</string>
 
     <!-- About -->
     <string name="about_title">Tietoja</string>
