@@ -9,8 +9,8 @@ Bookline — single-module Android app (Kotlin + Jetpack Compose) that fetches a
 and renders the library as a timeline. Personal prototype, single professional developer.
 
 - Package: `fi.pomeranssi.bookline`
-- Min SDK 28, Target SDK 37, Java 17, Gradle 9 (Kotlin DSL) with version catalog
-  (`gradle/libs.versions.toml`).
+- Min SDK 28, Target SDK 37, Java 17 source and target level, Gradle 9 (Kotlin DSL) on JDK 21, with
+  version catalog (`gradle/libs.versions.toml`).
 
 ## Authoritative docs
 
@@ -116,10 +116,6 @@ Place new files in the appropriate package. If a new package is needed, update `
 
 ## Code conventions
 
-- Favour clarity over cleverness.
-- Naming: `PascalCase` for classes/composables, `camelCase` for functions/properties,
-  `SCREAMING_SNAKE_CASE` for constants.
-- Composable functions that emit UI start with uppercase letter.
 - Keep composables small and focused; extract reusable pieces early.
 - Use `sealed interface` / `sealed class` for UiState hierarchies.
 - Prefer `data class` and `value class` for models.
@@ -130,8 +126,8 @@ Place new files in the appropriate package. If a new package is needed, update `
 ## File generation patterns
 
 - **New screen** → create `<Name>Screen.kt` + `<Name>ViewModel.kt` with sealed `UiState` type.
-- **New data source** → DAO/entity in `data/db/`, domain model in `domain/model/`, repository
-  interface + impl in `data/repository/`.
+- **New data source** → DAO/entity in `data/db/`, domain model in `domain/model/`, repository class
+  in `data/repository/`.
 - Update `ARCHITECTURE.md` when adding significant new components.
 
 ## Things to avoid
@@ -142,5 +138,5 @@ Place new files in the appropriate package. If a new package is needed, update `
 - No multi-module splits unless explicitly discussed.
 - No deprecated Compose APIs (old `accompanist` libs folded into platform).
 - No hardcoded colors or text sizes — always via `MaterialTheme`.
-- CI (GitHub Actions) only checks format/lint/build — no release/deploy pipelines; release builds
-  run locally in Android Studio.
+- No release or deploy pipelines. CI (GitHub Actions) only checks formatting, lint, unit tests, and
+  the debug build. Release builds run locally in Android Studio.
