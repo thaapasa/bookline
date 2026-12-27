@@ -24,7 +24,8 @@ Bookline is an unofficial app. It is not affiliated with, endorsed by, or sponso
 
 ### Book Detail
 
-- Cover (tap to view full-screen), title, author, reading status, and your rating with half stars
+- Cover, title, author, reading status, and your rating with half stars. Tap the cover to view it
+  full-screen, then pinch or double-tap to zoom.
 - All series of the book, with links to them
 - The start and end dates of every reading
 - Average rating, ISBN, page count, publication year, date added, and your lists that have the book

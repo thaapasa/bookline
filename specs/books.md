@@ -30,7 +30,7 @@ How the app shows one book, in the lists and on its own page. The information co
 ## Book details
 
 - [x] The page shows the cover, title, author, series, the user's rating and the reading status.
-- [x] User can view the cover in full screen.
+- [x] User can view the cover in full screen, and zoom into it by pinching or double-tapping.
 - [x] User can open each series of the book.
 - [x] The page shows the start and end dates of every reading of the book.
 - [x] The page shows the average rating, ISBN, page count, publication year, the date when the book
