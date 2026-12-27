@@ -12,12 +12,12 @@ The settings of the app, and the About page. User sets the Hardcover token here 
 ## Data management
 
 - [x] User can delete all saved books. The app asks for a confirmation first.
-- [ ] Deleting all saved books keeps the token. The books come back at the next sync.
+- [x] Deleting all saved books keeps the token. The books come back at the next sync.
 
 ## About
 
 - [x] The page shows the name, version and description of the app.
-- [ ] The page says that the app is unofficial, and not affiliated with, endorsed by or sponsored by
+- [x] The page says that the app is unofficial, and not affiliated with, endorsed by or sponsored by
       Hardcover.
 - [x] The page has links to the privacy policy and the source code.
 - [x] The page lists the open-source libraries in the app and links to their license.

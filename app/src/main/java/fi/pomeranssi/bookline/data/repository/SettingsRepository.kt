@@ -8,6 +8,7 @@ import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.io.File
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -15,40 +16,47 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Stores app settings in SharedPreferences with values encrypted via an
- * AES-256-GCM key held in the Android Keystore. The Keystore key never
- * leaves the TEE/Strongbox, so the feed URL (which contains a private
- * Goodreads access key) is protected at rest.
+ * Keeps the Hardcover token in SharedPreferences, encrypted with an AES-256-GCM key in the Android
+ * Keystore. The key never leaves the Keystore.
  */
 class SettingsRepository(
-    context: Context,
+    private val context: Context,
 ) {
     private val prefs = context.getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE)
 
-    private val _feedUrl = MutableStateFlow(getDecrypted(KEY_FEED_URL))
+    /** Only for requests to Hardcover. The UI uses [isConnected]. */
+    @Volatile
+    var token: String? = getDecrypted(KEY_TOKEN).ifEmpty { null }
+        private set
 
-    /** Observable feed URL — empty string means "not configured". */
-    val feedUrl: StateFlow<String> = _feedUrl.asStateFlow()
+    private val _isConnected = MutableStateFlow(token != null)
 
-    /** Returns `true` when the user has configured a feed URL. */
-    val isFeedConfigured: Boolean
-        get() = _feedUrl.value.isNotBlank()
+    /** Tells whether the user has set a token. */
+    val isConnected: StateFlow<Boolean> = _isConnected.asStateFlow()
 
-    fun saveFeedUrl(url: String) {
-        val trimmed = url.trim()
-        putEncrypted(KEY_FEED_URL, trimmed)
-        _feedUrl.value = trimmed
+    fun saveToken(newToken: String) {
+        putEncrypted(KEY_TOKEN, newToken)
+        token = newToken
+        _isConnected.value = true
     }
 
-    /** Epoch millis of the last successful book sync, or 0 if never synced. */
-    var lastSyncEpochMs: Long
-        get() = prefs.getLong(KEY_LAST_SYNC, 0L)
-        set(value) = prefs.edit { putLong(KEY_LAST_SYNC, value) }
+    fun removeToken() {
+        prefs.edit { remove(KEY_TOKEN) }
+        token = null
+        _isConnected.value = false
+    }
 
-    /** Returns `true` when the cached data is older than [maxAgeMs]. */
-    fun isSyncStale(maxAgeMs: Long = SYNC_MAX_AGE_MS): Boolean = System.currentTimeMillis() - lastSyncEpochMs > maxAgeMs
-
-    // ---- encryption helpers ------------------------------------------------
+    /**
+     * Deletes what the versions that used Goodreads left in the preferences, and the cookies of their
+     * browser, which have the user's Goodreads login.
+     */
+    fun deleteGoodreadsData() {
+        prefs.edit {
+            remove("goodreads_feed_url")
+            remove("last_sync_epoch_ms")
+        }
+        File(context.dataDir, "app_webview").deleteRecursively()
+    }
 
     private fun getOrCreateKey(): SecretKey {
         val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
@@ -77,10 +85,6 @@ class SettingsRepository(
         key: String,
         plaintext: String,
     ) {
-        if (plaintext.isEmpty()) {
-            prefs.edit { remove(key) }
-            return
-        }
         val cipher = Cipher.getInstance(AES_GCM_TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
         val ciphertext = cipher.doFinal(plaintext.toByteArray(Charsets.UTF_8))
@@ -111,9 +115,7 @@ class SettingsRepository(
 
     companion object {
         private const val PREFS_FILE = "bookline_settings"
-        private const val KEY_FEED_URL = "goodreads_feed_url"
-        private const val KEY_LAST_SYNC = "last_sync_epoch_ms"
-        private const val SYNC_MAX_AGE_MS = 24 * 60 * 60 * 1000L // 24 hours
+        private const val KEY_TOKEN = "hardcover_token"
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
         private const val KEYSTORE_ALIAS = "bookline_settings_key"
         private const val AES_KEY_SIZE = 256

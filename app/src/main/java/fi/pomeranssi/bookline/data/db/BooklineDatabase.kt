@@ -4,52 +4,29 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.room.TypeConverters
 
 @Database(
-    entities = [BookEntity::class, BookSeriesEntity::class, SeriesInfoEntity::class, BookSortOverrideEntity::class],
-    version = 4,
+    entities = [
+        BookEntity::class,
+        ReadingEntity::class,
+        BookSeriesEntity::class,
+        BookListEntity::class,
+        SyncInfoEntity::class,
+    ],
+    version = 5,
     exportSchema = false,
 )
+@TypeConverters(Converters::class)
 abstract class BooklineDatabase : RoomDatabase() {
-    abstract fun bookDao(): BookDao
-
-    abstract fun bookSeriesDao(): BookSeriesDao
-
-    abstract fun seriesInfoDao(): SeriesInfoDao
-
-    abstract fun bookSortOverrideDao(): BookSortOverrideDao
+    abstract fun libraryDao(): LibraryDao
 
     companion object {
-        @Volatile
-        private var instance: BooklineDatabase? = null
-
-        private val MIGRATION_3_4 =
-            object : Migration(3, 4) {
-                override fun migrate(db: SupportSQLiteDatabase) {
-                    db.execSQL(
-                        """
-                        CREATE TABLE IF NOT EXISTS book_sort_overrides (
-                            bookId TEXT NOT NULL PRIMARY KEY,
-                            sortDateMs INTEGER NOT NULL
-                        )
-                        """.trimIndent(),
-                    )
-                }
-            }
-
-        fun getInstance(context: Context): BooklineDatabase =
-            instance ?: synchronized(this) {
-                instance ?: Room
-                    .databaseBuilder(
-                        context.applicationContext,
-                        BooklineDatabase::class.java,
-                        "bookline.db",
-                    ).addMigrations(MIGRATION_3_4)
-                    .fallbackToDestructiveMigration(dropAllTables = true)
-                    .build()
-                    .also { instance = it }
-            }
+        /** Needs no migrations. When the version changes, Room deletes the books and a sync fetches them again. */
+        fun create(context: Context): BooklineDatabase =
+            Room
+                .databaseBuilder(context, BooklineDatabase::class.java, "bookline.db")
+                .fallbackToDestructiveMigration(dropAllTables = true)
+                .build()
     }
 }

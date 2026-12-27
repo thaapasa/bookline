@@ -164,7 +164,7 @@ private fun SeriesCardNoCoversPreview() {
         SeriesCard(
             series =
                 PreviewData.series.copy(
-                    books = PreviewData.books.map { it.copy(imageUrl = null) },
+                    books = PreviewData.books.map { it.copy(coverUrl = null) },
                 ),
             modifier = Modifier.padding(16.dp),
         )

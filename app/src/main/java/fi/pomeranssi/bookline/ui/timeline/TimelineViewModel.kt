@@ -1,29 +1,28 @@
 package fi.pomeranssi.bookline.ui.timeline
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fi.pomeranssi.bookline.data.network.SyncError
 import fi.pomeranssi.bookline.data.repository.BookRepository
 import fi.pomeranssi.bookline.data.repository.SettingsRepository
 import fi.pomeranssi.bookline.domain.model.Book
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import fi.pomeranssi.bookline.ui.common.SyncCoordinator
-import fi.pomeranssi.bookline.ui.common.SyncResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import java.time.Month
 
 class TimelineViewModel(
-    private val settingsRepository: SettingsRepository,
-    private val bookRepository: BookRepository,
+    settingsRepository: SettingsRepository,
+    bookRepository: BookRepository,
     private val syncCoordinator: SyncCoordinator,
 ) : ViewModel() {
     private companion object {
-        const val TAG = "TimelineVM"
         const val KEY_CURRENTLY_READING = "currently-reading"
         const val KEY_NO_DATE = "no-date"
 
@@ -36,49 +35,41 @@ class TimelineViewModel(
     }
 
     val isRefreshing: StateFlow<Boolean> = syncCoordinator.isRefreshing
-    val lastSyncResult: StateFlow<SyncResult> = syncCoordinator.lastSyncResult
-
-    fun clearSyncError() = syncCoordinator.clearError()
+    val lastSyncError: StateFlow<SyncError?> = syncCoordinator.lastError
 
     private val collapsedSections = MutableStateFlow<Set<String>>(emptySet())
     val allCollapsed: StateFlow<Boolean> =
         collapsedSections
-            .combine(bookRepository.observeTimelineBooks()) { collapsed, _ ->
-                collapsed.isNotEmpty()
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+            .map { it.isNotEmpty() }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     /** Books from Room, grouped into collapsible timeline sections. */
     val uiState: StateFlow<TimelineUiState> =
         combine(
-            bookRepository.observeTimelineBooks(),
+            bookRepository.observeBooks(),
+            settingsRepository.isConnected,
             collapsedSections,
-        ) { books, collapsed ->
-            if (settingsRepository.feedUrl.value.isBlank()) {
-                Log.d(TAG, "Timeline: no feed configured")
-                TimelineUiState.NoFeedConfigured
+        ) { allBooks, isConnected, collapsed ->
+            if (isConnected) {
+                val books =
+                    allBooks
+                        .filter { it.status != ReadingStatus.WantToRead }
+                        .sortedWith(
+                            compareByDescending<Book> { it.statusDate }
+                                .thenByDescending { it.dateAdded }
+                                .thenByDescending { it.id },
+                        )
+                TimelineUiState.Success(sections = groupIntoSections(books, collapsed), totalBookCount = books.size)
             } else {
-                val sections = groupIntoSections(books, collapsed)
-                Log.d(
-                    TAG,
-                    "Timeline loaded: ${books.size} books in ${sections.size} sections",
-                )
-                TimelineUiState.Success(sections = sections, totalBookCount = books.size)
+                TimelineUiState.NotConnected
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TimelineUiState.Loading)
 
-    init {
-        syncCoordinator.checkSync(viewModelScope)
-    }
-
     /** Re-check whether a sync is needed (e.g. after returning from settings). */
-    fun checkSync() {
-        syncCoordinator.checkSync(viewModelScope)
-    }
+    fun checkSync() = syncCoordinator.checkSync()
 
     /** Trigger a manual refresh (e.g. pull-to-refresh). */
-    fun refresh() {
-        syncCoordinator.requestSync(viewModelScope)
-    }
+    fun refresh() = syncCoordinator.requestSync()
 
     /** Toggle the collapsed state of a section. */
     fun toggleSection(key: String) {
@@ -136,7 +127,7 @@ class TimelineViewModel(
         books: List<Book>,
         collapsed: Set<String>,
     ) {
-        val currentlyReading = books.filter { it.readingStatus == ReadingStatus.CurrentlyReading }
+        val currentlyReading = books.filter { it.isInProgress }
         if (currentlyReading.isEmpty()) return
 
         add(
@@ -159,18 +150,18 @@ class TimelineViewModel(
     ) {
         val withDate =
             books.filter {
-                it.readingStatus != ReadingStatus.CurrentlyReading && it.userReadAt != null
+                !it.isInProgress && it.statusDate != null
             }
         val byYear =
             withDate
-                .groupBy { it.userReadAt!!.year }
+                .groupBy { it.statusDate!!.year }
                 .toSortedMap(compareByDescending { it })
 
         for ((year, yearBooks) in byYear) {
             val yKey = yearKey(year)
             val byMonth =
                 yearBooks
-                    .groupBy { it.userReadAt!!.month }
+                    .groupBy { it.statusDate!!.month }
                     .toSortedMap(compareByDescending { it.value })
             val monthKeys = byMonth.keys.map { monthKey(year, it.value) }
 
@@ -210,7 +201,7 @@ class TimelineViewModel(
     ) {
         val noDate =
             books.filter {
-                it.readingStatus != ReadingStatus.CurrentlyReading && it.userReadAt == null
+                !it.isInProgress && it.statusDate == null
             }
         if (noDate.isEmpty()) return
 
@@ -229,10 +220,13 @@ class TimelineViewModel(
     }
 }
 
+private val Book.isInProgress: Boolean
+    get() = status == ReadingStatus.CurrentlyReading || status == ReadingStatus.Paused
+
 sealed interface TimelineUiState {
     data object Loading : TimelineUiState
 
-    data object NoFeedConfigured : TimelineUiState
+    data object NotConnected : TimelineUiState
 
     data class Success(
         val sections: List<TimelineSection>,

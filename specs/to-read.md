@@ -2,7 +2,7 @@
 
 The [books](books.md) that the user wants to read, in the order the user wants to read them.
 
-- [ ] The list shows the books with the status Want to read in Hardcover.
+- [x] The list shows the books with the status Want to read in Hardcover.
 - [ ] Books that the user hasn't moved are ordered by the date they were added to Hardcover, with
       the latest first. They come before the books that the user has moved.
 

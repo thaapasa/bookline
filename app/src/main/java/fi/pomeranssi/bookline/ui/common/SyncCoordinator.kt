@@ -1,10 +1,15 @@
 package fi.pomeranssi.bookline.ui.common
 
 import android.util.Log
+import fi.pomeranssi.bookline.data.network.HardcoverApi
+import fi.pomeranssi.bookline.data.network.SyncError
+import fi.pomeranssi.bookline.data.network.SyncException
+import fi.pomeranssi.bookline.data.network.toBooks
 import fi.pomeranssi.bookline.data.repository.BookRepository
 import fi.pomeranssi.bookline.data.repository.SettingsRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,110 +18,147 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Result of the most recent sync attempt.
- */
-sealed interface SyncResult {
-    /** No sync has been attempted yet. */
-    data object None : SyncResult
-
-    /** Last sync completed successfully. */
-    data class Success(
-        val bookCount: Int,
-    ) : SyncResult
-
-    /** Last sync failed with an error. */
-    data class Error(
-        val message: String,
-    ) : SyncResult
-}
-
-/**
- * Shared sync coordinator that guarantees at most one sync runs at a time.
+ * Fetches the library from Hardcover, and changes the token. All ViewModels share one instance.
  *
- * All ViewModels should delegate to this singleton instead of managing sync
- * individually. Concurrent [requestSync] calls will observe the already-running
- * sync rather than starting a new one.
+ * The work runs in [scope], which lives as long as the app, so it goes on when the user leaves the
+ * screen that started it.
  */
 class SyncCoordinator(
     private val settingsRepository: SettingsRepository,
     private val bookRepository: BookRepository,
+    private val hardcoverApi: HardcoverApi,
+    private val scope: CoroutineScope,
 ) {
-    private companion object {
-        const val TAG = "SyncCoordinator"
-    }
+    /** Held during a request to Hardcover, so that only one runs at a time. */
+    private val fetchLock = Mutex()
 
-    private val mutex = Mutex()
+    /**
+     * Held while changing the saved books or the token, but never during a request. A sync compares
+     * tokens inside this lock, so it can't bring back the books of a token that the user removed.
+     */
+    private val storeLock = Mutex()
 
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
 
-    private val _lastSyncResult = MutableStateFlow<SyncResult>(SyncResult.None)
-    val lastSyncResult: StateFlow<SyncResult> = _lastSyncResult.asStateFlow()
+    /** Why the last sync failed, or null if it succeeded. */
+    private val _lastError = MutableStateFlow<SyncError?>(null)
+    val lastError: StateFlow<SyncError?> = _lastError.asStateFlow()
 
-    /** The currently running sync job, if any. */
-    private var activeSyncJob: Job? = null
+    /** Syncs if the last successful sync is old. Does nothing when a sync is already running. */
+    fun checkSync() {
+        scope.launch { sync(onlyIfOld = true) }
+    }
 
-    /**
-     * Sync if data is stale. Safe to call on every screen resume.
-     * If a sync is already running, this is a no-op.
-     */
-    fun checkSync(scope: CoroutineScope) {
-        if (settingsRepository.feedUrl.value.isBlank()) {
-            Log.d(TAG, "checkSync: skipped, no feed URL")
-            return
-        }
-        if (!bookRepository.isSyncNeeded()) {
-            Log.d(TAG, "checkSync: data is fresh, skipping sync")
-            return
-        }
-        launchSync(scope)
+    /** Syncs now. Does nothing when a sync is already running. */
+    fun requestSync() {
+        scope.launch { sync(onlyIfOld = false) }
     }
 
     /**
-     * Force a sync (e.g. pull-to-refresh).
-     * If a sync is already running, the caller observes its completion
-     * via [isRefreshing] — no duplicate sync is started.
+     * Fetches the library with a new token. If that works, saves the token and replaces the books.
+     * Otherwise changes nothing and returns the reason.
      */
-    fun requestSync(scope: CoroutineScope) {
-        if (settingsRepository.feedUrl.value.isBlank()) return
-        launchSync(scope)
-    }
-
-    /** Clear the last sync error (e.g. after the user has seen it). */
-    fun clearError() {
-        val current = _lastSyncResult.value
-        if (current is SyncResult.Error) {
-            _lastSyncResult.value = SyncResult.None
-        }
-    }
-
-    private fun launchSync(scope: CoroutineScope) {
-        // Atomic claim — at most one launch wins. Subsequent callers no-op until done.
-        if (!_isRefreshing.compareAndSet(expect = false, update = true)) {
-            Log.d(TAG, "launchSync: sync already in progress, skipping")
-            return
-        }
-        activeSyncJob =
-            scope.launch {
-                mutex.withLock {
-                    val feedUrl = settingsRepository.feedUrl.value
-                    if (feedUrl.isBlank()) {
-                        _isRefreshing.value = false
-                        return@withLock
-                    }
-                    try {
-                        val count = bookRepository.sync(feedUrl)
-                        _lastSyncResult.value = SyncResult.Success(count)
-                        Log.i(TAG, "Sync completed: $count books")
-                    } catch (e: Exception) {
-                        val message = e.message ?: "Unknown error"
-                        _lastSyncResult.value = SyncResult.Error(message)
-                        Log.e(TAG, "Sync failed", e)
-                    } finally {
-                        _isRefreshing.value = false
-                        activeSyncJob = null
+    suspend fun connect(input: String): SyncError? {
+        val newToken = parseToken(input) ?: return SyncError.InvalidToken
+        return scope
+            .async {
+                fetchLock.withLock {
+                    val oldToken = settingsRepository.token
+                    refreshing {
+                        attempt {
+                            val books = hardcoverApi.fetchLibrary(newToken).toBooks()
+                            storeLock.withLock {
+                                // The user can remove the old token during the request.
+                                if (settingsRepository.token == oldToken) {
+                                    settingsRepository.saveToken(newToken)
+                                    bookRepository.replaceLibrary(books)
+                                    _lastError.value = null
+                                }
+                            }
+                        }
                     }
                 }
+            }.await()
+    }
+
+    /** Removes the token and the saved books. Doesn't wait for a running sync. */
+    suspend fun disconnect() {
+        scope
+            .async {
+                storeLock.withLock {
+                    settingsRepository.removeToken()
+                    bookRepository.deleteAll()
+                    _lastError.value = null
+                }
+            }.await()
+    }
+
+    /** Deletes the saved books but keeps the token. The next check for old books fetches them again. */
+    suspend fun deleteBooks() {
+        scope.async { storeLock.withLock { bookRepository.deleteAll() } }.await()
+    }
+
+    private suspend fun sync(onlyIfOld: Boolean) {
+        if (!fetchLock.tryLock()) return
+        try {
+            val token = settingsRepository.token ?: return
+            if (onlyIfOld && !isOld(bookRepository.lastSyncMs())) return
+            refreshing {
+                val error =
+                    attempt {
+                        val books = hardcoverApi.fetchLibrary(token).toBooks()
+                        storeLock.withLock {
+                            if (settingsRepository.token == token) bookRepository.replaceLibrary(books)
+                        }
+                    }
+                storeLock.withLock {
+                    if (settingsRepository.token == token) _lastError.value = error
+                }
             }
+        } finally {
+            fetchLock.unlock()
+        }
+    }
+
+    private suspend fun <T> refreshing(block: suspend () -> T): T {
+        _isRefreshing.value = true
+        try {
+            return block()
+        } finally {
+            _isRefreshing.value = false
+        }
+    }
+
+    /** Runs [block] and returns the reason if it fails. */
+    private suspend fun attempt(block: suspend () -> Unit): SyncError? =
+        try {
+            block()
+            null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The message of another exception can contain the user's data, so leave it out.
+            val error = (e as? SyncException)?.error ?: SyncError.Other(e.javaClass.simpleName)
+            Log.w(TAG, "Fetching the library failed: $error")
+            error
+        }
+
+    private companion object {
+        const val TAG = "SyncCoordinator"
+        const val MAX_AGE_MS = 60 * 60 * 1000L
+
+        /** A sync in the future means that the clock of the device has moved back. */
+        fun isOld(lastSyncMs: Long?): Boolean = lastSyncMs == null || System.currentTimeMillis() - lastSyncMs !in 0..MAX_AGE_MS
+
+        /**
+         * Removes the spaces around the token and "Bearer" before it. Returns null if the rest has
+         * characters that an HTTP header can't have, because the exception would show the token.
+         */
+        fun parseToken(input: String): String? =
+            input
+                .trim()
+                .replace(Regex("^Bearer\\s+", RegexOption.IGNORE_CASE), "")
+                .takeIf { token -> token.isNotEmpty() && token.all { it in '!'..'~' } }
     }
 }

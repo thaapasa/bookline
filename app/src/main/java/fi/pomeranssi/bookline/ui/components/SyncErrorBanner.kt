@@ -18,20 +18,21 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fi.pomeranssi.bookline.R
+import fi.pomeranssi.bookline.data.network.SyncError
 import fi.pomeranssi.bookline.ui.theme.BooklineTheme
 
 /**
- * A persistent banner shown when the last RSS sync failed.
- * Displays the error message and a retry button.
+ * A persistent banner shown when the last sync failed. Shows the reason and a retry button.
  */
 @Composable
 fun SyncErrorBanner(
-    message: String,
+    error: SyncError,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -52,10 +53,10 @@ fun SyncErrorBanner(
                 tint = MaterialTheme.colorScheme.onErrorContainer,
             )
             Text(
-                text = stringResource(R.string.sync_failed, message),
+                text = syncErrorText(error),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onErrorContainer,
-                maxLines = 2,
+                maxLines = 4,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
@@ -72,12 +73,43 @@ fun SyncErrorBanner(
     }
 }
 
+/** The reason of a failed sync in the language of the app, except for [SyncError.Other]. */
+@Composable
+internal fun syncErrorText(error: SyncError): String =
+    when (error) {
+        SyncError.Network -> {
+            stringResource(R.string.sync_error_network)
+        }
+
+        SyncError.InvalidToken -> {
+            stringResource(R.string.sync_error_invalid_token)
+        }
+
+        is SyncError.MissingPermission -> {
+            stringResource(R.string.sync_error_missing_permission, error.scope)
+        }
+
+        is SyncError.RateLimited -> {
+            val seconds = error.retryAfterSeconds
+            if (seconds == null) {
+                stringResource(R.string.sync_error_rate_limited)
+            } else {
+                val minutes = ((seconds + 59) / 60).coerceAtLeast(1)
+                pluralStringResource(R.plurals.sync_error_rate_limited_minutes, minutes, minutes)
+            }
+        }
+
+        is SyncError.Other -> {
+            stringResource(R.string.sync_failed, error.reason)
+        }
+    }
+
 @Preview(showBackground = true)
 @Composable
 private fun SyncErrorBannerPreview() {
     BooklineTheme(dynamicColor = false) {
         SyncErrorBanner(
-            message = "Could not reach Goodreads: connection timed out",
+            error = SyncError.InvalidToken,
             onRetry = {},
             modifier = Modifier.padding(16.dp),
         )

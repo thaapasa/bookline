@@ -1,83 +1,74 @@
 package fi.pomeranssi.bookline.ui.settings
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import fi.pomeranssi.bookline.data.db.BooklineDatabase
-import fi.pomeranssi.bookline.data.repository.BookRepository
+import fi.pomeranssi.bookline.data.network.SyncError
 import fi.pomeranssi.bookline.data.repository.SettingsRepository
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
+import fi.pomeranssi.bookline.ui.common.SyncCoordinator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(
-    private val settingsRepository: SettingsRepository,
-    private val database: BooklineDatabase,
-    private val bookRepository: BookRepository,
+    settingsRepository: SettingsRepository,
+    private val syncCoordinator: SyncCoordinator,
 ) : ViewModel() {
-    /** Current text in the URL field (may not yet be saved). */
-    private val _urlField = MutableStateFlow(settingsRepository.feedUrl.value)
-    val urlField: StateFlow<String> = _urlField.asStateFlow()
+    val isConnected: StateFlow<Boolean> = settingsRepository.isConnected
 
-    /** Whether the last save was successful (for a brief confirmation). */
-    private val _saved = MutableStateFlow(false)
-    val saved: StateFlow<Boolean> = _saved.asStateFlow()
+    /** The new token that the user is typing. The app never shows the saved token. */
+    private val _tokenField = MutableStateFlow("")
+    val tokenField: StateFlow<String> = _tokenField.asStateFlow()
 
-    /** Whether the database was just cleared (for a brief confirmation). */
-    private val _dbCleared = MutableStateFlow(false)
-    val dbCleared: StateFlow<Boolean> = _dbCleared.asStateFlow()
+    private val _saveState = MutableStateFlow<TokenSaveState>(TokenSaveState.Idle)
+    val saveState: StateFlow<TokenSaveState> = _saveState.asStateFlow()
 
-    /** Whether stale books were just flushed (for a brief confirmation). */
-    private val _staleFlushed = MutableStateFlow(false)
-    val staleFlushed: StateFlow<Boolean> = _staleFlushed.asStateFlow()
+    /** Whether the user has just deleted the saved books (for a brief confirmation). */
+    private val _booksDeleted = MutableStateFlow(false)
+    val booksDeleted: StateFlow<Boolean> = _booksDeleted.asStateFlow()
 
-    /** Reactive count of books not present in the latest successful sync. */
-    val staleBookCount: Flow<Int> = bookRepository.observeStaleBookCount()
-
-    fun syncUrlFromRepository() {
-        _urlField.value = settingsRepository.feedUrl.value
-        _saved.value = false
-        _dbCleared.value = false
-        _staleFlushed.value = false
+    fun onTokenChanged(value: String) {
+        _tokenField.value = value
+        _saveState.value = TokenSaveState.Idle
     }
 
-    fun onUrlChanged(value: String) {
-        _urlField.value = value
-        _saved.value = false
-    }
-
-    fun save() {
-        settingsRepository.saveFeedUrl(_urlField.value)
-        _saved.value = true
-    }
-
-    /** Clears books, book-series links, and sort overrides but keeps series name mappings. */
-    fun clearDatabase() {
-        viewModelScope.launch(Dispatchers.IO) {
-            Log.w(TAG, "Clearing book data from database (keeping series info)")
-            database.bookSortOverrideDao().deleteAll()
-            database.bookSeriesDao().deleteAll()
-            database.bookDao().deleteAll()
-            settingsRepository.lastSyncEpochMs = 0L
-            _dbCleared.value = true
-            Log.i(TAG, "Book data cleared successfully")
+    fun saveToken() {
+        _saveState.value = TokenSaveState.Saving
+        _booksDeleted.value = false
+        viewModelScope.launch {
+            val error = syncCoordinator.connect(_tokenField.value)
+            if (error == null) {
+                _tokenField.value = ""
+                _saveState.value = TokenSaveState.Saved
+            } else {
+                _saveState.value = TokenSaveState.Failed(error)
+            }
         }
     }
 
-    /** Immediately removes books not present in the latest successful sync. */
-    fun flushStaleBooks() {
-        viewModelScope.launch(Dispatchers.IO) {
-            Log.i(TAG, "Flushing stale books")
-            bookRepository.flushStaleBooks()
-            _staleFlushed.value = true
-            Log.i(TAG, "Stale books flushed successfully")
+    fun removeToken() {
+        viewModelScope.launch {
+            syncCoordinator.disconnect()
+            _saveState.value = TokenSaveState.Idle
         }
     }
 
-    companion object {
-        private const val TAG = "SettingsVM"
+    fun deleteBooks() {
+        viewModelScope.launch {
+            syncCoordinator.deleteBooks()
+            _booksDeleted.value = true
+        }
     }
+}
+
+sealed interface TokenSaveState {
+    data object Idle : TokenSaveState
+
+    data object Saving : TokenSaveState
+
+    data object Saved : TokenSaveState
+
+    data class Failed(
+        val error: SyncError,
+    ) : TokenSaveState
 }

@@ -5,7 +5,7 @@ the user wants to read are on their [own list](to-read.md) instead, but their ea
 here too.
 
 - [x] The timeline is the first page when the app starts.
-- [ ] The books that the user is reading now or has paused come first, in their own section. A
+- [x] The books that the user is reading now or has paused come first, in their own section. A
       paused book shows that it is paused.
 - [x] Other books are grouped by the year and month they were read, with the latest first. Books
       that the user didn't finish are in the same groups.

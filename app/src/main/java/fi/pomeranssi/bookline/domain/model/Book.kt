@@ -2,61 +2,61 @@ package fi.pomeranssi.bookline.domain.model
 
 import java.time.LocalDate
 
-/**
- * Reading status derived from the user's Goodreads shelves.
- */
-sealed interface ReadingStatus {
-    data object Read : ReadingStatus
+enum class ReadingStatus { WantToRead, CurrentlyReading, Read, Paused, DidNotFinish }
 
-    data object CurrentlyReading : ReadingStatus
+/** One time that the user read a book. The dates are null when the user hasn't set them. */
+data class Reading(
+    val id: Int,
+    val startedAt: LocalDate?,
+    val finishedAt: LocalDate?,
+)
 
-    data object ToRead : ReadingStatus
+/** A list that the user has made in Hardcover. */
+data class BookList(
+    val id: Int,
+    val name: String,
+)
 
-    /** Goodreads default "Did Not Finish" shelf (added March 2026). */
-    data object DidNotFinish : ReadingStatus
-}
-
-/**
- * A book from the Goodreads RSS feed.
- *
- * All image URLs are optional — not every book has cover art.
- * [userReadAt] is null for books on the to-read shelf.
- */
+/** A book in the user's Hardcover library. */
 data class Book(
-    val bookId: String,
+    /** The id of the row in the user's library, which isn't the same as [hardcoverBookId]. */
+    val id: Int,
+    val hardcoverBookId: Int,
+    val status: ReadingStatus,
+    /** From 0.5 to 5, with halves. */
+    val rating: Double?,
+    val dateAdded: LocalDate,
     val title: String,
-    val authorName: String,
+    val authors: List<String>,
+    val coverUrl: String?,
+    val pages: Int?,
+    val publishedYear: Int?,
     val isbn: String?,
-    val numPages: Int?,
-    val bookPublishedYear: Int?,
-    val bookDescription: String?,
-    val imageUrl: String?,
-    val smallImageUrl: String?,
-    val mediumImageUrl: String?,
-    val largeImageUrl: String?,
-    val userRating: Int,
     val averageRating: Double?,
-    val userReadAt: LocalDate?,
-    val userDateAdded: LocalDate?,
-    val userDateCreated: LocalDate?,
-    val userShelves: List<String>,
-    val userReview: String?,
-    val goodreadsUrl: String?,
-    val seriesEntries: List<SeriesEntry> = emptyList(),
-    /** True when this book was not present in the latest successful sync. */
-    val isStale: Boolean = false,
+    val description: String?,
+    val readings: List<Reading>,
+    /** The main series comes first. */
+    val series: List<SeriesEntry>,
+    val lists: List<BookList>,
 ) {
-    /** Derived reading status based on shelf membership. */
-    val readingStatus: ReadingStatus
-        get() =
-            when {
-                "currently-reading" in userShelves -> ReadingStatus.CurrentlyReading
-                "to-read" in userShelves -> ReadingStatus.ToRead
-                "did-not-finish" in userShelves -> ReadingStatus.DidNotFinish
-                else -> ReadingStatus.Read
-            }
+    val mainSeries: SeriesEntry?
+        get() = series.firstOrNull()
 
-    /** The best available cover image URL (largest first). */
-    val bestImageUrl: String?
-        get() = largeImageUrl ?: mediumImageUrl ?: imageUrl ?: smallImageUrl
+    /** The end date of the latest finished reading. */
+    val lastReadAt: LocalDate?
+        get() = readings.mapNotNull { it.finishedAt }.maxOrNull()
+
+    val latestReading: Reading?
+        get() = readings.maxWithOrNull(compareBy({ it.startedAt ?: it.finishedAt }, { it.id }))
+
+    /**
+     * The date to show with [status]. When the user has given up a book that they finished earlier,
+     * this isn't the date when they finished it.
+     */
+    val statusDate: LocalDate?
+        get() = if (status == ReadingStatus.DidNotFinish) latestReading?.finishedAt else lastReadAt
+
+    /** Hardcover redirects this to the page of the book. */
+    val hardcoverUrl: String
+        get() = "https://hardcover.app/id/book/$hardcoverBookId"
 }

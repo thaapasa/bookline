@@ -1,0 +1,210 @@
+package fi.pomeranssi.bookline.data.network
+
+import fi.pomeranssi.bookline.domain.model.Book
+import fi.pomeranssi.bookline.domain.model.BookList
+import fi.pomeranssi.bookline.domain.model.Reading
+import fi.pomeranssi.bookline.domain.model.ReadingStatus
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+
+class HardcoverMapperTest {
+    @Test
+    fun `the edition comes before the book`() {
+        val book = map(userBook(edition = edition, book = book))
+
+        assertEquals("Edition title", book.title)
+        assertEquals("https://example.com/edition.jpg", book.coverUrl)
+        assertEquals(200, book.pages)
+        assertEquals("9780000000001", book.isbn)
+    }
+
+    @Test
+    fun `the book fills in what the edition lacks`() {
+        val emptyEdition =
+            EditionDto(title = null, pages = null, releaseDate = null, isbn13 = null, isbn10 = null, image = null)
+
+        for (edition in listOf(emptyEdition, null)) {
+            val book = map(userBook(edition = edition, book = book))
+
+            assertEquals("Book title", book.title)
+            assertEquals("https://example.com/book.jpg", book.coverUrl)
+            assertEquals(100, book.pages)
+            assertNull(book.isbn)
+        }
+    }
+
+    @Test
+    fun `the short ISBN is used when there is no long one`() {
+        assertEquals("0000000001", map(userBook(edition = edition.copy(isbn13 = null))).isbn)
+    }
+
+    @Test
+    fun `the publication year comes from the book first`() {
+        assertEquals(1954, map(userBook(edition = edition, book = book)).publishedYear)
+        assertEquals(2007, map(userBook(edition = edition, book = book.copy(releaseDate = null))).publishedYear)
+        assertNull(map(userBook(edition = null, book = book.copy(releaseDate = null))).publishedYear)
+    }
+
+    @Test
+    fun `other contributors are not authors`() {
+        val contributions = listOf(contribution("Narrator", "Nina"), contribution("Author", "Aino"), contribution(null, "Otso"))
+
+        assertEquals(listOf("Aino", "Otso"), authorsOf(contributions))
+    }
+
+    @Test
+    fun `the editors stand in for a missing author`() {
+        assertEquals(listOf("Eero"), authorsOf(listOf(contribution("Narrator", "Nina"), contribution("Editor", "Eero"))))
+        assertEquals(emptyList<String>(), authorsOf(listOf(contribution("Narrator", "Nina"))))
+    }
+
+    @Test
+    fun `the main series comes first`() {
+        val rows = listOf(series(id = 11, seriesId = 1, position = 1.0), series(id = 12, seriesId = 2, position = 4.0))
+
+        val series = map(userBook(book = book.copy(bookSeries = rows, featuredBookSeriesId = 12))).series
+
+        assertEquals(listOf(2, 1), series.map { it.seriesId })
+        assertEquals(listOf(true, false), series.map { it.isMain })
+    }
+
+    @Test
+    fun `a series that is listed twice is kept once`() {
+        val rows = listOf(series(id = 11, seriesId = 1, position = 1.0), series(id = 12, seriesId = 1, position = 2.0))
+
+        val series = map(userBook(book = book.copy(bookSeries = rows, featuredBookSeriesId = 12))).series
+
+        assertEquals(listOf("2"), series.map { it.number })
+    }
+
+    @Test
+    fun `the number of a series can be a range, a decimal or missing`() {
+        fun numberOf(
+            position: Double?,
+            details: String?,
+        ) = map(userBook(book = book.copy(bookSeries = listOf(series(1, 1, position, details))))).series.single().number
+
+        assertEquals("1-3", numberOf(position = 1.0, details = "1-3"))
+        assertEquals("3", numberOf(position = 3.0, details = null))
+        assertEquals("0.5", numberOf(position = 0.5, details = ""))
+        assertNull(numberOf(position = null, details = null))
+    }
+
+    @Test
+    fun `a book has the lists that contain it, but not the internal one`() {
+        val lists =
+            listOf(
+                list(id = 1, name = "Owned", slug = "owned", bookIds = listOf(100)),
+                list(id = 2, name = "Favorites", slug = "favorites", bookIds = listOf(999, 100)),
+                list(id = 3, name = "Other", slug = null, bookIds = listOf(999)),
+            )
+
+        assertEquals(listOf(BookList(id = 2, name = "Favorites")), library(listOf(userBook()), lists).toBooks().single().lists)
+    }
+
+    @Test
+    fun `readings, rating and status are kept`() {
+        val book =
+            map(
+                userBook().copy(
+                    statusId = 4,
+                    rating = 3.5,
+                    reads = listOf(ReadDto(id = 7, startedAt = "2024-02-01", finishedAt = null)),
+                ),
+            )
+
+        assertEquals(ReadingStatus.Paused, book.status)
+        assertEquals(3.5, book.rating)
+        assertEquals(listOf(Reading(id = 7, startedAt = LocalDate.of(2024, 2, 1), finishedAt = null)), book.readings)
+    }
+
+    @Test
+    fun `an answer that lacks books or rows of a list fails`() {
+        val tooFewBooks = library(listOf(userBook())).copy(userBooksAggregate = count(2))
+        val shortList = list(id = 2, name = "Favorites", slug = null, bookIds = listOf(100)).copy(booksAggregate = count(2))
+
+        assertFails(tooFewBooks)
+        assertFails(library(listOf(userBook()), listOf(shortList)))
+    }
+
+    @Test
+    fun `an unreadable date fails`() {
+        assertFails(library(listOf(userBook().copy(dateAdded = "yesterday"))))
+    }
+
+    private fun assertFails(library: LibraryDto) {
+        val error = assertThrows(SyncException::class.java) { library.toBooks() }.error
+        assertTrue(error is SyncError.Other)
+    }
+
+    private fun map(userBook: UserBookDto): Book = library(listOf(userBook)).toBooks().single()
+
+    private fun authorsOf(contributions: List<ContributionDto>) = map(userBook(book = book.copy(contributions = contributions))).authors
+
+    private val edition =
+        EditionDto(
+            title = "Edition title",
+            pages = 200,
+            releaseDate = "2007-05-01",
+            isbn13 = "9780000000001",
+            isbn10 = "0000000001",
+            image = ImageDto("https://example.com/edition.jpg"),
+        )
+
+    private val book =
+        BookDto(
+            id = 100,
+            title = "Book title",
+            description = null,
+            pages = 100,
+            releaseDate = "1954-07-29",
+            rating = 4.1,
+            image = ImageDto("https://example.com/book.jpg"),
+            contributions = emptyList(),
+            featuredBookSeriesId = null,
+            bookSeries = emptyList(),
+        )
+
+    private fun userBook(
+        edition: EditionDto? = null,
+        book: BookDto = this.book,
+    ) = UserBookDto(
+        id = 1,
+        statusId = 3,
+        rating = null,
+        dateAdded = "2024-01-01",
+        reads = emptyList(),
+        edition = edition,
+        book = book,
+    )
+
+    private fun contribution(
+        role: String?,
+        name: String,
+    ) = ContributionDto(contribution = role, author = AuthorDto(name))
+
+    private fun series(
+        id: Long,
+        seriesId: Int,
+        position: Double?,
+        details: String? = null,
+    ) = BookSeriesDto(id = id, position = position, details = details, series = SeriesDto(id = seriesId, name = "Series $seriesId"))
+
+    private fun list(
+        id: Int,
+        name: String,
+        slug: String?,
+        bookIds: List<Int>,
+    ) = ListDto(id = id, name = name, slug = slug, books = bookIds.map(::ListBookDto), booksAggregate = count(bookIds.size))
+
+    private fun library(
+        books: List<UserBookDto>,
+        lists: List<ListDto> = emptyList(),
+    ) = LibraryDto(userBooks = books, userBooksAggregate = count(books.size), lists = lists)
+
+    private fun count(count: Int) = AggregateDto(CountDto(count))
+}

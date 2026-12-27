@@ -24,11 +24,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import fi.pomeranssi.bookline.R
+import fi.pomeranssi.bookline.data.network.SyncError
 import fi.pomeranssi.bookline.domain.model.Series
 import fi.pomeranssi.bookline.ui.common.PreviewData
-import fi.pomeranssi.bookline.ui.common.SyncResult
 import fi.pomeranssi.bookline.ui.components.EmptyContent
-import fi.pomeranssi.bookline.ui.components.NoFeedConfiguredContent
+import fi.pomeranssi.bookline.ui.components.NotConnectedContent
 import fi.pomeranssi.bookline.ui.components.RefreshableContent
 import fi.pomeranssi.bookline.ui.components.SearchField
 import fi.pomeranssi.bookline.ui.components.SeriesCard
@@ -38,12 +38,12 @@ import fi.pomeranssi.bookline.ui.theme.BooklineTheme
 @Composable
 fun SeriesListScreen(
     viewModel: SeriesListViewModel,
-    onSeriesClick: (seriesName: String) -> Unit,
+    onSeriesClick: (seriesId: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
-    val lastSyncResult by viewModel.lastSyncResult.collectAsState()
+    val syncError by viewModel.lastSyncError.collectAsState()
 
     LifecycleResumeEffect(viewModel) {
         viewModel.checkSync()
@@ -63,8 +63,8 @@ fun SeriesListScreen(
             }
         }
 
-        SeriesListUiState.NoFeedConfigured -> {
-            NoFeedConfiguredContent(modifier = modifier.fillMaxSize())
+        SeriesListUiState.NotConnected -> {
+            NotConnectedContent(modifier = modifier.fillMaxSize())
         }
 
         is SeriesListUiState.Success -> {
@@ -84,6 +84,7 @@ fun SeriesListScreen(
                         )
                     },
                     onRefresh = { viewModel.refresh() },
+                    syncError = syncError,
                 )
             } else {
                 RefreshableContent(
@@ -95,7 +96,7 @@ fun SeriesListScreen(
                         series = filteredSeries,
                         filterText = filterText,
                         onFilterTextChange = { viewModel.filterText.value = it },
-                        syncErrorMessage = (lastSyncResult as? SyncResult.Error)?.message,
+                        syncError = syncError,
                         onRetrySync = { viewModel.refresh() },
                         onSeriesClick = onSeriesClick,
                     )
@@ -110,9 +111,9 @@ private fun SeriesListContent(
     series: List<Series>,
     filterText: String,
     onFilterTextChange: (String) -> Unit,
-    syncErrorMessage: String?,
+    syncError: SyncError?,
     onRetrySync: () -> Unit,
-    onSeriesClick: (seriesName: String) -> Unit,
+    onSeriesClick: (seriesId: Int) -> Unit,
 ) {
     Column {
         SearchField(
@@ -120,6 +121,16 @@ private fun SeriesListContent(
             onValueChange = onFilterTextChange,
             placeholder = stringResource(R.string.filter_series_placeholder),
         )
+        // Not in the list, because a list keeps its first item in place and a new one above it stays
+        // out of sight.
+        if (syncError != null) {
+            SyncErrorBanner(
+                error = syncError,
+                onRetry = onRetrySync,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+            )
+        }
+
         LazyColumn(
             contentPadding =
                 PaddingValues(
@@ -129,21 +140,13 @@ private fun SeriesListContent(
                 ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (syncErrorMessage != null) {
-                item(key = "__sync_error__") {
-                    SyncErrorBanner(
-                        message = syncErrorMessage,
-                        onRetry = onRetrySync,
-                    )
-                }
-            }
             items(
                 items = series,
-                key = { it.name },
+                key = { it.id },
             ) { item ->
                 SeriesCard(
                     series = item,
-                    onClick = { onSeriesClick(item.name) },
+                    onClick = { onSeriesClick(item.id) },
                 )
             }
         }
@@ -158,7 +161,7 @@ private fun SeriesListContentPreview() {
             series = PreviewData.seriesList,
             filterText = "",
             onFilterTextChange = {},
-            syncErrorMessage = null,
+            syncError = null,
             onRetrySync = {},
             onSeriesClick = {},
         )
@@ -173,7 +176,7 @@ private fun SeriesListContentWithErrorPreview() {
             series = PreviewData.seriesList.take(1),
             filterText = "horizon",
             onFilterTextChange = {},
-            syncErrorMessage = "Could not reach Goodreads: connection timed out",
+            syncError = SyncError.Network,
             onRetrySync = {},
             onSeriesClick = {},
         )

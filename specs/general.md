@@ -24,7 +24,7 @@ User can change the language in [Settings](settings.md#language).
 The Hardcover token gives access to the user's Hardcover library.
 
 - [x] The app collects no analytics or other usage data.
-- [ ] The token is encrypted when it is saved on the device. The app sends it only to the Hardcover
+- [x] The token is encrypted when it is saved on the device. The app sends it only to the Hardcover
       API, and never writes it to the device log.
 - [x] Saved books and settings stay on the device. They are not part of Android backups or device
       transfers, and uninstalling the app deletes them.
@@ -35,20 +35,20 @@ The app has no agreement with Hardcover. The reasons for these requirements are 
 [publication plan](../docs/PUBLICATION.md).
 
 - [x] The app is free.
-- [ ] The [About page](settings.md#about) says that the app is unofficial.
-- [ ] The app doesn't use the Hardcover logo. It uses the name only to tell where the books come
+- [x] The [About page](settings.md#about) says that the app is unofficial.
+- [x] The app doesn't use the Hardcover logo. It uses the name only to tell where the books come
       from.
-- [ ] The app identifies itself to Hardcover when it uses the API.
+- [x] The app identifies itself to Hardcover when it uses the API.
 
 ## Saved data
 
 Hardcover is the source of the books, so the app can fetch them again. Only the token and the
 settings exist just on the device.
 
-- [ ] Upgrading from a version that used Goodreads deletes the saved books, the order of the to-read
+- [x] Upgrading from a version that used Goodreads deletes the saved books, the order of the to-read
       list, the series names, the feed URL and the login of the Goodreads browser. Nothing is moved
       to Hardcover.
-- [ ] The token and the settings stay when the app is updated. The saved books can be deleted and
+- [x] The token and the settings stay when the app is updated. The saved books can be deleted and
       fetched again.
 
 ## Not required

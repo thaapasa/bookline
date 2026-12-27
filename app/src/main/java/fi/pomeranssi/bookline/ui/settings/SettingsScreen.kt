@@ -14,10 +14,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -29,6 +33,7 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -44,13 +49,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import fi.pomeranssi.bookline.R
+import fi.pomeranssi.bookline.data.network.SyncError
+import fi.pomeranssi.bookline.ui.components.syncErrorText
 import fi.pomeranssi.bookline.ui.theme.BooklineTheme
+
+/** What the query of `HardcoverApi` needs. */
+private val TOKEN_PERMISSIONS = listOf("read:catalog", "read:library", "read:lists", "read:me:content")
+
+/** The form for a new token, with the permissions already selected. */
+private val NEW_TOKEN_URL = "https://hardcover.app/account/api/keys/new?scope=" + TOKEN_PERMISSIONS.joinToString("+")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,16 +73,10 @@ fun SettingsScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val urlField by viewModel.urlField.collectAsState()
-    val saved by viewModel.saved.collectAsState()
-    val dbCleared by viewModel.dbCleared.collectAsState()
-    val staleFlushed by viewModel.staleFlushed.collectAsState()
-    val staleCount by viewModel.staleBookCount.collectAsState(initial = 0)
-
-    LifecycleResumeEffect(Unit) {
-        viewModel.syncUrlFromRepository()
-        onPauseOrDispose {}
-    }
+    val isConnected by viewModel.isConnected.collectAsState()
+    val tokenField by viewModel.tokenField.collectAsState()
+    val saveState by viewModel.saveState.collectAsState()
+    val booksDeleted by viewModel.booksDeleted.collectAsState()
 
     Scaffold(
         topBar = {
@@ -88,15 +96,14 @@ fun SettingsScreen(
     ) { innerPadding ->
         val context = LocalContext.current
         SettingsContent(
-            urlField = urlField,
-            onUrlChanged = viewModel::onUrlChanged,
-            onSave = viewModel::save,
-            saved = saved,
-            staleCount = staleCount,
-            onFlushStaleBooks = viewModel::flushStaleBooks,
-            staleFlushed = staleFlushed,
-            onClearDatabase = viewModel::clearDatabase,
-            dbCleared = dbCleared,
+            isConnected = isConnected,
+            tokenField = tokenField,
+            onTokenChanged = viewModel::onTokenChanged,
+            saveState = saveState,
+            onSaveToken = viewModel::saveToken,
+            onRemoveToken = viewModel::removeToken,
+            onDeleteBooks = viewModel::deleteBooks,
+            booksDeleted = booksDeleted,
             currentLanguageTag =
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     currentAppLanguageTag(context)
@@ -115,15 +122,14 @@ fun SettingsScreen(
 
 @Composable
 private fun SettingsContent(
-    urlField: String,
-    onUrlChanged: (String) -> Unit,
-    onSave: () -> Unit,
-    saved: Boolean,
-    staleCount: Int,
-    onFlushStaleBooks: () -> Unit,
-    staleFlushed: Boolean,
-    onClearDatabase: () -> Unit,
-    dbCleared: Boolean,
+    isConnected: Boolean,
+    tokenField: String,
+    onTokenChanged: (String) -> Unit,
+    saveState: TokenSaveState,
+    onSaveToken: () -> Unit,
+    onRemoveToken: () -> Unit,
+    onDeleteBooks: () -> Unit,
+    booksDeleted: Boolean,
     currentLanguageTag: String?,
     onLanguageSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -150,51 +156,14 @@ private fun SettingsContent(
             Spacer(modifier = Modifier.height(16.dp))
         }
 
-        Text(
-            text = stringResource(R.string.settings_feed_section),
-            style = MaterialTheme.typography.titleMedium,
+        TokenSection(
+            isConnected = isConnected,
+            tokenField = tokenField,
+            onTokenChanged = onTokenChanged,
+            saveState = saveState,
+            onSaveToken = onSaveToken,
+            onRemoveToken = onRemoveToken,
         )
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        Text(
-            text = stringResource(R.string.settings_feed_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        OutlinedTextField(
-            value = urlField,
-            onValueChange = onUrlChanged,
-            label = { Text(stringResource(R.string.settings_feed_url_label)) },
-            placeholder = { Text(stringResource(R.string.settings_feed_url_placeholder)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Button(
-            onClick = onSave,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.action_save))
-        }
-
-        AnimatedVisibility(
-            visible = saved,
-            enter = fadeIn(),
-            exit = fadeOut(),
-        ) {
-            Text(
-                text = stringResource(R.string.settings_saved),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-        }
 
         Spacer(modifier = Modifier.height(32.dp))
         HorizontalDivider()
@@ -206,45 +175,6 @@ private fun SettingsContent(
         )
 
         Spacer(modifier = Modifier.height(4.dp))
-
-        Text(
-            text = stringResource(R.string.settings_stale_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        OutlinedButton(
-            onClick = onFlushStaleBooks,
-            enabled = staleCount > 0,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(
-                if (staleCount > 0) {
-                    pluralStringResource(R.plurals.settings_flush_missing_books, staleCount, staleCount)
-                } else {
-                    stringResource(R.string.settings_no_missing_books)
-                },
-            )
-        }
-
-        AnimatedVisibility(
-            visible = staleFlushed,
-            enter = fadeIn(),
-            exit = fadeOut(),
-        ) {
-            Text(
-                text = stringResource(R.string.settings_missing_books_removed),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-        HorizontalDivider()
-        Spacer(modifier = Modifier.height(16.dp))
 
         Text(
             text = stringResource(R.string.settings_clear_description),
@@ -266,7 +196,7 @@ private fun SettingsContent(
         }
 
         AnimatedVisibility(
-            visible = dbCleared,
+            visible = booksDeleted,
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
@@ -280,11 +210,153 @@ private fun SettingsContent(
     }
 
     if (showClearConfirmation) {
-        ClearDataConfirmationDialog(
+        ConfirmationDialog(
+            title = stringResource(R.string.clear_dialog_title),
+            text = stringResource(R.string.clear_dialog_text),
+            confirmLabel = stringResource(R.string.action_clear),
             onDismiss = { showClearConfirmation = false },
             onConfirm = {
                 showClearConfirmation = false
-                onClearDatabase()
+                onDeleteBooks()
+            },
+        )
+    }
+}
+
+@Composable
+private fun TokenSection(
+    isConnected: Boolean,
+    tokenField: String,
+    onTokenChanged: (String) -> Unit,
+    saveState: TokenSaveState,
+    onSaveToken: () -> Unit,
+    onRemoveToken: () -> Unit,
+) {
+    val uriHandler = LocalUriHandler.current
+    val isSaving = saveState == TokenSaveState.Saving
+    var showRemoveConfirmation by remember { mutableStateOf(false) }
+
+    Text(
+        text = stringResource(R.string.settings_token_section),
+        style = MaterialTheme.typography.titleMedium,
+    )
+
+    Spacer(modifier = Modifier.height(4.dp))
+
+    Text(
+        text = stringResource(if (isConnected) R.string.settings_token_connected else R.string.settings_token_not_set),
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (isConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    Text(
+        text = stringResource(R.string.settings_token_description),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    Text(
+        text = stringResource(R.string.settings_token_permissions, TOKEN_PERMISSIONS.joinToString(", ")),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
+    TextButton(onClick = { uriHandler.openUri(NEW_TOKEN_URL) }) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(stringResource(R.string.settings_token_create))
+    }
+
+    OutlinedTextField(
+        value = tokenField,
+        onValueChange = onTokenChanged,
+        label = { Text(stringResource(R.string.settings_token_label)) },
+        singleLine = true,
+        enabled = !isSaving,
+        visualTransformation = PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password),
+        modifier = Modifier.fillMaxWidth(),
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    Button(
+        onClick = onSaveToken,
+        enabled = tokenField.isNotBlank() && !isSaving,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(stringResource(R.string.action_save))
+    }
+
+    when (saveState) {
+        TokenSaveState.Idle -> {}
+
+        TokenSaveState.Saving -> {
+            LinearProgressIndicator(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+            )
+        }
+
+        TokenSaveState.Saved -> {
+            Text(
+                text = stringResource(R.string.settings_saved),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+
+        is TokenSaveState.Failed -> {
+            Text(
+                text =
+                    if (saveState.error == SyncError.InvalidToken) {
+                        stringResource(R.string.settings_token_refused)
+                    } else {
+                        syncErrorText(saveState.error)
+                    },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+    }
+
+    if (isConnected) {
+        Spacer(modifier = Modifier.height(12.dp))
+
+        OutlinedButton(
+            onClick = { showRemoveConfirmation = true },
+            enabled = !isSaving,
+            colors =
+                ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error,
+                ),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.settings_token_remove))
+        }
+    }
+
+    if (showRemoveConfirmation) {
+        ConfirmationDialog(
+            title = stringResource(R.string.remove_token_dialog_title),
+            text = stringResource(R.string.remove_token_dialog_text),
+            confirmLabel = stringResource(R.string.action_remove),
+            onDismiss = { showRemoveConfirmation = false },
+            onConfirm = {
+                showRemoveConfirmation = false
+                onRemoveToken()
             },
         )
     }
@@ -365,16 +437,17 @@ private fun LanguageDropdown(
 }
 
 @Composable
-private fun ClearDataConfirmationDialog(
+private fun ConfirmationDialog(
+    title: String,
+    text: String,
+    confirmLabel: String,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.clear_dialog_title)) },
-        text = {
-            Text(stringResource(R.string.clear_dialog_text))
-        },
+        title = { Text(title) },
+        text = { Text(text) },
         confirmButton = {
             TextButton(
                 onClick = onConfirm,
@@ -383,7 +456,7 @@ private fun ClearDataConfirmationDialog(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
             ) {
-                Text(stringResource(R.string.action_clear))
+                Text(confirmLabel)
             }
         },
         dismissButton = {
@@ -396,18 +469,17 @@ private fun ClearDataConfirmationDialog(
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 780)
 @Composable
-private fun SettingsContentPreview() {
+private fun SettingsContentRefusedTokenPreview() {
     BooklineTheme(dynamicColor = false) {
         SettingsContent(
-            urlField = "https://www.goodreads.com/review/list_rss/12345678?key=abc",
-            onUrlChanged = {},
-            onSave = {},
-            saved = false,
-            staleCount = 0,
-            onFlushStaleBooks = {},
-            staleFlushed = false,
-            onClearDatabase = {},
-            dbCleared = false,
+            isConnected = false,
+            tokenField = "token",
+            onTokenChanged = {},
+            saveState = TokenSaveState.Failed(SyncError.InvalidToken),
+            onSaveToken = {},
+            onRemoveToken = {},
+            onDeleteBooks = {},
+            booksDeleted = false,
             currentLanguageTag = "",
             onLanguageSelected = {},
         )
@@ -416,18 +488,17 @@ private fun SettingsContentPreview() {
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 780)
 @Composable
-private fun SettingsContentSavedWithStaleBooksPreview() {
+private fun SettingsContentConnectedPreview() {
     BooklineTheme(dynamicColor = false) {
         SettingsContent(
-            urlField = "https://www.goodreads.com/review/list_rss/12345678?key=abc",
-            onUrlChanged = {},
-            onSave = {},
-            saved = true,
-            staleCount = 3,
-            onFlushStaleBooks = {},
-            staleFlushed = false,
-            onClearDatabase = {},
-            dbCleared = false,
+            isConnected = true,
+            tokenField = "",
+            onTokenChanged = {},
+            saveState = TokenSaveState.Saved,
+            onSaveToken = {},
+            onRemoveToken = {},
+            onDeleteBooks = {},
+            booksDeleted = false,
             currentLanguageTag = "fi",
             onLanguageSelected = {},
         )
@@ -436,9 +507,12 @@ private fun SettingsContentSavedWithStaleBooksPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun ClearDataConfirmationDialogPreview() {
+private fun ConfirmationDialogPreview() {
     BooklineTheme(dynamicColor = false) {
-        ClearDataConfirmationDialog(
+        ConfirmationDialog(
+            title = stringResource(R.string.remove_token_dialog_title),
+            text = stringResource(R.string.remove_token_dialog_text),
+            confirmLabel = stringResource(R.string.action_remove),
             onDismiss = {},
             onConfirm = {},
         )

@@ -30,11 +30,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import fi.pomeranssi.bookline.R
+import fi.pomeranssi.bookline.data.network.SyncError
 import fi.pomeranssi.bookline.ui.common.PreviewData
-import fi.pomeranssi.bookline.ui.common.SyncResult
 import fi.pomeranssi.bookline.ui.components.BookCard
 import fi.pomeranssi.bookline.ui.components.EmptyContent
-import fi.pomeranssi.bookline.ui.components.NoFeedConfiguredContent
+import fi.pomeranssi.bookline.ui.components.NotConnectedContent
 import fi.pomeranssi.bookline.ui.components.RefreshableContent
 import fi.pomeranssi.bookline.ui.components.SyncErrorBanner
 import fi.pomeranssi.bookline.ui.theme.BooklineTheme
@@ -46,12 +46,12 @@ import java.util.Locale
 @Composable
 fun TimelineScreen(
     viewModel: TimelineViewModel,
-    onBookClick: (String) -> Unit,
+    onBookClick: (bookId: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
-    val lastSyncResult by viewModel.lastSyncResult.collectAsState()
+    val syncError by viewModel.lastSyncError.collectAsState()
 
     LifecycleResumeEffect(viewModel) {
         viewModel.checkSync()
@@ -59,8 +59,8 @@ fun TimelineScreen(
     }
 
     when (val state = uiState) {
-        is TimelineUiState.NoFeedConfigured -> {
-            NoFeedConfiguredContent(
+        is TimelineUiState.NotConnected -> {
+            NotConnectedContent(
                 modifier = modifier,
             )
         }
@@ -69,7 +69,7 @@ fun TimelineScreen(
         is TimelineUiState.Success,
         -> {
             val sections = (state as? TimelineUiState.Success)?.sections.orEmpty()
-            if (sections.isEmpty() && !isRefreshing) {
+            if (state is TimelineUiState.Success && sections.isEmpty() && !isRefreshing) {
                 EmptyContent(
                     message = stringResource(R.string.empty_no_books),
                     modifier = modifier,
@@ -82,16 +82,17 @@ fun TimelineScreen(
                         )
                     },
                     onRefresh = viewModel::refresh,
+                    syncError = syncError,
                 )
             } else {
                 RefreshableContent(
-                    isRefreshing = isRefreshing,
+                    isRefreshing = isRefreshing || state is TimelineUiState.Loading,
                     onRefresh = viewModel::refresh,
                     modifier = modifier,
                 ) {
                     TimelineContent(
                         sections = sections,
-                        syncErrorMessage = (lastSyncResult as? SyncResult.Error)?.message,
+                        syncError = syncError,
                         onRetrySync = viewModel::refresh,
                         onToggleYear = viewModel::toggleYear,
                         onToggleSection = viewModel::toggleSection,
@@ -106,11 +107,11 @@ fun TimelineScreen(
 @Composable
 private fun TimelineContent(
     sections: List<TimelineSection>,
-    syncErrorMessage: String?,
+    syncError: SyncError?,
     onRetrySync: () -> Unit,
     onToggleYear: (key: String, childKeys: List<String>) -> Unit,
     onToggleSection: (key: String) -> Unit,
-    onBookClick: (String) -> Unit,
+    onBookClick: (bookId: Int) -> Unit,
 ) {
     LazyColumn(
         modifier =
@@ -120,10 +121,10 @@ private fun TimelineContent(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item { Spacer(modifier = Modifier.height(4.dp)) }
-        if (syncErrorMessage != null) {
+        if (syncError != null) {
             item(key = "__sync_error__") {
                 SyncErrorBanner(
-                    message = syncErrorMessage,
+                    error = syncError,
                     onRetry = onRetrySync,
                 )
             }
@@ -133,7 +134,7 @@ private fun TimelineContent(
             key = { section ->
                 when (section) {
                     is TimelineSection.Header -> section.key
-                    is TimelineSection.BookItem -> section.book.bookId
+                    is TimelineSection.BookItem -> section.book.id
                 }
             },
         ) { section ->
@@ -154,7 +155,7 @@ private fun TimelineContent(
                 is TimelineSection.BookItem -> {
                     BookCard(
                         book = section.book,
-                        onClick = { onBookClick(section.book.bookId) },
+                        onClick = { onBookClick(section.book.id) },
                     )
                 }
             }
@@ -288,7 +289,7 @@ private fun TimelineContentPreview() {
     BooklineTheme(dynamicColor = false) {
         TimelineContent(
             sections = previewSections,
-            syncErrorMessage = null,
+            syncError = null,
             onRetrySync = {},
             onToggleYear = { _, _ -> },
             onToggleSection = {},
@@ -303,7 +304,7 @@ private fun TimelineContentWithErrorPreview() {
     BooklineTheme(dynamicColor = false) {
         TimelineContent(
             sections = previewSections,
-            syncErrorMessage = "Could not reach Goodreads: connection timed out",
+            syncError = SyncError.Network,
             onRetrySync = {},
             onToggleYear = { _, _ -> },
             onToggleSection = {},

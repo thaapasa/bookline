@@ -35,13 +35,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import fi.pomeranssi.bookline.R
+import fi.pomeranssi.bookline.data.network.SyncError
 import fi.pomeranssi.bookline.domain.model.Book
+import fi.pomeranssi.bookline.domain.model.BookList
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import fi.pomeranssi.bookline.ui.common.PreviewData
-import fi.pomeranssi.bookline.ui.common.SyncResult
 import fi.pomeranssi.bookline.ui.components.BookCard
 import fi.pomeranssi.bookline.ui.components.EmptyContent
-import fi.pomeranssi.bookline.ui.components.NoFeedConfiguredContent
+import fi.pomeranssi.bookline.ui.components.NotConnectedContent
 import fi.pomeranssi.bookline.ui.components.RefreshableContent
 import fi.pomeranssi.bookline.ui.components.SearchField
 import fi.pomeranssi.bookline.ui.components.SyncErrorBanner
@@ -50,12 +51,12 @@ import fi.pomeranssi.bookline.ui.theme.BooklineTheme
 @Composable
 fun LibraryScreen(
     viewModel: LibraryViewModel,
-    onBookClick: (bookId: String) -> Unit,
+    onBookClick: (bookId: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
-    val lastSyncResult by viewModel.lastSyncResult.collectAsState()
+    val syncError by viewModel.lastSyncError.collectAsState()
 
     LifecycleResumeEffect(viewModel) {
         viewModel.checkSync()
@@ -75,16 +76,15 @@ fun LibraryScreen(
             }
         }
 
-        LibraryUiState.NoFeedConfigured -> {
-            NoFeedConfiguredContent(modifier = modifier.fillMaxSize())
+        LibraryUiState.NotConnected -> {
+            NotConnectedContent(modifier = modifier.fillMaxSize())
         }
 
         is LibraryUiState.Success -> {
             val filteredBooks by viewModel.filteredBooks.collectAsState()
             val searchQuery by viewModel.searchQuery.collectAsState()
             val selectedStatus by viewModel.selectedStatus.collectAsState()
-            val selectedShelf by viewModel.selectedShelf.collectAsState()
-            val availableShelves by viewModel.availableShelves.collectAsState()
+            val listFilter by viewModel.listFilter.collectAsState()
 
             if (state.books.isEmpty() && !isRefreshing) {
                 EmptyContent(
@@ -99,6 +99,7 @@ fun LibraryScreen(
                         )
                     },
                     onRefresh = { viewModel.refresh() },
+                    syncError = syncError,
                 )
             } else {
                 RefreshableContent(
@@ -112,11 +113,10 @@ fun LibraryScreen(
                         onSearchQueryChange = { viewModel.searchQuery.value = it },
                         selectedStatus = selectedStatus,
                         onStatusSelected = { viewModel.selectedStatus.value = it },
-                        selectedShelf = selectedShelf,
-                        onShelfSelected = { viewModel.selectedShelf.value = it },
-                        availableShelves = availableShelves,
-                        unshelvedFilter = viewModel.unshelvedFilter,
-                        syncErrorMessage = (lastSyncResult as? SyncResult.Error)?.message,
+                        lists = state.lists,
+                        listFilter = listFilter,
+                        onListFilterSelected = { viewModel.selectList(it) },
+                        syncError = syncError,
                         onRetrySync = { viewModel.refresh() },
                         onBookClick = onBookClick,
                     )
@@ -133,18 +133,17 @@ private fun LibraryContent(
     onSearchQueryChange: (String) -> Unit,
     selectedStatus: ReadingStatus?,
     onStatusSelected: (ReadingStatus?) -> Unit,
-    selectedShelf: String?,
-    onShelfSelected: (String?) -> Unit,
-    availableShelves: List<String>,
-    unshelvedFilter: String,
-    syncErrorMessage: String?,
+    lists: List<BookList>,
+    listFilter: ListFilter?,
+    onListFilterSelected: (ListFilter?) -> Unit,
+    syncError: SyncError?,
     onRetrySync: () -> Unit,
-    onBookClick: (bookId: String) -> Unit,
+    onBookClick: (bookId: Int) -> Unit,
 ) {
     Column {
         val hasActiveFilters =
             searchQuery.isNotEmpty() ||
-                selectedShelf != null ||
+                listFilter != null ||
                 selectedStatus != null
         SearchField(
             value = searchQuery,
@@ -153,62 +152,54 @@ private fun LibraryContent(
             hasActiveFilters = hasActiveFilters,
             onClearAll = {
                 onSearchQueryChange("")
-                onShelfSelected(null)
+                onListFilterSelected(null)
                 onStatusSelected(null)
             },
         )
 
         var statusExpanded by rememberSaveable { mutableStateOf(false) }
 
-        if (availableShelves.isNotEmpty()) {
-            Row {
-                LazyRow(
-                    contentPadding = PaddingValues(start = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .padding(bottom = 4.dp),
-                ) {
+        Row {
+            LazyRow(
+                contentPadding = PaddingValues(start = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(bottom = 4.dp),
+            ) {
+                if (lists.isNotEmpty()) {
                     item {
                         FilterChip(
-                            selected = selectedShelf == null,
-                            onClick = { onShelfSelected(null) },
+                            selected = listFilter == null,
+                            onClick = { onListFilterSelected(null) },
                             label = { Text(stringResource(R.string.filter_all)) },
                         )
                     }
                     item {
-                        FilterChip(
-                            selected = selectedShelf == unshelvedFilter,
-                            onClick = {
-                                onShelfSelected(
-                                    if (selectedShelf == unshelvedFilter) {
-                                        null
-                                    } else {
-                                        unshelvedFilter
-                                    },
-                                )
-                            },
-                            label = { Text(stringResource(R.string.filter_unshelved)) },
-                        )
-                    }
-                    items(availableShelves) { shelf ->
-                        FilterChip(
-                            selected = selectedShelf == shelf,
-                            onClick = {
-                                onShelfSelected(if (selectedShelf == shelf) null else shelf)
-                            },
-                            label = { Text(shelf) },
+                        ListFilterChip(
+                            filter = ListFilter.OnNoList,
+                            label = stringResource(R.string.filter_no_list),
+                            selectedFilter = listFilter,
+                            onSelected = onListFilterSelected,
                         )
                     }
                 }
-                if (!statusExpanded) {
-                    IconButton(onClick = { statusExpanded = true }) {
-                        Icon(
-                            imageVector = Icons.Default.ExpandMore,
-                            contentDescription = stringResource(R.string.action_show_status_filter),
-                        )
-                    }
+                items(lists) { list ->
+                    ListFilterChip(
+                        filter = ListFilter.OnList(list.id),
+                        label = list.name,
+                        selectedFilter = listFilter,
+                        onSelected = onListFilterSelected,
+                    )
+                }
+            }
+            if (!statusExpanded) {
+                IconButton(onClick = { statusExpanded = true }) {
+                    Icon(
+                        imageVector = Icons.Default.ExpandMore,
+                        contentDescription = stringResource(R.string.action_show_status_filter),
+                    )
                 }
             }
         }
@@ -218,7 +209,9 @@ private fun LibraryContent(
                 listOf(
                     ReadingStatus.Read to stringResource(R.string.filter_read),
                     ReadingStatus.CurrentlyReading to stringResource(R.string.filter_currently_reading),
-                    ReadingStatus.ToRead to stringResource(R.string.filter_to_read),
+                    ReadingStatus.Paused to stringResource(R.string.filter_paused),
+                    ReadingStatus.WantToRead to stringResource(R.string.filter_to_read),
+                    ReadingStatus.DidNotFinish to stringResource(R.string.filter_did_not_finish),
                 )
             Row {
                 LazyRow(
@@ -258,6 +251,16 @@ private fun LibraryContent(
             }
         }
 
+        // Not in the list, because a list keeps its first item in place and a new one above it stays
+        // out of sight.
+        if (syncError != null) {
+            SyncErrorBanner(
+                error = syncError,
+                onRetry = onRetrySync,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+            )
+        }
+
         LazyColumn(
             contentPadding =
                 PaddingValues(
@@ -267,25 +270,33 @@ private fun LibraryContent(
                 ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (syncErrorMessage != null) {
-                item(key = "__sync_error__") {
-                    SyncErrorBanner(
-                        message = syncErrorMessage,
-                        onRetry = onRetrySync,
-                    )
-                }
-            }
             items(
                 items = books,
-                key = { it.bookId },
+                key = { it.id },
             ) { book ->
                 BookCard(
                     book = book,
-                    onClick = { onBookClick(book.bookId) },
+                    onClick = { onBookClick(book.id) },
                 )
             }
         }
     }
+}
+
+/** A chip that turns [filter] on, or off if it is on already. */
+@Composable
+private fun ListFilterChip(
+    filter: ListFilter,
+    label: String,
+    selectedFilter: ListFilter?,
+    onSelected: (ListFilter?) -> Unit,
+) {
+    val selected = selectedFilter == filter
+    FilterChip(
+        selected = selected,
+        onClick = { onSelected(if (selected) null else filter) },
+        label = { Text(label) },
+    )
 }
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 640)
@@ -298,11 +309,10 @@ private fun LibraryContentPreview() {
             onSearchQueryChange = {},
             selectedStatus = null,
             onStatusSelected = {},
-            selectedShelf = null,
-            onShelfSelected = {},
-            availableShelves = listOf("fantasy", "sci-fi"),
-            unshelvedFilter = "__unshelved__",
-            syncErrorMessage = null,
+            lists = PreviewData.lists,
+            listFilter = null,
+            onListFilterSelected = {},
+            syncError = null,
             onRetrySync = {},
             onBookClick = {},
         )
@@ -319,11 +329,10 @@ private fun LibraryContentFilteredWithErrorPreview() {
             onSearchQueryChange = {},
             selectedStatus = null,
             onStatusSelected = {},
-            selectedShelf = "fantasy",
-            onShelfSelected = {},
-            availableShelves = listOf("fantasy", "sci-fi"),
-            unshelvedFilter = "__unshelved__",
-            syncErrorMessage = "Could not reach Goodreads: connection timed out",
+            lists = PreviewData.lists,
+            listFilter = ListFilter.OnList(1),
+            onListFilterSelected = {},
+            syncError = SyncError.Network,
             onRetrySync = {},
             onBookClick = {},
         )

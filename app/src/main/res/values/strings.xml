@@ -40,20 +40,24 @@
     <string name="action_expand">Expand</string>
     <string name="action_collapse">Collapse</string>
 
-    <!-- Goodreads -->
-    <string name="goodreads" translatable="false">Goodreads</string>
-
     <!-- Timeline sections -->
     <string name="timeline_currently_reading">Currently Reading</string>
     <string name="timeline_date_unknown">Date Unknown</string>
 
     <!-- Empty / error states -->
-    <string name="empty_no_books">No books found in your feed.</string>
+    <string name="empty_no_books">No books here yet.</string>
     <string name="empty_reading_list">Your reading list will appear here.</string>
-    <string name="empty_no_series">No series found in your feed.</string>
-    <string name="no_feed_configured">Set up your Goodreads RSS feed in Settings to see your books.</string>
-    <string name="error_something_went_wrong">Something went wrong</string>
+    <string name="empty_no_series">No series here yet.</string>
+    <string name="not_connected">Set your Hardcover API token in Settings to see your books.</string>
     <string name="sync_failed">Sync failed: %1$s</string>
+    <string name="sync_error_network">Can\'t reach Hardcover. Check your network connection.</string>
+    <string name="sync_error_invalid_token">Hardcover doesn\'t accept your token. Set a new one in Settings.</string>
+    <string name="sync_error_missing_permission">The token doesn\'t have the permission %1$s. Create a new token and set it in Settings.</string>
+    <string name="sync_error_rate_limited">Too many requests to Hardcover. Try again later.</string>
+    <plurals name="sync_error_rate_limited_minutes">
+        <item quantity="one">Too many requests to Hardcover. Try again in %d minute.</item>
+        <item quantity="other">Too many requests to Hardcover. Try again in %d minutes.</item>
+    </plurals>
 
     <!-- Search & filters -->
     <string name="search_books_placeholder">Search books…</string>
@@ -61,17 +65,21 @@
     <string name="action_clear_search">Clear search</string>
     <string name="action_clear_all_filters">Clear all filters</string>
     <string name="filter_all">all</string>
-    <string name="filter_unshelved">unshelved</string>
+    <string name="filter_no_list">no list</string>
     <string name="filter_read">read</string>
     <string name="filter_currently_reading">currently reading</string>
-    <string name="filter_to_read">to read</string>
+    <string name="filter_paused">paused</string>
+    <string name="filter_to_read">want to read</string>
+    <string name="filter_did_not_finish">did not finish</string>
     <string name="action_show_status_filter">Show reading status filter</string>
     <string name="action_hide_status_filter">Hide reading status filter</string>
 
     <!-- Book card / status -->
     <string name="cover_of_book">Cover of %1$s</string>
     <string name="status_currently_reading">Currently reading</string>
-    <string name="status_to_read">To read</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_to_read">Want to read</string>
+    <string name="status_read">Read</string>
     <string name="status_read_on">Read %1$s</string>
     <string name="status_did_not_finish">Did not finish</string>
     <string name="status_did_not_finish_on">Did not finish · %1$s</string>
@@ -80,7 +88,6 @@
         <item quantity="other">%d pages</item>
     </plurals>
     <string name="published_in_year">Published %1$d</string>
-    <string name="badge_not_in_latest_sync">Not in latest sync</string>
 
     <!-- Series -->
     <string name="cover_from_series">Cover from %1$s</string>
@@ -88,14 +95,14 @@
     <!-- Book detail -->
     <string name="book_details_title">Book Details</string>
     <string name="description_title">Description</string>
+    <string name="hardcover" translatable="false">Hardcover</string>
     <string name="meta_average_rating">Average rating</string>
     <string name="meta_isbn" translatable="false">ISBN</string>
     <string name="meta_pages">Pages</string>
     <string name="meta_published">Published</string>
     <string name="meta_last_read">Last read</string>
     <string name="meta_date_added">Date added</string>
-    <string name="meta_date_created">Date created</string>
-    <string name="meta_shelves">Shelves</string>
+    <string name="meta_lists">Lists</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -103,32 +110,33 @@
     <string name="settings_language_system">System default</string>
     <string name="language_english" translatable="false">English</string>
     <string name="language_finnish" translatable="false">Suomi</string>
-    <string name="settings_feed_section">Goodreads RSS Feed</string>
-    <string name="settings_feed_description">Paste the URL of your Goodreads RSS feed. The URL contains a private access key and is stored encrypted on this device.</string>
-    <string name="settings_feed_url_label">Feed URL</string>
-    <string name="settings_feed_url_placeholder" translatable="false">https://www.goodreads.com/review/list_rss/…</string>
+    <string name="settings_token_section">Hardcover connection</string>
+    <string name="settings_token_description">Bookline reads your library with an API token that you create in Hardcover. The token is stored encrypted on this device.</string>
+    <string name="settings_token_permissions">The token needs these permissions, and the link selects them for you: %1$s.</string>
+    <string name="settings_token_create">Create a token in Hardcover</string>
+    <string name="settings_token_label">API token</string>
+    <string name="settings_token_connected">✓ Connected to Hardcover</string>
+    <string name="settings_token_not_set">No token is set.</string>
+    <string name="settings_token_refused">Hardcover doesn\'t accept this token. Check that you copied the whole token.</string>
+    <string name="settings_token_remove">Remove token</string>
+    <string name="remove_token_dialog_title">Remove token?</string>
+    <string name="remove_token_dialog_text">This removes the token and all saved books from this device. Your library in Hardcover stays.</string>
+    <string name="action_remove">Remove</string>
     <string name="settings_saved">✓ Saved</string>
     <string name="settings_data_section">Data Management</string>
-    <string name="settings_stale_description">Books not present in the latest sync are shown faded with a warning badge. Use the button below to remove them immediately instead of waiting for the 30-day auto-cleanup.</string>
-    <plurals name="settings_flush_missing_books">
-        <item quantity="one">Flush %d Missing Book</item>
-        <item quantity="other">Flush %d Missing Books</item>
-    </plurals>
-    <string name="settings_no_missing_books">No Missing Books</string>
-    <string name="settings_missing_books_removed">✓ Missing books removed</string>
-    <string name="settings_clear_description">Clear all cached book data from the local database. Your feed URL will be kept. Books will be reloaded from Goodreads on next refresh.</string>
-    <string name="settings_clear_all_data">Clear All Data</string>
-    <string name="settings_database_cleared">✓ Database cleared</string>
-    <string name="clear_dialog_title">Clear all data?</string>
-    <string name="clear_dialog_text">This will delete all cached books, series, and sorting preferences. Your feed URL will be kept. Data will be reloaded from Goodreads on next refresh.</string>
-    <string name="action_clear">Clear</string>
+    <string name="settings_clear_description">Delete all saved books from this device. The token stays, and the books come back at the next sync.</string>
+    <string name="settings_clear_all_data">Delete saved books</string>
+    <string name="settings_database_cleared">✓ Saved books deleted</string>
+    <string name="clear_dialog_title">Delete saved books?</string>
+    <string name="clear_dialog_text">This deletes all saved books from this device. Your token and your library in Hardcover stay, and the books come back at the next sync.</string>
+    <string name="action_clear">Delete</string>
 
     <!-- About -->
     <string name="about_title">About</string>
     <string name="about_version">Version %1$s (%2$d)</string>
     <string name="about_tagline">A timeline for your books.</string>
-    <string name="about_description">Bookline reads the RSS feed of your Goodreads library and presents your read and to-read books as a visually rich timeline, with series browsing, search, and offline access to your collection.</string>
-    <string name="about_disclaimer">Bookline is an unofficial, third-party app. It is not affiliated with, endorsed by, or sponsored by Goodreads or Amazon.</string>
+    <string name="about_description">Bookline reads your library from Hardcover and shows your books as a timeline. You can also browse your series, search your books, and use the app offline.</string>
+    <string name="about_disclaimer">Bookline is an unofficial, third-party app. It is not affiliated with, endorsed by, or sponsored by Hardcover.</string>
     <string name="about_license">Open source under the MIT License.</string>
     <string name="about_open_source_title">Open source licenses</string>
     <string name="about_open_source_intro">Bookline is built with the following open-source libraries, used under the Apache License 2.0:</string>

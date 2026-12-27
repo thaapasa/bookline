@@ -2,28 +2,19 @@ package fi.pomeranssi.bookline.domain.model
 
 import java.time.LocalDate
 
-/**
- * A book series with all its known books and metadata.
- * Sorted by most-recently-read at the list level; books within
- * a series are sorted by position.
- */
+/** A series and the user's books in it, in the order of their number. */
 data class Series(
+    val id: Int,
     val name: String,
     val books: List<Book>,
-    val lastReadAt: LocalDate?,
 ) {
-    /** Cover URLs from the first 3 books (by series position) for the fan image. */
-    val coverUrls: List<String>
-        get() =
-            books
-                .sortedBy { book ->
-                    book.seriesEntries
-                        .firstOrNull { it.seriesName == name }
-                        ?.position ?: Double.MAX_VALUE
-                }.mapNotNull { it.bestImageUrl }
-                .take(3)
+    val lastReadAt: LocalDate?
+        get() = books.mapNotNull { it.lastReadAt }.maxOrNull()
 
-    /** Distinct author names across all books in the series. */
+    /** Covers of the first books for the fan image. */
+    val coverUrls: List<String>
+        get() = books.mapNotNull { it.coverUrl }.take(3)
+
     val authors: List<String>
-        get() = books.map { it.authorName }.distinct()
+        get() = books.flatMap { it.authors }.distinct()
 }

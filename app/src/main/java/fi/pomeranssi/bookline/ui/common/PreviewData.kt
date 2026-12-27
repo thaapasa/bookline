@@ -1,9 +1,11 @@
 package fi.pomeranssi.bookline.ui.common
 
 import fi.pomeranssi.bookline.domain.model.Book
+import fi.pomeranssi.bookline.domain.model.BookList
+import fi.pomeranssi.bookline.domain.model.Reading
+import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import fi.pomeranssi.bookline.domain.model.Series
 import fi.pomeranssi.bookline.domain.model.SeriesEntry
-import fi.pomeranssi.bookline.domain.model.ToReadBookItem
 import java.time.LocalDate
 
 /**
@@ -14,191 +16,144 @@ import java.time.LocalDate
  * `BookCover`), so neither the fixtures' images nor this data reaches the
  * release APK.
  *
- * Base books cover the three reading statuses; tweak per-preview details
- * with `copy()` at the call site.
+ * Base books cover the reading statuses; tweak per-preview details with
+ * `copy()` at the call site.
  */
 internal object PreviewData {
-    private const val SERIES_NAME = "The Horizon Cycle"
+    private val fantasy = BookList(id = 1, name = "Fantasy")
+    val lists = listOf(fantasy, BookList(id = 2, name = "Sci-fi"))
 
+    /** Read twice, and rated with a half star. */
     val bookRead =
         Book(
-            bookId = "preview-1",
+            id = 1,
+            hardcoverBookId = 101,
+            status = ReadingStatus.Read,
+            rating = 4.5,
+            dateAdded = LocalDate.of(2023, 10, 1),
             title = "Beyond the Horizon",
-            authorName = "A. J. Morgan",
+            authors = listOf("A. J. Morgan"),
+            coverUrl = "preview://preview_cover_beyond_horizon",
+            pages = 432,
+            publishedYear = 2019,
             isbn = null,
-            numPages = 432,
-            bookPublishedYear = 2019,
-            bookDescription =
+            averageRating = 4.32,
+            description =
                 "Kael Draven swore he would never return to the ruins of " +
                     "Thornspire Keep. But when the river valleys fall silent and the last " +
                     "caravan out of the borderlands vanishes, he straps on his father's sword " +
                     "and climbs toward the citadel one final time.<br><br><i>Every journey " +
                     "leaves a mark.</i> Some are carved in stone. <b>His</b> may be carved in " +
                     "the world itself.",
-            imageUrl = "preview://preview_cover_beyond_horizon",
-            smallImageUrl = null,
-            mediumImageUrl = null,
-            largeImageUrl = null,
-            userRating = 4,
-            averageRating = 4.32,
-            userReadAt = LocalDate.of(2025, 12, 15),
-            userDateAdded = LocalDate.of(2025, 10, 1),
-            userDateCreated = LocalDate.of(2025, 10, 1),
-            userShelves = listOf("read", "fantasy"),
-            userReview = null,
-            goodreadsUrl = "https://example.com/books/beyond-the-horizon",
-            seriesEntries =
+            readings =
                 listOf(
-                    SeriesEntry(seriesName = SERIES_NAME, position = 1.0),
+                    Reading(id = 1, startedAt = LocalDate.of(2023, 11, 2), finishedAt = LocalDate.of(2023, 11, 20)),
+                    Reading(id = 2, startedAt = LocalDate.of(2025, 12, 1), finishedAt = LocalDate.of(2025, 12, 15)),
                 ),
+            series = listOf(horizonCycle(1)),
+            lists = listOf(fantasy),
         )
 
     val bookCurrentlyReading =
         bookRead.copy(
-            bookId = "preview-2",
+            id = 2,
+            status = ReadingStatus.CurrentlyReading,
+            rating = null,
             title = "The Silent Valleys",
-            numPages = 518,
-            bookPublishedYear = 2021,
-            bookDescription = null,
-            imageUrl = "preview://preview_cover_silent_valleys",
-            userRating = 0,
+            coverUrl = "preview://preview_cover_silent_valleys",
+            pages = 518,
+            publishedYear = 2021,
             averageRating = 4.41,
-            userReadAt = null,
-            userShelves = listOf("currently-reading"),
-            goodreadsUrl = null,
-            seriesEntries =
-                listOf(
-                    SeriesEntry(seriesName = SERIES_NAME, position = 2.0),
-                ),
+            description = null,
+            readings = listOf(Reading(id = 3, startedAt = LocalDate.of(2026, 1, 4), finishedAt = null)),
+            series = listOf(horizonCycle(2)),
         )
 
     /** Unannounced: no ISBN, page count, year, or cover. */
     val bookToRead =
         bookRead.copy(
-            bookId = "preview-3",
+            id = 3,
+            status = ReadingStatus.WantToRead,
+            rating = null,
             title = "Crown of Thornspire",
-            numPages = null,
-            bookPublishedYear = null,
-            bookDescription = null,
-            imageUrl = null,
-            userRating = 0,
+            coverUrl = null,
+            pages = null,
+            publishedYear = null,
             averageRating = null,
-            userReadAt = null,
-            userShelves = listOf("to-read"),
-            goodreadsUrl = null,
-            seriesEntries =
+            description = null,
+            readings = emptyList(),
+            series = listOf(horizonCycle(3)),
+            lists = emptyList(),
+        )
+
+    val bookPaused =
+        bookToRead.copy(
+            id = 4,
+            status = ReadingStatus.Paused,
+            title = "The Hollow Crossing",
+            pages = 356,
+            publishedYear = 2023,
+            averageRating = 3.98,
+            readings = listOf(Reading(id = 4, startedAt = LocalDate.of(2025, 9, 7), finishedAt = null)),
+            series = emptyList(),
+        )
+
+    val bookDidNotFinish =
+        bookRead.copy(
+            id = 5,
+            status = ReadingStatus.DidNotFinish,
+            rating = 2.0,
+            title = "The Salt Marches",
+            authors = listOf("R. Okonkwo"),
+            coverUrl = "preview://preview_cover_salt_marches",
+            pages = 612,
+            publishedYear = 2017,
+            averageRating = 3.71,
+            description = null,
+            readings =
                 listOf(
-                    SeriesEntry(seriesName = SERIES_NAME, position = 3.0),
+                    Reading(id = 5, startedAt = LocalDate.of(2026, 2, 2), finishedAt = LocalDate.of(2026, 3, 20)),
+                ),
+            series =
+                listOf(
+                    SeriesEntry(seriesId = 3, name = "The Salt Marches", position = null, number = null, isMain = true),
                 ),
         )
 
-    /** Set aside part-way; Goodreads records the date it was shelved as DNF. */
-    val bookDidNotFinish =
-        bookRead.copy(
-            bookId = "preview-7",
-            title = "The Salt Marches",
-            authorName = "R. Okonkwo",
-            numPages = 612,
-            bookPublishedYear = 2017,
-            bookDescription = null,
-            imageUrl = "preview://preview_cover_salt_marches",
-            userRating = 2,
-            averageRating = 3.71,
-            userReadAt = LocalDate.of(2026, 3, 20),
-            userDateAdded = LocalDate.of(2026, 2, 2),
-            userDateCreated = LocalDate.of(2026, 2, 2),
-            userShelves = listOf("did-not-finish"),
-            goodreadsUrl = null,
-            seriesEntries =
+    private val bookInAnotherSeries =
+        bookToRead.copy(
+            id = 6,
+            title = "The Ashen Road",
+            authors = listOf("E. V. Hale"),
+            pages = 388,
+            publishedYear = 2015,
+            averageRating = 4.05,
+            series =
                 listOf(
-                    SeriesEntry(seriesName = "The Salt Marches", position = 1.0),
+                    SeriesEntry(seriesId = 2, name = "The Ashen Roads", position = 1.0, number = "1", isMain = true),
                 ),
         )
 
     val books = listOf(bookRead, bookCurrentlyReading, bookToRead)
 
-    val series =
-        Series(
-            name = SERIES_NAME,
-            books = books,
-            lastReadAt = LocalDate.of(2025, 12, 15),
+    /** The first book is the second of The Horizon Cycle, so that the list shows a cover image. */
+    val toReadBooks =
+        listOf(
+            bookCurrentlyReading.copy(status = ReadingStatus.WantToRead, readings = emptyList()),
+            bookInAnotherSeries,
+            bookToRead,
         )
 
-    /** Default sort date = date added, matching the to-read override scheme. */
-    private fun sortDateMs(date: LocalDate) = date.toEpochDay() * 86_400_000L
+    val series = Series(id = 1, name = "The Horizon Cycle", books = books)
 
-    val toReadItems =
-        listOf(
-            // Book 2 of The Horizon Cycle as to-read so the list shows a cover image
-            ToReadBookItem(
-                book = bookCurrentlyReading.copy(userShelves = listOf("to-read")),
-                effectiveSortDateMs = sortDateMs(LocalDate.of(2025, 10, 1)),
-            ),
-            ToReadBookItem(
-                book =
-                    bookRead.copy(
-                        bookId = "preview-5",
-                        title = "The Ashen Road",
-                        authorName = "E. V. Hale",
-                        numPages = 388,
-                        bookPublishedYear = 2015,
-                        bookDescription = null,
-                        imageUrl = null,
-                        userRating = 0,
-                        averageRating = 4.05,
-                        userReadAt = null,
-                        userShelves = listOf("to-read"),
-                        goodreadsUrl = null,
-                        seriesEntries =
-                            listOf(
-                                SeriesEntry(seriesName = "The Ashen Roads", position = 1.0),
-                            ),
-                    ),
-                effectiveSortDateMs = sortDateMs(LocalDate.of(2025, 9, 12)),
-            ),
-            ToReadBookItem(
-                book =
-                    bookRead.copy(
-                        bookId = "preview-6",
-                        title = "The Hollow Crossing",
-                        numPages = 356,
-                        bookPublishedYear = 2023,
-                        bookDescription = null,
-                        imageUrl = null,
-                        userRating = 0,
-                        averageRating = 3.98,
-                        userReadAt = null,
-                        userShelves = listOf("to-read"),
-                        goodreadsUrl = null,
-                        seriesEntries = emptyList(),
-                    ),
-                effectiveSortDateMs = sortDateMs(LocalDate.of(2025, 8, 3)),
-            ),
-        )
+    val seriesList = listOf(series, Series(id = 2, name = "The Ashen Roads", books = listOf(bookInAnotherSeries)))
 
-    val seriesList =
-        listOf(
-            series,
-            Series(
-                name = "The Ashen Roads",
-                books =
-                    listOf(
-                        bookRead.copy(
-                            bookId = "preview-4",
-                            title = "The Ashen Road",
-                            authorName = "E. V. Hale",
-                            numPages = 388,
-                            bookPublishedYear = 2015,
-                            bookDescription = null,
-                            imageUrl = null,
-                            goodreadsUrl = null,
-                            seriesEntries =
-                                listOf(
-                                    SeriesEntry(seriesName = "The Ashen Roads", position = 1.0),
-                                ),
-                        ),
-                    ),
-                lastReadAt = LocalDate.of(2025, 11, 2),
-            ),
+    private fun horizonCycle(number: Int) =
+        SeriesEntry(
+            seriesId = 1,
+            name = "The Horizon Cycle",
+            position = number.toDouble(),
+            number = "$number",
+            isMain = true,
         )
 }

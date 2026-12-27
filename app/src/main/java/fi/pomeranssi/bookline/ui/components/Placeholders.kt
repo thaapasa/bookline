@@ -5,10 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.RssFeed
+import androidx.compose.material.icons.filled.Key
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fi.pomeranssi.bookline.R
+import fi.pomeranssi.bookline.data.network.SyncError
 import fi.pomeranssi.bookline.ui.theme.BooklineTheme
 
 @Composable
@@ -35,10 +35,12 @@ fun LoadingContent(modifier: Modifier = Modifier) {
     }
 }
 
+/** Shows [syncError] too when the list is empty because of a failed sync. */
 @Composable
 fun EmptyContent(
     message: String,
     modifier: Modifier = Modifier,
+    syncError: SyncError? = null,
     icon: @Composable (() -> Unit)? = null,
     onRefresh: (() -> Unit)? = null,
 ) {
@@ -62,62 +64,40 @@ fun EmptyContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 32.dp),
         )
+        if (syncError != null) {
+            Text(
+                text = syncErrorText(syncError),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 16.dp, start = 32.dp, end = 32.dp),
+            )
+        }
         if (onRefresh != null) {
             TextButton(
                 onClick = onRefresh,
                 modifier = Modifier.padding(top = 16.dp),
             ) {
-                Text(stringResource(R.string.action_refresh))
+                Text(stringResource(if (syncError != null) R.string.action_retry else R.string.action_refresh))
             }
         }
     }
 }
 
-/** Shared empty state shown when no Goodreads RSS feed URL has been configured. */
+/** Shared empty state for the time before the user has set a Hardcover token. */
 @Composable
-fun NoFeedConfiguredContent(modifier: Modifier = Modifier) {
+fun NotConnectedContent(modifier: Modifier = Modifier) {
     EmptyContent(
-        message = stringResource(R.string.no_feed_configured),
+        message = stringResource(R.string.not_connected),
         modifier = modifier,
         icon = {
             Icon(
-                imageVector = Icons.Default.RssFeed,
+                imageVector = Icons.Default.Key,
                 contentDescription = null,
                 modifier = Modifier.padding(bottom = 16.dp),
                 tint = MaterialTheme.colorScheme.primary,
             )
         },
     )
-}
-
-@Composable
-fun ErrorContent(
-    message: String,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = stringResource(R.string.error_something_went_wrong),
-            style = MaterialTheme.typography.headlineSmall,
-        )
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.padding(top = 8.dp, start = 32.dp, end = 32.dp),
-        )
-        TextButton(
-            onClick = onRetry,
-            modifier = Modifier.padding(top = 16.dp),
-        ) {
-            Text(stringResource(R.string.action_retry))
-        }
-    }
 }
 
 @Preview(showBackground = true, heightDp = 240)
@@ -133,7 +113,7 @@ private fun LoadingContentPreview() {
 private fun EmptyContentPreview() {
     BooklineTheme(dynamicColor = false) {
         EmptyContent(
-            message = "No books found. Pull down to refresh your library.",
+            message = "No books here yet.",
             onRefresh = {},
         )
     }
@@ -141,19 +121,20 @@ private fun EmptyContentPreview() {
 
 @Preview(showBackground = true, heightDp = 400)
 @Composable
-private fun NoFeedConfiguredContentPreview() {
+private fun EmptyContentWithErrorPreview() {
     BooklineTheme(dynamicColor = false) {
-        NoFeedConfiguredContent()
+        EmptyContent(
+            message = "No books here yet.",
+            syncError = SyncError.Network,
+            onRefresh = {},
+        )
     }
 }
 
 @Preview(showBackground = true, heightDp = 400)
 @Composable
-private fun ErrorContentPreview() {
+private fun NotConnectedContentPreview() {
     BooklineTheme(dynamicColor = false) {
-        ErrorContent(
-            message = "Could not reach Goodreads: connection timed out",
-            onRetry = {},
-        )
+        NotConnectedContent()
     }
 }

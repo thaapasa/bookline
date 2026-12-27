@@ -60,17 +60,16 @@ import fi.pomeranssi.bookline.ui.series.SeriesListViewModel
 import fi.pomeranssi.bookline.ui.settings.SettingsScreen
 import fi.pomeranssi.bookline.ui.settings.SettingsViewModel
 import fi.pomeranssi.bookline.ui.shelves.ToReadScreen
+import fi.pomeranssi.bookline.ui.shelves.ToReadUiState
 import fi.pomeranssi.bookline.ui.shelves.ToReadViewModel
 import fi.pomeranssi.bookline.ui.timeline.TimelineScreen
 import fi.pomeranssi.bookline.ui.timeline.TimelineUiState
 import fi.pomeranssi.bookline.ui.timeline.TimelineViewModel
-import java.net.URLDecoder
-import java.net.URLEncoder
 
 private const val SETTINGS_ROUTE = "settings"
 private const val ABOUT_ROUTE = "about"
 private const val BOOK_DETAIL_ROUTE = "book/{bookId}"
-private const val SERIES_DETAIL_ROUTE = "series_detail/{seriesName}"
+private const val SERIES_DETAIL_ROUTE = "series_detail/{seriesId}"
 
 @Composable
 private fun timelineViewModel(): TimelineViewModel {
@@ -122,13 +121,13 @@ private fun settingsViewModel(): SettingsViewModel {
     return viewModel(
         factory =
             viewModelFactory {
-                initializer { SettingsViewModel(app.settingsRepository, app.database, app.bookRepository) }
+                initializer { SettingsViewModel(app.settingsRepository, app.syncCoordinator) }
             },
     )
 }
 
 @Composable
-private fun bookDetailViewModel(bookId: String): BookDetailViewModel {
+private fun bookDetailViewModel(bookId: Int): BookDetailViewModel {
     val app = LocalContext.current.booklineApp
     return viewModel(
         key = "book_$bookId",
@@ -140,13 +139,13 @@ private fun bookDetailViewModel(bookId: String): BookDetailViewModel {
 }
 
 @Composable
-private fun seriesDetailViewModel(seriesName: String): SeriesDetailViewModel {
+private fun seriesDetailViewModel(seriesId: Int): SeriesDetailViewModel {
     val app = LocalContext.current.booklineApp
     return viewModel(
-        key = "series_$seriesName",
+        key = "series_$seriesId",
         factory =
             viewModelFactory {
-                initializer { SeriesDetailViewModel(app.bookRepository, seriesName) }
+                initializer { SeriesDetailViewModel(app.bookRepository, seriesId) }
             },
     )
 }
@@ -172,7 +171,7 @@ fun BooklineApp() {
 
     // Collect counts for the top bar subtitle
     val timelineState by timelineVm.uiState.collectAsState()
-    val toReadBooks by toReadVm.books.collectAsState(initial = emptyList())
+    val toReadState by toReadVm.uiState.collectAsState()
     val seriesState by seriesListVm.uiState.collectAsState()
     val filteredSeries by seriesListVm.filteredSeries.collectAsState()
     val libraryState by libraryVm.uiState.collectAsState()
@@ -190,8 +189,9 @@ fun BooklineApp() {
             }
 
             TopLevelRoute.ToRead.route -> {
-                if (toReadBooks.isNotEmpty()) {
-                    pluralStringResource(R.plurals.book_count, toReadBooks.size, toReadBooks.size)
+                val count = (toReadState as? ToReadUiState.Success)?.books?.size ?: 0
+                if (count > 0) {
+                    pluralStringResource(R.plurals.book_count, count, count)
                 } else {
                     null
                 }
@@ -311,13 +311,12 @@ private fun BooklineNavHost(
     seriesListVm: SeriesListViewModel,
     libraryVm: LibraryViewModel,
 ) {
-    fun navigateToBook(bookId: String) {
+    fun navigateToBook(bookId: Int) {
         navController.navigate("book/$bookId") { launchSingleTop = true }
     }
 
-    fun navigateToSeries(seriesName: String) {
-        val encoded = URLEncoder.encode(seriesName, "UTF-8")
-        navController.navigate("series_detail/$encoded") { launchSingleTop = true }
+    fun navigateToSeries(seriesId: Int) {
+        navController.navigate("series_detail/$seriesId") { launchSingleTop = true }
     }
 
     NavHost(
@@ -365,9 +364,9 @@ private fun BooklineNavHost(
         }
         composable(
             route = BOOK_DETAIL_ROUTE,
-            arguments = listOf(navArgument("bookId") { type = NavType.StringType }),
+            arguments = listOf(navArgument("bookId") { type = NavType.IntType }),
         ) { backStackEntry ->
-            val bookId = backStackEntry.arguments?.getString("bookId") ?: return@composable
+            val bookId = backStackEntry.arguments?.getInt("bookId") ?: return@composable
             BookDetailScreen(
                 viewModel = bookDetailViewModel(bookId),
                 onNavigateBack = { navController.popBackStack() },
@@ -376,13 +375,11 @@ private fun BooklineNavHost(
         }
         composable(
             route = SERIES_DETAIL_ROUTE,
-            arguments = listOf(navArgument("seriesName") { type = NavType.StringType }),
+            arguments = listOf(navArgument("seriesId") { type = NavType.IntType }),
         ) { backStackEntry ->
-            val encodedName =
-                backStackEntry.arguments?.getString("seriesName") ?: return@composable
-            val seriesName = URLDecoder.decode(encodedName, "UTF-8")
+            val seriesId = backStackEntry.arguments?.getInt("seriesId") ?: return@composable
             SeriesDetailScreen(
-                viewModel = seriesDetailViewModel(seriesName),
+                viewModel = seriesDetailViewModel(seriesId),
                 onNavigateBack = { navController.popBackStack() },
                 onBookClick = ::navigateToBook,
             )

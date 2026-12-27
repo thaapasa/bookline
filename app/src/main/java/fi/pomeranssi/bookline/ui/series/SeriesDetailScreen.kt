@@ -18,6 +18,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -27,7 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fi.pomeranssi.bookline.R
-import fi.pomeranssi.bookline.domain.model.Book
+import fi.pomeranssi.bookline.domain.model.Series
 import fi.pomeranssi.bookline.ui.common.PreviewData
 import fi.pomeranssi.bookline.ui.components.BookCard
 import fi.pomeranssi.bookline.ui.theme.BooklineTheme
@@ -37,15 +38,20 @@ import fi.pomeranssi.bookline.ui.theme.BooklineTheme
 fun SeriesDetailScreen(
     viewModel: SeriesDetailViewModel,
     onNavigateBack: () -> Unit,
-    onBookClick: (bookId: String) -> Unit,
+    onBookClick: (bookId: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsState()
+
+    if (uiState is SeriesDetailUiState.Gone) {
+        LaunchedEffect(Unit) { onNavigateBack() }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    val title = (uiState as? SeriesDetailUiState.Success)?.seriesName ?: ""
+                    val title = (uiState as? SeriesDetailUiState.Success)?.series?.name.orEmpty()
                     Text(
                         text = title,
                         maxLines = 1,
@@ -65,7 +71,7 @@ fun SeriesDetailScreen(
         modifier = modifier,
     ) { innerPadding ->
         when (val state = uiState) {
-            SeriesDetailUiState.Loading -> {
+            SeriesDetailUiState.Loading, SeriesDetailUiState.Gone -> {
                 Box(
                     modifier =
                         Modifier
@@ -82,8 +88,7 @@ fun SeriesDetailScreen(
 
             is SeriesDetailUiState.Success -> {
                 SeriesDetailContent(
-                    seriesName = state.seriesName,
-                    books = state.books,
+                    series = state.series,
                     onBookClick = onBookClick,
                     contentPadding =
                         PaddingValues(
@@ -100,9 +105,8 @@ fun SeriesDetailScreen(
 
 @Composable
 private fun SeriesDetailContent(
-    seriesName: String,
-    books: List<Book>,
-    onBookClick: (bookId: String) -> Unit,
+    series: Series,
+    onBookClick: (bookId: Int) -> Unit,
     contentPadding: PaddingValues,
 ) {
     LazyColumn(
@@ -110,32 +114,15 @@ private fun SeriesDetailContent(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(
-            items = books,
-            key = { it.bookId },
+            items = series.books,
+            key = { it.id },
         ) { book ->
-            val position =
-                book.seriesEntries
-                    .firstOrNull { it.seriesName == seriesName }
-                    ?.position
-
-            val positionLabel =
-                position?.let { pos ->
-                    if (pos == pos.toLong().toDouble()) {
-                        "#${pos.toLong()}"
-                    } else {
-                        "#$pos"
-                    }
-                }
+            val number = book.series.firstOrNull { it.seriesId == series.id }?.number
 
             BookCard(
-                book =
-                    if (positionLabel != null) {
-                        book.copy(title = "$positionLabel — ${book.title}")
-                    } else {
-                        book
-                    },
+                book = if (number != null) book.copy(title = "#$number — ${book.title}") else book,
                 showSeriesInfo = false,
-                onClick = { onBookClick(book.bookId) },
+                onClick = { onBookClick(book.id) },
             )
         }
     }
@@ -146,8 +133,7 @@ private fun SeriesDetailContent(
 private fun SeriesDetailContentPreview() {
     BooklineTheme(dynamicColor = false) {
         SeriesDetailContent(
-            seriesName = PreviewData.series.name,
-            books = PreviewData.series.books,
+            series = PreviewData.series,
             onBookClick = {},
             contentPadding = PaddingValues(16.dp),
         )
