@@ -54,7 +54,7 @@ fi.pomeranssi.bookline
 │   │   └── SeriesParser          # Extracts series name + position from book titles
 │   └── repository                # Repository implementations
 │       ├── BookRepository        # Offline-first: Room as source of truth, sync from RSS feed
-│       └── SettingsRepository    # Keystore-encrypted SharedPreferences for feed URL + sync timestamp
+│       └── SettingsRepository    # SharedPreferences: Keystore-encrypted feed URL, plain sync timestamp
 ├── domain                        # Domain layer (models, use cases if needed)
 │   └── model
 │       ├── Book                  # Book data class + ReadingStatus sealed interface
