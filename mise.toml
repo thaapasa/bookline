@@ -1,0 +1,3 @@
+[tools]
+# The Gradle daemon requires Java 21, see `gradle/gradle-daemon-jvm.properties`.
+java = "temurin-21"

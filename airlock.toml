@@ -1,0 +1,22 @@
+[packs]
+debian = { version = "1", args = { allow-apt = true } }
+claude = { version = "2", args = { acp = true } }
+docker = { version = "1", args = { allow-pulls = true } }
+git = { version = "1" }
+mise = { version = "1" }
+python = { version = "1", args = { allow-pypi = true, python-version = "latest" } }
+
+[clipboard]
+copy = true
+paste = false
+
+[vm.image]
+insecure = false
+name = "debian:stable-slim@sha256:62a4fb28fc9bc437cc9642057c5f606f05fecfba09fcce275076de0cdf5412af"
+pull-policy = "if-not-present"
+resolution = "registry"
+
+[vm]
+
+[disk]
+size = "20 GB"

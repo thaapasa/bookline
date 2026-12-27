@@ -12,3 +12,4 @@ local.properties
 example-feed.rss
 bookline.jks
 app/release/
+airlock.local.toml
