@@ -12,16 +12,19 @@ import fi.pomeranssi.bookline.data.network.listsByBookId
 import fi.pomeranssi.bookline.data.network.toBook
 import fi.pomeranssi.bookline.data.network.toCatalogBook
 import fi.pomeranssi.bookline.data.network.toCatalogBooks
+import fi.pomeranssi.bookline.data.network.toEdition
 import fi.pomeranssi.bookline.data.network.toReadings
 import fi.pomeranssi.bookline.data.repository.BookRepository
 import fi.pomeranssi.bookline.domain.model.Book
 import fi.pomeranssi.bookline.domain.model.BookList
 import fi.pomeranssi.bookline.domain.model.CatalogBook
+import fi.pomeranssi.bookline.domain.model.Edition
 import fi.pomeranssi.bookline.domain.model.OrderRow
 import fi.pomeranssi.bookline.domain.model.Reading
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import fi.pomeranssi.bookline.domain.model.ToReadOrder
 import fi.pomeranssi.bookline.domain.model.fits
+import fi.pomeranssi.bookline.domain.model.inDisplayOrder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -94,6 +97,21 @@ class LibraryEditor(
             ?: throw SyncException(SyncError.Other("Hardcover didn't find the book"))
 
     /**
+     * Fetches the editions that the user can choose from. [chosenEditionId] is always one of them, if
+     * the book has it.
+     *
+     * @throws SyncException when the request fails.
+     */
+    suspend fun fetchEditions(
+        hardcoverBookId: Int,
+        chosenEditionId: Int?,
+    ): List<Edition> =
+        syncCoordinator
+            .read { hardcoverApi.fetchEditions(it, hardcoverBookId, chosenEditionId) }
+            .map { it.toEdition() }
+            .inDisplayOrder()
+
+    /**
      * Adds a book of the catalog to the library as one that the user wants to read. If the library in
      * Hardcover has the book already, this keeps the status, the rating and the readings.
      */
@@ -157,6 +175,25 @@ class LibraryEditor(
                 put("status_id", statusId)
             }
         saveAnswer(request { hardcoverApi.updateUserBook(it, bookId, changes) })
+    }
+
+    fun setEdition(
+        book: Book,
+        edition: Edition,
+    ) {
+        if (edition.id == book.editionId) return
+        changeBook(book.id) {
+            edition.checkBook(book.hardcoverBookId)
+            // Without the status, because Hardcover keeps it, and an old one could undo a change that the
+            // user made elsewhere.
+            val changes = buildJsonObject { put("edition_id", edition.id) }
+            saveAnswer(request { hardcoverApi.updateUserBook(it, book.id, changes) })
+        }
+    }
+
+    /** Hardcover accepts the edition of another book without an error. */
+    private fun Edition.checkBook(expectedBookId: Int) {
+        if (hardcoverBookId != expectedBookId) throw SyncException(SyncError.Other("The edition belongs to another book"))
     }
 
     /** Null clears a date. */

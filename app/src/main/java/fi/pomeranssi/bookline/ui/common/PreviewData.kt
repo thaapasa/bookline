@@ -2,6 +2,9 @@ package fi.pomeranssi.bookline.ui.common
 
 import fi.pomeranssi.bookline.domain.model.Book
 import fi.pomeranssi.bookline.domain.model.BookList
+import fi.pomeranssi.bookline.domain.model.Edition
+import fi.pomeranssi.bookline.domain.model.EditionFormat
+import fi.pomeranssi.bookline.domain.model.EditionLanguage
 import fi.pomeranssi.bookline.domain.model.Reading
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import fi.pomeranssi.bookline.domain.model.Series
@@ -24,6 +27,9 @@ internal object PreviewData {
     private val sciFi = BookList(id = 2, name = "Sci-fi")
     val lists = listOf(fantasy, sciFi)
 
+    private val finnish = EditionLanguage(code = "fi", name = "Finnish")
+    private val english = EditionLanguage(code = "en", name = "English")
+
     /** Read twice, and rated with a half star. */
     val bookRead =
         Book(
@@ -38,6 +44,9 @@ internal object PreviewData {
             pages = 432,
             publishedYear = 2019,
             isbn = null,
+            editionId = 1002,
+            editionLanguage = english,
+            editionFormat = EditionFormat.Hardcover,
             averageRating = 4.32,
             description =
                 "Kael Draven swore he would never return to the ruins of " +
@@ -70,7 +79,7 @@ internal object PreviewData {
             series = listOf(horizonCycle(2)),
         )
 
-    /** Unannounced: no ISBN, page count, year, or cover. */
+    /** Unannounced: no ISBN, page count, year, cover, or details of the edition. */
     val bookToRead =
         bookRead.copy(
             id = 3,
@@ -80,6 +89,8 @@ internal object PreviewData {
             coverUrl = null,
             pages = null,
             publishedYear = null,
+            editionLanguage = null,
+            editionFormat = null,
             averageRating = null,
             description = null,
             readings = emptyList(),
@@ -321,6 +332,47 @@ internal object PreviewData {
 
     /** Latest added first. */
     val toReadBooks = listOf(bookSmallStorms, bookOrchard, bookAshenRoad, bookEmberGate, bookToRead)
+
+    /** The editions of [bookRead], in the order of the list. The last one lacks most details. */
+    val editions =
+        listOf(
+            Edition(
+                id = 1001,
+                hardcoverBookId = bookRead.hardcoverBookId,
+                title = "Horisontin tuolla puolen",
+                coverUrl = null,
+                pages = 448,
+                publishedYear = 2021,
+                isbn = null,
+                language = finnish,
+                format = EditionFormat.Paperback,
+                userCount = 12,
+            ),
+            Edition(
+                id = 1002,
+                hardcoverBookId = bookRead.hardcoverBookId,
+                title = bookRead.title,
+                coverUrl = bookRead.coverUrl,
+                pages = bookRead.pages,
+                publishedYear = bookRead.publishedYear,
+                isbn = null,
+                language = english,
+                format = EditionFormat.Hardcover,
+                userCount = 941,
+            ),
+            Edition(
+                id = 1003,
+                hardcoverBookId = bookRead.hardcoverBookId,
+                title = null,
+                coverUrl = null,
+                pages = null,
+                publishedYear = null,
+                isbn = null,
+                language = null,
+                format = EditionFormat.Audiobook,
+                userCount = 0,
+            ),
+        )
 
     val series =
         Series(id = 1, name = "The Horizon Cycle", books = listOf(bookRead, bookCurrentlyReading, bookToRead))

@@ -15,7 +15,7 @@ import androidx.room.TypeConverters
         ToReadPlaceEntity::class,
         SyncInfoEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = false,
 )
 @TypeConverters(Converters::class)

@@ -33,6 +33,8 @@ Bookline is an unofficial app. It is not affiliated with, endorsed by, or sponso
   full-screen, then pinch or double-tap to zoom.
 - Tap the status, the rating or the dates of a reading to change them. You can also add and remove
   readings, and remove the book from your library.
+- Choose the edition of the book, such as a translation or an audiobook. You can filter the editions
+  by language. The title, cover, page count and ISBN come from the edition that you choose.
 - All series of the book, with links to them
 - The start and end dates of every reading
 - Average rating, ISBN, page count, publication year, date added, and your lists that have the book

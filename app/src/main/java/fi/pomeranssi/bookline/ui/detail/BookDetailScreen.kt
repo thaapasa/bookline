@@ -40,6 +40,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,6 +72,7 @@ fun BookDetailScreen(
     val uiState by viewModel.uiState.collectAsState()
     val success = uiState as? BookDetailUiState.Success
     var showRemoveConfirmation by remember { mutableStateOf(false) }
+    var showEditions by rememberSaveable { mutableStateOf(false) }
 
     if (uiState is BookDetailUiState.Gone) {
         LaunchedEffect(Unit) { onNavigateBack() }
@@ -109,6 +111,7 @@ fun BookDetailScreen(
                         canEdit = !state.isSaving,
                         onStatusChange = { viewModel.setStatus(state.book, it) },
                         onRatingChange = viewModel::setRating,
+                        onEditionClick = { showEditions = true },
                         onReadingChange = viewModel::setReadingDates,
                         onReadingAdd = viewModel::addReading,
                         onReadingRemove = viewModel::removeReading,
@@ -132,6 +135,18 @@ fun BookDetailScreen(
                 showRemoveConfirmation = false
                 viewModel.removeBook()
             },
+        )
+    }
+
+    if (showEditions && success != null) {
+        val book = success.book
+        EditionSheet(
+            picker = viewModel.editionPicker,
+            hardcoverBookId = book.hardcoverBookId,
+            bookTitle = book.title,
+            chosenEditionId = book.editionId,
+            onChoose = { viewModel.setEdition(book, it) },
+            onDismiss = { showEditions = false },
         )
     }
 }
@@ -172,6 +187,7 @@ private fun BookDetailContent(
     canEdit: Boolean,
     onStatusChange: (ReadingStatus) -> Unit,
     onRatingChange: (Double?) -> Unit,
+    onEditionClick: () -> Unit,
     onReadingChange: (reading: Reading, startedAt: LocalDate?, finishedAt: LocalDate?) -> Unit,
     onReadingAdd: (startedAt: LocalDate?, finishedAt: LocalDate?) -> Unit,
     onReadingRemove: (Reading) -> Unit,
@@ -208,6 +224,11 @@ private fun BookDetailContent(
 
         // Meta info
         MetaSection(book)
+        EditionMetaRow(
+            value = editionText(book.editionLanguage, book.editionFormat) ?: stringResource(R.string.action_change_edition),
+            enabled = canEdit,
+            onClick = onEditionClick,
+        )
 
         // Readings
         Spacer(modifier = Modifier.height(16.dp))
@@ -451,6 +472,7 @@ private fun BookDetailContentPreview() {
             canEdit = true,
             onStatusChange = {},
             onRatingChange = {},
+            onEditionClick = {},
             onReadingChange = { _, _, _ -> },
             onReadingAdd = { _, _ -> },
             onReadingRemove = {},
@@ -468,6 +490,7 @@ private fun BookDetailContentToReadPreview() {
             canEdit = true,
             onStatusChange = {},
             onRatingChange = {},
+            onEditionClick = {},
             onReadingChange = { _, _, _ -> },
             onReadingAdd = { _, _ -> },
             onReadingRemove = {},

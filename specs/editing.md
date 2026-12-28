@@ -22,13 +22,13 @@ the device.
 - [ ] User can choose the edition of a book on its page, both before adding the book and when it is
       in the library. The title, cover, page count and ISBN then come from that edition. If the
       edition has no title, cover or page count, it comes from the book.
-- [ ] The list of editions shows the cover, title, language, format, publication year and page count
+- [x] The list of editions shows the cover, title, language, format, publication year and page count
       of each, when Hardcover has them, and marks the chosen one. Finnish and English editions come
       first. The list leaves out the editions that Hardcover has marked as duplicates, except the
       chosen one.
-- [ ] The page of a book in the library shows the language and the format of its edition, when
+- [x] The page of a book in the library shows the language and the format of its edition, when
       Hardcover has them.
-- [ ] User can filter the editions by language.
+- [x] User can filter the editions by language.
 - [ ] If the user doesn't choose an edition, Hardcover chooses it.
 - [x] User can remove a book from the library. The app asks for a confirmation first.
 - [x] Books and lists that the app adds to Hardcover are private.

@@ -3,6 +3,7 @@ package fi.pomeranssi.bookline.data.network
 import fi.pomeranssi.bookline.domain.model.Book
 import fi.pomeranssi.bookline.domain.model.BookList
 import fi.pomeranssi.bookline.domain.model.CatalogBook
+import fi.pomeranssi.bookline.domain.model.EditionFormat
 import fi.pomeranssi.bookline.domain.model.OrderList
 import fi.pomeranssi.bookline.domain.model.OrderRow
 import fi.pomeranssi.bookline.domain.model.Reading
@@ -28,7 +29,7 @@ class HardcoverMapperTest {
     @Test
     fun `the book fills in what the edition lacks`() {
         val emptyEdition =
-            EditionDto(title = null, pages = null, releaseDate = null, isbn13 = null, isbn10 = null, image = null)
+            edition.copy(title = null, pages = null, releaseDate = null, isbn13 = null, isbn10 = null, image = null)
 
         for (edition in listOf(emptyEdition, null)) {
             val book = map(userBook(edition = edition, book = book))
@@ -50,6 +51,24 @@ class HardcoverMapperTest {
         assertEquals(1954, map(userBook(edition = edition, book = book)).publishedYear)
         assertEquals(2007, map(userBook(edition = edition, book = book.copy(releaseDate = null))).publishedYear)
         assertNull(map(userBook(edition = null, book = book.copy(releaseDate = null))).publishedYear)
+    }
+
+    @Test
+    fun `the format comes from the id or the text`() {
+        fun formatOf(
+            id: Int?,
+            text: String?,
+        ) = edition.copy(readingFormatId = id, editionFormat = text).toEdition().format
+
+        assertEquals(EditionFormat.Audiobook, formatOf(2, "Dramatization"))
+        assertEquals(EditionFormat.Ebook, formatOf(4, "Paperback"))
+        assertEquals(EditionFormat.Audiobook, formatOf(1, "Audio CD"))
+        assertEquals(EditionFormat.Audiobook, formatOf(1, "MP3 CD"))
+        assertEquals(EditionFormat.Ebook, formatOf(1, "Kindle Edition"))
+        assertEquals(EditionFormat.Hardcover, formatOf(3, "Hardback"))
+        assertEquals(EditionFormat.Paperback, formatOf(1, "Mass Market Paperback"))
+        assertEquals(EditionFormat.Print, formatOf(1, ""))
+        assertNull(formatOf(null, null))
     }
 
     @Test
@@ -292,11 +311,17 @@ class HardcoverMapperTest {
 
     private val edition =
         EditionDto(
+            id = 10,
+            bookId = 100,
             title = "Edition title",
             pages = 200,
             releaseDate = "2007-05-01",
             isbn13 = "9780000000001",
             isbn10 = "0000000001",
+            editionFormat = "Hardcover",
+            readingFormatId = 1,
+            usersCount = 3,
+            language = LanguageDto(code = "fi", name = "Finnish"),
             image = ImageDto("https://example.com/edition.jpg"),
         )
 

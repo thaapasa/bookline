@@ -3,6 +3,9 @@ package fi.pomeranssi.bookline.data.network
 import fi.pomeranssi.bookline.domain.model.Book
 import fi.pomeranssi.bookline.domain.model.BookList
 import fi.pomeranssi.bookline.domain.model.CatalogBook
+import fi.pomeranssi.bookline.domain.model.Edition
+import fi.pomeranssi.bookline.domain.model.EditionFormat
+import fi.pomeranssi.bookline.domain.model.EditionLanguage
 import fi.pomeranssi.bookline.domain.model.OrderList
 import fi.pomeranssi.bookline.domain.model.OrderRow
 import fi.pomeranssi.bookline.domain.model.Reading
@@ -55,27 +58,64 @@ fun LibraryDto.listsByBookId(): Map<Int, List<BookList>> =
         .groupBy({ it.first }, { it.second })
 
 /** @throws SyncException when the app can't read a value. */
-fun UserBookDto.toBook(lists: List<BookList>): Book =
-    Book(
+fun UserBookDto.toBook(lists: List<BookList>): Book {
+    val edition = edition?.toEdition()
+    return Book(
         id = id,
         hardcoverBookId = book.id,
         status = STATUSES[statusId] ?: throw SyncException(SyncError.Other("Unknown reading status $statusId")),
         rating = rating?.takeIf { it > 0 },
         dateAdded = parseDate(dateAdded),
-        title = edition?.title.orNullIfBlank() ?: book.title.orEmpty(),
+        title = edition?.title ?: book.title.orEmpty(),
         authors = book.authorNames(),
-        coverUrl = edition?.image?.url.orNullIfBlank() ?: book.image?.url.orNullIfBlank(),
-        pages = edition?.pages.orNullIfZero() ?: book.pages.orNullIfZero(),
+        coverUrl = edition?.coverUrl ?: book.image?.url.orNullIfBlank(),
+        pages = edition?.pages ?: book.pages.orNullIfZero(),
         // The year when the book came out, not the year of a reprint.
-        publishedYear = yearOf(book.releaseDate) ?: yearOf(edition?.releaseDate),
+        publishedYear = yearOf(book.releaseDate) ?: edition?.publishedYear,
         // Only editions have an ISBN. The ISBN of another edition would be wrong.
-        isbn = edition?.isbn13.orNullIfBlank() ?: edition?.isbn10.orNullIfBlank(),
+        isbn = edition?.isbn,
+        editionId = edition?.id,
+        editionLanguage = edition?.language,
+        editionFormat = edition?.format,
         averageRating = book.rating?.takeIf { it > 0 },
         description = book.description.orNullIfBlank(),
         readings = toReadings(),
         series = book.seriesEntries(),
         lists = lists,
     )
+}
+
+fun EditionDto.toEdition(): Edition =
+    Edition(
+        id = id,
+        hardcoverBookId = bookId,
+        title = title.orNullIfBlank(),
+        coverUrl = image?.url.orNullIfBlank(),
+        pages = pages.orNullIfZero(),
+        publishedYear = yearOf(releaseDate),
+        isbn = isbn13.orNullIfBlank() ?: isbn10.orNullIfBlank(),
+        language = language?.let { language -> language.code.orNullIfBlank()?.let { EditionLanguage(code = it, name = language.name) } },
+        format = format(),
+        userCount = usersCount,
+    )
+
+/** Some audio CDs and e-books have the id of print, so the text comes before that id. */
+private fun EditionDto.format(): EditionFormat? {
+    val text = editionFormat.orEmpty().lowercase()
+
+    fun textHas(vararg words: String) = words.any { it in text }
+
+    return when {
+        readingFormatId == 2 -> EditionFormat.Audiobook
+        readingFormatId == 4 -> EditionFormat.Ebook
+        textHas("audi", "cassette", "mp3") -> EditionFormat.Audiobook
+        textHas("ebook", "e-book", "epub", "kindle", "kobo") -> EditionFormat.Ebook
+        textHas("hardcover", "hardback") -> EditionFormat.Hardcover
+        textHas("paperback") -> EditionFormat.Paperback
+        readingFormatId == 1 -> EditionFormat.Print
+        else -> null
+    }
+}
 
 /** @throws SyncException when the app can't read a date. */
 fun UserBookDto.toReadings(): List<Reading> =

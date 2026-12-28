@@ -107,6 +107,11 @@ internal data class BooksDto(
 )
 
 @Serializable
+internal data class EditionsDto(
+    val editions: List<EditionDto>,
+)
+
+@Serializable
 data class LibraryDto(
     @SerialName("user_books") val userBooks: List<UserBookDto>,
     @SerialName("user_books_aggregate") val userBooksAggregate: AggregateDto,
@@ -143,12 +148,26 @@ data class ReadDto(
 
 @Serializable
 data class EditionDto(
+    val id: Int,
+    @SerialName("book_id") val bookId: Int,
     val title: String?,
     val pages: Int?,
     @SerialName("release_date") val releaseDate: String?,
     @SerialName("isbn_13") val isbn13: String?,
     @SerialName("isbn_10") val isbn10: String?,
+    /** Free text, such as "Audio CD". */
+    @SerialName("edition_format") val editionFormat: String?,
+    /** 1 for print, 2 for audio, 3 for both and 4 for e-books. */
+    @SerialName("reading_format_id") val readingFormatId: Int?,
+    @SerialName("users_count") val usersCount: Int,
+    val language: LanguageDto?,
     val image: ImageDto?,
+)
+
+@Serializable
+data class LanguageDto(
+    @SerialName("code2") val code: String?,
+    @SerialName("language") val name: String,
 )
 
 @Serializable
