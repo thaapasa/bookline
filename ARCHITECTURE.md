@@ -67,7 +67,7 @@ fi.pomeranssi.bookline
 │   ├── navigation                # NavHost, route definitions, BooklineApp scaffold
 │   │   ├── BooklineApp           # Top-level scaffold with TopAppBar + BottomNavBar
 │   │   └── TopLevelRoute         # Enum of bottom-nav destinations
-│   ├── components                # Shared UI components (BookCard, SeriesCard, BookCover, RatingStars, ConfirmationDialog, SyncErrorBanner, placeholders)
+│   ├── components                # Shared UI components (BookCard, SeriesCard, BookCover, RatingStars, ConfirmationDialog, ExternalLinkButton, SyncErrorBanner, placeholders)
 │   ├── common                    # Cross-cutting utilities (DateFormatters, PreviewData fixtures)
 │   │   ├── SyncCoordinator       # Runs syncs and changes one at a time, signs in and out
 │   │   └── LibraryEditor         # The changes that the user can make to the library

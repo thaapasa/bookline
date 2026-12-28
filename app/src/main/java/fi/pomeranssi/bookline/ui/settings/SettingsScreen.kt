@@ -49,14 +49,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import fi.pomeranssi.bookline.R
 import fi.pomeranssi.bookline.data.network.SyncError
+import fi.pomeranssi.bookline.ui.common.DELETE_ACCOUNT_URL
 import fi.pomeranssi.bookline.ui.common.SignInState
 import fi.pomeranssi.bookline.ui.components.ConfirmationDialog
+import fi.pomeranssi.bookline.ui.components.ExternalLinkButton
 import fi.pomeranssi.bookline.ui.components.syncErrorText
 import fi.pomeranssi.bookline.ui.theme.BooklineTheme
 
@@ -219,6 +222,7 @@ private fun ConnectionSection(
 ) {
     val isWorking = signInState == SignInState.Working
     var showSignOutConfirmation by remember { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
 
     Text(
         text = stringResource(R.string.settings_connection_section),
@@ -288,6 +292,15 @@ private fun ConnectionSection(
             Text(stringResource(R.string.settings_sign_out))
         }
     }
+
+    Spacer(modifier = Modifier.height(4.dp))
+
+    // Shown to signed-out users too, because they can still have an account.
+    ExternalLinkButton(
+        label = stringResource(R.string.settings_delete_account),
+        onClick = { uriHandler.openUri(DELETE_ACCOUNT_URL) },
+        modifier = Modifier.fillMaxWidth(),
+    )
 
     if (showSignOutConfirmation) {
         ConfirmationDialog(

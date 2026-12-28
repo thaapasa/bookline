@@ -9,12 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -23,7 +21,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -39,9 +36,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import fi.pomeranssi.bookline.BuildConfig
 import fi.pomeranssi.bookline.R
+import fi.pomeranssi.bookline.ui.common.PRIVACY_POLICY_URL
+import fi.pomeranssi.bookline.ui.components.ExternalLinkButton
 import fi.pomeranssi.bookline.ui.theme.BooklineTheme
 
-private const val PRIVACY_POLICY_URL = "https://pomeranssi.fi/bookline/privacy-policy.html"
 private const val GITHUB_URL = "https://github.com/thaapasa/bookline"
 private const val APACHE_LICENSE_URL = "https://www.apache.org/licenses/LICENSE-2.0"
 
@@ -219,22 +217,6 @@ private fun AppIcon(modifier: Modifier = Modifier) {
         contentDescription = null,
         modifier = modifier,
     )
-}
-
-@Composable
-private fun ExternalLinkButton(
-    label: String,
-    onClick: () -> Unit,
-) {
-    TextButton(onClick = onClick) {
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(label)
-    }
 }
 
 @Preview(showBackground = true)

@@ -17,6 +17,8 @@ it work offline.
 - [x] User can sign out. The app asks for a confirmation, deletes the saved books too, and ends the
       session at Hardcover. Signing out works offline, but then the session stays on the list of
       connected apps in Hardcover until it expires or the user removes it there.
+- [x] Settings has a link to a web page that tells how to delete the Hardcover account. Google Play
+      requires it, because the sign-in page lets the user create an account.
 
 ## Fetching books
 

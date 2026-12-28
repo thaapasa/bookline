@@ -187,6 +187,7 @@
     <string name="settings_sign_in_too_late">The sign-in expired. Try again.</string>
     <string name="settings_sign_in_failed">Sign-in failed: %1$s</string>
     <string name="settings_sign_out">Sign out</string>
+    <string name="settings_delete_account">Delete your Hardcover account</string>
     <string name="sign_out_dialog_title">Sign out?</string>
     <string name="sign_out_dialog_text">This signs you out of Hardcover in Bookline and deletes all saved books from this device. Your library in Hardcover stays.</string>
     <string name="settings_data_section">Data management</string>

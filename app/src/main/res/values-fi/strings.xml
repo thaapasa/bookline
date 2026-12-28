@@ -183,6 +183,7 @@
     <string name="settings_sign_in_too_late">Kirjautuminen vanheni. Yritä uudelleen.</string>
     <string name="settings_sign_in_failed">Kirjautuminen epäonnistui: %1$s</string>
     <string name="settings_sign_out">Kirjaudu ulos</string>
+    <string name="settings_delete_account">Poista Hardcover-tilisi</string>
     <string name="sign_out_dialog_title">Kirjaudutaanko ulos?</string>
     <string name="sign_out_dialog_text">Lukujana kirjautuu ulos Hardcoverista, ja kaikki tallennetut kirjat poistetaan tältä laitteelta. Hardcover-kirjastosi säilyy.</string>
     <string name="settings_data_section">Tietojen hallinta</string>
