@@ -16,7 +16,7 @@ the device.
       page. What needs the book in the library, such as the status, the rating and the readings,
       appears once the book is there.
 - [x] The page of a book that isn't in the library links only to the series that the library has.
-- [ ] Search results without an author come after the others. They are often stray copies of a book.
+- [x] Search results without an author come after the others. They are often stray copies of a book.
 - [x] When the search matches another title of the book, such as a translated one, the result shows
       that title too, under the main title.
 - [ ] User can choose the edition of a book on its page, both before adding the book and when it is

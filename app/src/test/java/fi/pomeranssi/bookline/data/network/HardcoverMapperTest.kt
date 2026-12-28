@@ -202,6 +202,18 @@ class HardcoverMapperTest {
     }
 
     @Test
+    fun `search results without an author come last and the rest keep their order`() {
+        fun hit(
+            id: Int,
+            vararg authors: String,
+        ) = SearchHitDto(SearchDocumentDto(id = "$id", title = "Rain Atlas", authorNames = authors.toList()))
+
+        val hits = listOf(hit(1), hit(2, "Ines"), hit(3), hit(4, "Aino"))
+
+        assertEquals(listOf(2, 4, 1, 3), hits.toCatalogBooks().map { it.hardcoverBookId })
+    }
+
+    @Test
     fun `a translated title wins over a partial match of the main title`() {
         val titles = listOf("Rain Atlas", "Atlas de pluie", "Sateen ja tuulen atlas")
         val highlights =

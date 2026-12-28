@@ -87,7 +87,10 @@ fun UserBookDto.toReadings(): List<Reading> =
         )
     }
 
-/** Leaves out a book whose id isn't a number, because the app couldn't add it. */
+/**
+ * Leaves out a book whose id isn't a number, because the app couldn't add it. The books without an
+ * author come last, because they are often stray copies of another book.
+ */
 fun List<SearchHitDto>.toCatalogBooks(): List<CatalogBook> =
     mapNotNull { hit ->
         val document = hit.document
@@ -102,6 +105,7 @@ fun List<SearchHitDto>.toCatalogBooks(): List<CatalogBook> =
             )
         }
     }.distinctBy { it.hardcoverBookId }
+        .sortedBy { it.authors.isEmpty() }
 
 /**
  * The alternative title that explains why the search found the book, or null if the main title and
