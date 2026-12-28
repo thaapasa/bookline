@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Check
@@ -116,6 +117,8 @@ fun BookDetailScreen(
                         onStatusChange = { viewModel.setStatus(state.book, it) },
                         onRatingChange = viewModel::setRating,
                         onReadingChange = viewModel::setReadingDates,
+                        onReadingAdd = viewModel::addReading,
+                        onReadingRemove = viewModel::removeReading,
                         onSeriesClick = onSeriesClick,
                     )
                     if (state.isSaving) {
@@ -177,13 +180,17 @@ private fun BookDetailContent(
     onStatusChange: (ReadingStatus) -> Unit,
     onRatingChange: (Double?) -> Unit,
     onReadingChange: (reading: Reading, startedAt: LocalDate?, finishedAt: LocalDate?) -> Unit,
+    onReadingAdd: (startedAt: LocalDate?, finishedAt: LocalDate?) -> Unit,
+    onReadingRemove: (Reading) -> Unit,
     onSeriesClick: (seriesId: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
     var showCoverDialog by remember { mutableStateOf(false) }
     var showRatingDialog by remember { mutableStateOf(false) }
+    var showNewReadingDialog by remember { mutableStateOf(false) }
     var editedReading by remember { mutableStateOf<Reading?>(null) }
+    var readingToRemove by remember { mutableStateOf<Reading?>(null) }
 
     Column(
         modifier =
@@ -210,17 +217,24 @@ private fun BookDetailContent(
         MetaSection(book)
 
         // Readings
-        if (book.readings.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(16.dp))
-            HorizontalDivider()
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.readings_title),
-                style = MaterialTheme.typography.titleSmall,
+        Spacer(modifier = Modifier.height(16.dp))
+        HorizontalDivider()
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = stringResource(R.string.readings_title),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        book.sortedReadings.forEach { reading ->
+            ReadingRow(reading = reading, canEdit = canEdit, onClick = { editedReading = reading })
+        }
+        TextButton(onClick = { showNewReadingDialog = true }, enabled = canEdit) {
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
             )
-            book.sortedReadings.forEach { reading ->
-                ReadingRow(reading = reading, canEdit = canEdit, onClick = { editedReading = reading })
-            }
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(stringResource(R.string.reading_add))
         }
 
         // Description
@@ -276,13 +290,41 @@ private fun BookDetailContent(
     editedReading?.let { reading ->
         val isBeingRead = book.status == ReadingStatus.CurrentlyReading || book.status == ReadingStatus.Paused
         ReadingDialog(
-            startedAt = reading.startedAt,
-            finishedAt = reading.finishedAt,
+            reading = reading,
             endMarksRead = isBeingRead && reading.finishedAt == null,
             onDismiss = { editedReading = null },
             onSave = { startedAt, finishedAt ->
                 editedReading = null
                 onReadingChange(reading, startedAt, finishedAt)
+            },
+            onRemove = {
+                editedReading = null
+                readingToRemove = reading
+            },
+        )
+    }
+
+    if (showNewReadingDialog) {
+        ReadingDialog(
+            reading = null,
+            endMarksRead = false,
+            onDismiss = { showNewReadingDialog = false },
+            onSave = { startedAt, finishedAt ->
+                showNewReadingDialog = false
+                onReadingAdd(startedAt, finishedAt)
+            },
+        )
+    }
+
+    readingToRemove?.let { reading ->
+        ConfirmationDialog(
+            title = stringResource(R.string.reading_remove_title),
+            text = stringResource(R.string.reading_remove_text, readingText(reading)),
+            confirmLabel = stringResource(R.string.action_remove),
+            onDismiss = { readingToRemove = null },
+            onConfirm = {
+                readingToRemove = null
+                onReadingRemove(reading)
             },
         )
     }
@@ -540,6 +582,8 @@ private fun BookDetailContentPreview() {
             onStatusChange = {},
             onRatingChange = {},
             onReadingChange = { _, _, _ -> },
+            onReadingAdd = { _, _ -> },
+            onReadingRemove = {},
             onSeriesClick = {},
         )
     }
@@ -555,6 +599,8 @@ private fun BookDetailContentToReadPreview() {
             onStatusChange = {},
             onRatingChange = {},
             onReadingChange = { _, _, _ -> },
+            onReadingAdd = { _, _ -> },
+            onReadingRemove = {},
             onSeriesClick = {},
         )
     }

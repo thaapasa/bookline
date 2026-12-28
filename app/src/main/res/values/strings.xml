@@ -128,6 +128,10 @@
     <string name="action_clear_date">Clear the date</string>
     <string name="reading_end_marks_read">An end date marks the book as read.</string>
     <string name="reading_end_before_start">The end date is before the start date.</string>
+    <string name="reading_add">Add a reading</string>
+    <string name="reading_remove">Remove this reading</string>
+    <string name="reading_remove_title">Remove this reading?</string>
+    <string name="reading_remove_text">This removes the reading from Hardcover: %1$s. You can\'t undo this.</string>
     <string name="book_remove">Remove from library</string>
     <string name="book_remove_title">Remove this book?</string>
     <string name="book_remove_text">This removes %1$s from your Hardcover library, with your rating and reading dates. You can\'t undo this.</string>

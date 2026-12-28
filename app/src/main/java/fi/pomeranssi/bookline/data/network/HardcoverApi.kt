@@ -54,6 +54,28 @@ class HardcoverApi {
             },
         ).row(missingReason = "Hardcover didn't find the reading")
 
+    /** Adds a reading with the dates in [dates], and returns the book as it is after the change. */
+    suspend fun addReading(
+        accessToken: String,
+        userBookId: Int,
+        dates: JsonObject,
+    ): UserBookDto =
+        change<ReadingChangeDto>(
+            accessToken,
+            ADD_READING,
+            buildJsonObject {
+                put("id", userBookId)
+                put("object", dates)
+            },
+        ).row()
+
+    suspend fun deleteReading(
+        accessToken: String,
+        readingId: Int,
+    ) {
+        change<DeletedDto>(accessToken, DELETE_READING, buildJsonObject { put("id", readingId) }).check()
+    }
+
     suspend fun deleteUserBook(
         accessToken: String,
         userBookId: Int,
@@ -142,7 +164,7 @@ internal fun ReadingChangeDto.row(missingReason: String? = null): UserBookDto =
     rowOrThrow(error ?: missingReason.takeIf { reading == null }, reading?.userBook)
 
 internal fun DeletedDto.check() {
-    rowOrThrow(error = null, row = id)
+    rowOrThrow(error, id)
 }
 
 private fun <T : Any> rowOrThrow(
@@ -219,6 +241,21 @@ mutation UpdateReading(${'$'}id: Int!, ${'$'}object: DatesReadInput!) {
   }
 }
 $LIBRARY_BOOK"""
+
+private const val ADD_READING = """
+mutation AddReading(${'$'}id: Int!, ${'$'}object: DatesReadInput!) {
+  result: insert_user_book_read(user_book_id: ${'$'}id, user_book_read: ${'$'}object) {
+    error
+    user_book_read { user_book { ...LibraryBook } }
+  }
+}
+$LIBRARY_BOOK"""
+
+private const val DELETE_READING = """
+mutation DeleteReading(${'$'}id: Int!) {
+  result: delete_user_book_read(id: ${'$'}id) { error id }
+}
+"""
 
 private const val DELETE_USER_BOOK = """
 mutation DeleteUserBook(${'$'}id: Int!) {

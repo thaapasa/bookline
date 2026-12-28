@@ -26,8 +26,8 @@ Bookline is an unofficial app. It is not affiliated with, endorsed by, or sponso
 
 - Cover, title, author, reading status, and your rating with half stars. Tap the cover to view it
   full-screen, then pinch or double-tap to zoom.
-- Tap the status, the rating or the dates of a reading to change them. You can also remove the book
-  from your library.
+- Tap the status, the rating or the dates of a reading to change them. You can also add and remove
+  readings, and remove the book from your library.
 - All series of the book, with links to them
 - The start and end dates of every reading
 - Average rating, ISBN, page count, publication year, date added, and your lists that have the book

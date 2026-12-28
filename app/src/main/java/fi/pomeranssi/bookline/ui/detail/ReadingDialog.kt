@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
@@ -28,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fi.pomeranssi.bookline.R
+import fi.pomeranssi.bookline.domain.model.Reading
 import fi.pomeranssi.bookline.ui.common.DateFormatters
 import fi.pomeranssi.bookline.ui.theme.BooklineTheme
 import java.time.Instant
@@ -35,24 +37,25 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /**
- * Lets the user change the dates of a reading. [endMarksRead] tells that Hardcover marks the book as
- * read when the reading gets an end date.
+ * Lets the user change the dates of [reading], or give the dates of a new one if it is null.
+ * [endMarksRead] tells that Hardcover marks the book as read when the reading gets an end date.
  */
 @Composable
 internal fun ReadingDialog(
-    startedAt: LocalDate?,
-    finishedAt: LocalDate?,
+    reading: Reading?,
     endMarksRead: Boolean,
     onDismiss: () -> Unit,
     onSave: (startedAt: LocalDate?, finishedAt: LocalDate?) -> Unit,
+    onRemove: () -> Unit = {},
 ) {
-    var start by remember { mutableStateOf(startedAt) }
-    var end by remember { mutableStateOf(finishedAt) }
+    var start by remember { mutableStateOf(reading?.startedAt) }
+    var end by remember { mutableStateOf(reading?.finishedAt) }
     val endIsBeforeStart = start?.let { end?.isBefore(it) } == true
+    val hasDate = start != null || end != null
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.reading_edit_title)) },
+        title = { Text(stringResource(if (reading != null) R.string.reading_edit_title else R.string.reading_add)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DateField(label = stringResource(R.string.reading_start), date = start, onDateChange = { start = it })
@@ -65,10 +68,18 @@ internal fun ReadingDialog(
                 } else if (endMarksRead && end != null) {
                     Text(stringResource(R.string.reading_end_marks_read))
                 }
+                if (reading != null) {
+                    TextButton(
+                        onClick = onRemove,
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    ) {
+                        Text(stringResource(R.string.reading_remove))
+                    }
+                }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(start, end) }, enabled = !endIsBeforeStart) {
+            TextButton(onClick = { onSave(start, end) }, enabled = !endIsBeforeStart && (hasDate || reading != null)) {
                 Text(stringResource(R.string.action_save))
             }
         },
@@ -165,8 +176,7 @@ private fun Long.toUtcDate(): LocalDate = Instant.ofEpochMilli(this).atZone(Zone
 private fun ReadingDialogPreview() {
     BooklineTheme(dynamicColor = false) {
         ReadingDialog(
-            startedAt = LocalDate.of(2026, 1, 4),
-            finishedAt = LocalDate.of(2026, 1, 20),
+            reading = Reading(id = 1, startedAt = LocalDate.of(2026, 1, 4), finishedAt = LocalDate.of(2026, 1, 20)),
             endMarksRead = true,
             onDismiss = {},
             onSave = { _, _ -> },

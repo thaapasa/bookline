@@ -54,6 +54,8 @@ internal data class ReadingOwnerDto(
 
 @Serializable
 internal data class DeletedDto(
+    /** Only the deletion of a reading has this. */
+    val error: String? = null,
     val id: Int? = null,
 )
 

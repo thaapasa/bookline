@@ -40,6 +40,13 @@ class BookDetailViewModel(
         finishedAt: LocalDate?,
     ) = libraryEditor.setReadingDates(bookId, reading, startedAt, finishedAt)
 
+    fun addReading(
+        startedAt: LocalDate?,
+        finishedAt: LocalDate?,
+    ) = libraryEditor.addReading(bookId, startedAt, finishedAt)
+
+    fun removeReading(reading: Reading) = libraryEditor.removeReading(bookId, reading.id)
+
     fun removeBook() = libraryEditor.removeBook(bookId)
 }
 

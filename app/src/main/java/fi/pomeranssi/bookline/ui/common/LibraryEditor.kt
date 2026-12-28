@@ -99,6 +99,30 @@ class LibraryEditor(
         }
     }
 
+    fun addReading(
+        bookId: Int,
+        startedAt: LocalDate?,
+        finishedAt: LocalDate?,
+    ) = changeBook(bookId) {
+        val dates =
+            buildJsonObject {
+                put("started_at", startedAt?.toString())
+                put("finished_at", finishedAt?.toString())
+            }
+        saveAnswer(request { hardcoverApi.addReading(it, bookId, dates) })
+    }
+
+    fun removeReading(
+        bookId: Int,
+        readingId: Int,
+    ) = changeBook(bookId) {
+        request { hardcoverApi.deleteReading(it, readingId) }
+        // The answer has no book. Hardcover changes nothing else in the book.
+        savedBook(bookId)?.let { book ->
+            save { bookRepository.saveBook(book.copy(readings = book.readings.filter { it.id != readingId })) }
+        }
+    }
+
     fun removeBook(bookId: Int) =
         changeBook(bookId) {
             request { hardcoverApi.deleteUserBook(it, bookId) }
