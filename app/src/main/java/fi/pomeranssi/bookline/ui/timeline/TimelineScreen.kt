@@ -252,40 +252,60 @@ private fun sectionTitleText(title: SectionTitle): String =
         }
     }
 
-/** The book in progress, and the later reading of a book that was read twice. */
+/** The books in progress, an open and a collapsed month, and a collapsed year. */
 private val previewSections: List<TimelineSection> =
-    timelineEntries(listOf(PreviewData.bookCurrentlyReading, PreviewData.bookRead)).let { entries ->
-        listOf(
+    buildList {
+        val entries = timelineEntries(PreviewData.books)
+
+        fun addItems(filter: (TimelineEntry) -> Boolean) {
+            entries.filter(filter).forEach { add(TimelineSection.Item(it)) }
+        }
+
+        fun entryCount(
+            year: Int,
+            month: Month? = null,
+        ) = entries.count { it.date?.year == year && (month == null || it.date?.month == month) }
+
+        add(
             TimelineSection.Header(
                 key = "currently-reading",
                 title = SectionTitle.CurrentlyReading,
                 level = SectionLevel.Top,
                 isCollapsed = false,
-                entryCount = 1,
+                entryCount = entries.count { it.isInProgress },
             ),
-            TimelineSection.Item(entries[0]),
+        )
+        addItems { it.isInProgress }
+        add(
+            TimelineSection.Header(
+                key = "2026",
+                title = SectionTitle.Text("2026"),
+                level = SectionLevel.Year,
+                isCollapsed = false,
+                entryCount = entryCount(year = 2026),
+                childKeys = listOf("2026-3", "2026-2", "2026-1"),
+            ),
+        )
+        for (month in listOf(Month.MARCH, Month.FEBRUARY, Month.JANUARY)) {
+            val isCollapsed = month == Month.FEBRUARY
+            add(
+                TimelineSection.Header(
+                    key = "2026-${month.value}",
+                    title = SectionTitle.MonthName(month),
+                    level = SectionLevel.Month,
+                    isCollapsed = isCollapsed,
+                    entryCount = entryCount(year = 2026, month = month),
+                ),
+            )
+            if (!isCollapsed) addItems { it.date?.year == 2026 && it.date?.month == month }
+        }
+        add(
             TimelineSection.Header(
                 key = "2025",
                 title = SectionTitle.Text("2025"),
                 level = SectionLevel.Year,
-                isCollapsed = false,
-                entryCount = 3,
-                childKeys = listOf("2025-12", "2025-11"),
-            ),
-            TimelineSection.Header(
-                key = "2025-12",
-                title = SectionTitle.MonthName(Month.DECEMBER),
-                level = SectionLevel.Month,
-                isCollapsed = false,
-                entryCount = 1,
-            ),
-            TimelineSection.Item(entries[1]),
-            TimelineSection.Header(
-                key = "2025-11",
-                title = SectionTitle.MonthName(Month.NOVEMBER),
-                level = SectionLevel.Month,
                 isCollapsed = true,
-                entryCount = 2,
+                entryCount = entryCount(year = 2025),
             ),
         )
     }

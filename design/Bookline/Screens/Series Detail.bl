@@ -33,7 +33,7 @@ d0844154476b3108 al(v) comp p(0,0) s(448,997) f[(f4fb034872d97475,tok(color.surf
         9d338befa851ab93 al(v,y(sb),pad(12:$space.12)) mref(9ac07cbbaed25336) p(85,0) s(fill,hug:120) min(,120) ext(331,) f[] "info"
           5987443dba583aa5 al(v) mref(b25bedacf70d4698) p(12,12) s(fill,hug:60) ext(307,) f[] "top"
             051201bb6439a083 t("#1 — Beyond the Horizon",Roboto,14,m,align(l),lh(1.4286),ls(0.1px),clamp(2)) mref(4669631002fe35a2) ov[textData] p(0,0) s(fill,hug:20) ext(307,) f[(3f66ce9e062707da,tok(color.onSurface,#1D1B20))] $typography.titleSmall "title"
-              spans[(19,23,$color.primary)]
+              spans[(0,23,$color.onSurface)]
             b104856cc01b7e68 t("A. J. Morgan",Roboto,14,r,align(l),lh(1.4286),ls(0.2001px),clamp(1)) mref(6d712cb9180557df) p(0,20) s(fill,hug:20) ext(307,) f[(11261ff4cb4e0329,tok(color.onSurfaceVariant,#49454F))] $typography.bodyMedium "authors"
             551c7dbb2ef0441f al(v,pad(4:$space.4,0:$space.0,0:$space.0,0:$space.0)) mref(5259986d0cda44b6) p(0,40) s(hug:80,hug:20) f[] "rating"
               3b4cdbcb643ae991 inst(RatingStars,canvas(Components/Components),emb,al(h,y(c))) at(rating(4.5),use(card)) mref(11a676920d292271) p(0,4) s(hug:80,16) f[] "RatingStars"
@@ -61,7 +61,7 @@ d0844154476b3108 al(v) comp p(0,0) s(448,997) f[(f4fb034872d97475,tok(color.surf
         5b90bd93bbf3b1ba al(v,y(sb),pad(12:$space.12)) mref(9ac07cbbaed25336) p(85,0) s(fill,hug:120) min(,120) ext(331,) f[] "info"
           a2d25ab22bac14bf al(v) mref(b25bedacf70d4698) p(12,12) s(fill,hug:40) ext(307,) f[] "top"
             971339c89bda94c0 t("#2 — The Silent Valleys",Roboto,14,m,align(l),lh(1.4286),ls(0.1px),clamp(2)) mref(4669631002fe35a2) ov[textData] p(0,0) s(fill,hug:20) ext(307,) f[(33310c132690fac9,tok(color.onSurface,#1D1B20))] $typography.titleSmall "title"
-              spans[(19,23,$color.primary)]
+              spans[(0,23,$color.onSurface)]
             0abd8d17b5f13cf1 t("A. J. Morgan",Roboto,14,r,align(l),lh(1.4286),ls(0.2001px),clamp(1)) mref(6d712cb9180557df) p(0,20) s(fill,hug:20) ext(307,) f[(5c42c98c7c41a3d7,tok(color.onSurfaceVariant,#49454F))] $typography.bodyMedium "authors"
             a40709634c696811 al(v,pad(4:$space.4,0:$space.0,0:$space.0,0:$space.0)) mref(5259986d0cda44b6) p(0,0) s(hug:64,hug:20) f[] hidden "rating"
               3ad0e3172d2f2841 inst(RatingStars,canvas(Components/Components),emb,al(h,y(c))) at(rating(4),use(card)) mref(11a676920d292271) p(0,4) s(hug:64,16) f[] "RatingStars"
@@ -93,7 +93,7 @@ d0844154476b3108 al(v) comp p(0,0) s(448,997) f[(f4fb034872d97475,tok(color.surf
         ce25a4e601497868 al(v,y(sb),pad(12:$space.12)) mref(9ac07cbbaed25336) p(85,0) s(fill,hug:120) min(,120) ext(331,) f[] "info"
           99b7f5e979c64411 al(v) mref(b25bedacf70d4698) p(12,12) s(fill,hug:40) ext(307,) f[] "top"
             fba1bd5ab6fa7fd6 t("#3 — Crown of Thornspire",Roboto,14,m,align(l),lh(1.4286),ls(0.1px),clamp(2)) mref(4669631002fe35a2) ov[textData] p(0,0) s(fill,hug:20) ext(307,) f[(1cd4878ab50b1924,tok(color.onSurface,#1D1B20))] $typography.titleSmall "title"
-              spans[(15,24,$color.primary)]
+              spans[(0,24,$color.onSurface)]
             f6ac9d4c321d5278 t("A. J. Morgan",Roboto,14,r,align(l),lh(1.4286),ls(0.2001px),clamp(1)) mref(6d712cb9180557df) ov[textData] p(0,20) s(fill,hug:20) ext(307,) f[(aca66c4a7cd752f2,tok(color.onSurfaceVariant,#49454F))] $typography.bodyMedium "authors"
             808ceea90b8fdfd5 al(v,pad(4:$space.4,0:$space.0,0:$space.0,0:$space.0)) mref(5259986d0cda44b6) p(0,0) s(hug:64,hug:20) f[] hidden "rating"
               e746cb991fb55f32 inst(RatingStars,canvas(Components/Components),emb,al(h,y(c))) at(rating(4),use(card)) mref(11a676920d292271) p(0,4) s(hug:64,16) f[] "RatingStars"
@@ -149,7 +149,7 @@ d0844154476b3108 al(v) comp p(0,0) s(448,997) f[(f4fb034872d97475,tok(color.surf
         a1cec3c45725fce5 al(v,y(sb),pad(12:$space.12)) mref(9ac07cbbaed25336) p(85,0) s(fill,hug:120) min(,120) ext(331,) f[] "info"
           ac23c8c85cfb817c al(v) mref(b25bedacf70d4698) p(12,12) s(fill,hug:60) ext(307,) f[] "top"
             e14ad0068080a9ba t("#1 — Beyond the Horizon",Roboto,14,m,align(l),lh(1.4286),ls(0.1px),clamp(2)) mref(4669631002fe35a2) ov[textData] carry[textData] p(0,0) s(fill,hug:20) ext(307,) f[(3f66ce9e062707da,tok(color.onSurface,#E6E0E9))] $typography.titleSmall "title"
-              spans[(19,23,$color.primary)]
+              spans[(0,23,$color.onSurface)]
             631c59941a34376a t("A. J. Morgan",Roboto,14,r,align(l),lh(1.4286),ls(0.2001px),clamp(1)) mref(6d712cb9180557df) p(0,20) s(fill,hug:20) ext(307,) f[(11261ff4cb4e0329,tok(color.onSurfaceVariant,#CAC4D0))] $typography.bodyMedium "authors"
             6a0c8b0664dd306d al(v,pad(4:$space.4,0:$space.0,0:$space.0,0:$space.0)) mref(5259986d0cda44b6) p(0,40) s(hug:80,hug:20) f[] "rating"
               e3dc59405602d32f inst(RatingStars,canvas(Components/Components),emb,al(h,y(c))) at(rating(4.5),use(card)) mref(11a676920d292271) p(0,4) s(hug:80,16) f[] "RatingStars"
@@ -178,7 +178,7 @@ d0844154476b3108 al(v) comp p(0,0) s(448,997) f[(f4fb034872d97475,tok(color.surf
         013cf269c80ad922 al(v,y(sb),pad(12:$space.12)) mref(9ac07cbbaed25336) p(85,0) s(fill,hug:120) min(,120) ext(331,) f[] "info"
           9b45ad71b2ca7864 al(v) mref(b25bedacf70d4698) p(12,12) s(fill,hug:40) ext(307,) f[] "top"
             c8812b92845628cb t("#2 — The Silent Valleys",Roboto,14,m,align(l),lh(1.4286),ls(0.1px),clamp(2)) mref(4669631002fe35a2) ov[textData] carry[textData] p(0,0) s(fill,hug:20) ext(307,) f[(33310c132690fac9,tok(color.onSurface,#E6E0E9))] $typography.titleSmall "title"
-              spans[(19,23,$color.primary)]
+              spans[(0,23,$color.onSurface)]
             972be3d587e9a9d0 t("A. J. Morgan",Roboto,14,r,align(l),lh(1.4286),ls(0.2001px),clamp(1)) mref(6d712cb9180557df) p(0,20) s(fill,hug:20) ext(307,) f[(5c42c98c7c41a3d7,tok(color.onSurfaceVariant,#CAC4D0))] $typography.bodyMedium "authors"
             2a2310b732a118b4 al(v,pad(4:$space.4,0:$space.0,0:$space.0,0:$space.0)) mref(5259986d0cda44b6) p(0,0) s(hug:64,hug:20) f[] hidden "rating"
               f354186d278509e5 inst(RatingStars,canvas(Components/Components),emb,al(h,y(c))) at(rating(4),use(card)) mref(11a676920d292271) p(0,4) s(hug:64,16) f[] "RatingStars"
@@ -212,7 +212,7 @@ d0844154476b3108 al(v) comp p(0,0) s(448,997) f[(f4fb034872d97475,tok(color.surf
         3a8eb412b0929e59 al(v,y(sb),pad(12:$space.12)) mref(9ac07cbbaed25336) p(85,0) s(fill,hug:120) min(,120) ext(331,) f[] "info"
           0367d715db8e3d4a al(v) mref(b25bedacf70d4698) p(12,12) s(fill,hug:40) ext(307,) f[] "top"
             a9e5fb6f1b3ea4b9 t("#3 — Crown of Thornspire",Roboto,14,m,align(l),lh(1.4286),ls(0.1px),clamp(2)) mref(4669631002fe35a2) ov[textData] carry[textData] p(0,0) s(fill,hug:20) ext(307,) f[(1cd4878ab50b1924,tok(color.onSurface,#E6E0E9))] $typography.titleSmall "title"
-              spans[(15,24,$color.primary)]
+              spans[(0,24,$color.onSurface)]
             e1b374817b0da33c t("A. J. Morgan",Roboto,14,r,align(l),lh(1.4286),ls(0.2001px),clamp(1)) mref(6d712cb9180557df) ov[textData] carry[textData] p(0,20) s(fill,hug:20) ext(307,) f[(aca66c4a7cd752f2,tok(color.onSurfaceVariant,#CAC4D0))] $typography.bodyMedium "authors"
             4f2538c61282729a al(v,pad(4:$space.4,0:$space.0,0:$space.0,0:$space.0)) mref(5259986d0cda44b6) p(0,0) s(hug:64,hug:20) f[] hidden "rating"
               a7692fe28f4c9701 inst(RatingStars,canvas(Components/Components),emb,al(h,y(c))) at(rating(4),use(card)) mref(11a676920d292271) p(0,4) s(hug:64,16) f[] "RatingStars"
@@ -268,7 +268,7 @@ eabbf0354ea22666 inst("Series Detail",emb,al(v)) ov[size] p(1056,0) s(384,832) f
         842a5660cb49e09f al(v,y(sb),pad(12:$space.12)) mref(9ac07cbbaed25336) p(85,0) s(fill,hug:120) min(,120) ext(267,) f[] "info"
           b24bed06d9d1df12 al(v) mref(b25bedacf70d4698) p(12,12) s(fill,hug:60) ext(243,) f[] "top"
             3bdb4792038a9547 t("#1 — Beyond the Horizon",Roboto,14,m,align(l),lh(1.4286),ls(0.1px),clamp(2)) mref(4669631002fe35a2) ov[textData] carry[textData] p(0,0) s(fill,hug:20) ext(243,) f[(3f66ce9e062707da,tok(color.onSurface,#1D1B20))] $typography.titleSmall "title"
-              spans[(19,23,$color.primary)]
+              spans[(0,23,$color.onSurface)]
             0351eff5ddea3ec7 t("A. J. Morgan",Roboto,14,r,align(l),lh(1.4286),ls(0.2001px),clamp(1)) mref(6d712cb9180557df) p(0,20) s(fill,hug:20) ext(243,) f[(11261ff4cb4e0329,tok(color.onSurfaceVariant,#49454F))] $typography.bodyMedium "authors"
             982024777d22af16 al(v,pad(4:$space.4,0:$space.0,0:$space.0,0:$space.0)) mref(5259986d0cda44b6) p(0,40) s(hug:80,hug:20) f[] "rating"
               11143b748c59a15c inst(RatingStars,canvas(Components/Components),emb,al(h,y(c))) at(rating(4.5),use(card)) mref(11a676920d292271) p(0,4) s(hug:80,16) f[] "RatingStars"
@@ -296,7 +296,7 @@ eabbf0354ea22666 inst("Series Detail",emb,al(v)) ov[size] p(1056,0) s(384,832) f
         4140225756bf844e al(v,y(sb),pad(12:$space.12)) mref(9ac07cbbaed25336) p(85,0) s(fill,hug:120) min(,120) ext(267,) f[] "info"
           d894f89f4a13fdb2 al(v) mref(b25bedacf70d4698) p(12,12) s(fill,hug:40) ext(243,) f[] "top"
             9ea153a4d846d0c0 t("#2 — The Silent Valleys",Roboto,14,m,align(l),lh(1.4286),ls(0.1px),clamp(2)) mref(4669631002fe35a2) ov[textData] carry[textData] p(0,0) s(fill,hug:20) ext(243,) f[(33310c132690fac9,tok(color.onSurface,#1D1B20))] $typography.titleSmall "title"
-              spans[(19,23,$color.primary)]
+              spans[(0,23,$color.onSurface)]
             c3865aea98516227 t("A. J. Morgan",Roboto,14,r,align(l),lh(1.4286),ls(0.2001px),clamp(1)) mref(6d712cb9180557df) p(0,20) s(fill,hug:20) ext(243,) f[(5c42c98c7c41a3d7,tok(color.onSurfaceVariant,#49454F))] $typography.bodyMedium "authors"
             428f70edd9d9bc21 al(v,pad(4:$space.4,0:$space.0,0:$space.0,0:$space.0)) mref(5259986d0cda44b6) p(0,0) s(hug:64,hug:20) f[] hidden "rating"
               70764e9a400dc247 inst(RatingStars,canvas(Components/Components),emb,al(h,y(c))) at(rating(4),use(card)) mref(11a676920d292271) p(0,4) s(hug:64,16) f[] "RatingStars"
@@ -328,7 +328,7 @@ eabbf0354ea22666 inst("Series Detail",emb,al(v)) ov[size] p(1056,0) s(384,832) f
         60f5e1309d20a90b al(v,y(sb),pad(12:$space.12)) mref(9ac07cbbaed25336) p(85,0) s(fill,hug:120) min(,120) ext(267,) f[] "info"
           06ee12fbfc37be17 al(v) mref(b25bedacf70d4698) p(12,12) s(fill,hug:40) ext(243,) f[] "top"
             9056153a787af16f t("#3 — Crown of Thornspire",Roboto,14,m,align(l),lh(1.4286),ls(0.1px),clamp(2)) mref(4669631002fe35a2) ov[textData] carry[textData] p(0,0) s(fill,hug:20) ext(243,) f[(1cd4878ab50b1924,tok(color.onSurface,#1D1B20))] $typography.titleSmall "title"
-              spans[(15,24,$color.primary)]
+              spans[(0,24,$color.onSurface)]
             4ad7f6bedeb829a7 t("A. J. Morgan",Roboto,14,r,align(l),lh(1.4286),ls(0.2001px),clamp(1)) mref(6d712cb9180557df) ov[textData] carry[textData] p(0,20) s(fill,hug:20) ext(243,) f[(aca66c4a7cd752f2,tok(color.onSurfaceVariant,#49454F))] $typography.bodyMedium "authors"
             e0aeaafcf60aa314 al(v,pad(4:$space.4,0:$space.0,0:$space.0,0:$space.0)) mref(5259986d0cda44b6) p(0,0) s(hug:64,hug:20) f[] hidden "rating"
               bba13405e858fc07 inst(RatingStars,canvas(Components/Components),emb,al(h,y(c))) at(rating(4),use(card)) mref(11a676920d292271) p(0,4) s(hug:64,16) f[] "RatingStars"
@@ -351,7 +351,7 @@ eabbf0354ea22666 inst("Series Detail",emb,al(v)) ov[size] p(1056,0) s(384,832) f
                   vr(r1) f[(d226659d078dfcbd,tok(color.secondary,#625B71))]
               0f45197da8c33d10 t("Want to read",Roboto,11,m,align(l),lh(1.4546),ls(0.4999px)) mref(8729b1a06f8052c2) p(18,0) s(hug:68.07,hug:16.01) f[(85d1e3cda0c9c6e3,tok(color.secondary,#625B71))] $typography.labelSmall "label"
             4431f1662496a384 t("388 pages · Published 2015",Roboto,11,m,align(l),lh(1.4546),ls(0.4999px)) mref(c0a07649026ee364) ov[isVisible] carry[isVisible] p(0,18.01) s(fill,hug:16.01) ext(307,) f[(38edac762f9686fc,tok(color.onSurfaceVariant,#49454F))] hidden $typography.labelSmall "meta"
-  65ee47a044ae1ed2 inst(GestureBar,canvas(Components/Primitives),emb,al(h,x(c),y(c))) ov[layoutBehavior] mid(7260ff44671b114e) mref(9c20ffaa6f25fce9) p(0,808) s(384,24) f[] abs pin(lr,b) "GestureBar"
+  65ee47a044ae1ed2 inst(GestureBar,canvas(Components/Primitives),emb,al(h,x(c),y(c))) ov[layoutBehavior,size] mid(7260ff44671b114e) mref(9c20ffaa6f25fce9,vectorPath) p(0,808) s(384,24) f[] abs pin(lr,b) "GestureBar"
     417049f9bc01e193 r mref(c48d1c0022bc22d6) p(138,10) s(108,4) f[(49e29c7f2d1ef90b,tok(color.onSurface,#1D1B20))] rd(9999:$shape.full) "handle"
   6244716505f4a62d al(v,x(c),y(c)) mref(b415e2c2a0f6bee9) p(0,0) s(384,832) f[] abs pin(lr,tb) hidden "overlay"
 237253cebabc0af6 inst("Series Detail",emb,al(v)) ov[fills,designSystem,size] ds(, theme(dark)) p(1520,0) s(384,832) f[(f4fb034872d97475,tok(color.surface,#141218))] clip "Series Detail · Galaxy A15 dark"
@@ -384,7 +384,7 @@ eabbf0354ea22666 inst("Series Detail",emb,al(v)) ov[size] p(1056,0) s(384,832) f
         062a7b45553c7380 al(v,y(sb),pad(12:$space.12)) mref(9ac07cbbaed25336) p(85,0) s(fill,hug:120) min(,120) ext(267,) f[] "info"
           46df609d02c41513 al(v) mref(b25bedacf70d4698) p(12,12) s(fill,hug:60) ext(243,) f[] "top"
             a58e36e32c46e7b0 t("#1 — Beyond the Horizon",Roboto,14,m,align(l),lh(1.4286),ls(0.1px),clamp(2)) mref(4669631002fe35a2) ov[textData] carry[textData] p(0,0) s(fill,hug:20) ext(243,) f[(3f66ce9e062707da,tok(color.onSurface,#E6E0E9))] $typography.titleSmall "title"
-              spans[(19,23,$color.primary)]
+              spans[(0,23,$color.onSurface)]
             e22a49030412d46a t("A. J. Morgan",Roboto,14,r,align(l),lh(1.4286),ls(0.2001px),clamp(1)) mref(6d712cb9180557df) p(0,20) s(fill,hug:20) ext(243,) f[(11261ff4cb4e0329,tok(color.onSurfaceVariant,#CAC4D0))] $typography.bodyMedium "authors"
             fc8a53f3cdc65c5a al(v,pad(4:$space.4,0:$space.0,0:$space.0,0:$space.0)) mref(5259986d0cda44b6) p(0,40) s(hug:80,hug:20) f[] "rating"
               c43efc70c59a01d8 inst(RatingStars,canvas(Components/Components),emb,al(h,y(c))) at(rating(4.5),use(card)) mref(11a676920d292271) p(0,4) s(hug:80,16) f[] "RatingStars"
@@ -413,7 +413,7 @@ eabbf0354ea22666 inst("Series Detail",emb,al(v)) ov[size] p(1056,0) s(384,832) f
         247449efa785bca2 al(v,y(sb),pad(12:$space.12)) mref(9ac07cbbaed25336) p(85,0) s(fill,hug:120) min(,120) ext(267,) f[] "info"
           518c7d1dde5f3e64 al(v) mref(b25bedacf70d4698) p(12,12) s(fill,hug:40) ext(243,) f[] "top"
             b35bf0ddb2196621 t("#2 — The Silent Valleys",Roboto,14,m,align(l),lh(1.4286),ls(0.1px),clamp(2)) mref(4669631002fe35a2) ov[textData] carry[textData] p(0,0) s(fill,hug:20) ext(243,) f[(33310c132690fac9,tok(color.onSurface,#E6E0E9))] $typography.titleSmall "title"
-              spans[(19,23,$color.primary)]
+              spans[(0,23,$color.onSurface)]
             8db2ccf2e2c1bdd0 t("A. J. Morgan",Roboto,14,r,align(l),lh(1.4286),ls(0.2001px),clamp(1)) mref(6d712cb9180557df) p(0,20) s(fill,hug:20) ext(243,) f[(5c42c98c7c41a3d7,tok(color.onSurfaceVariant,#CAC4D0))] $typography.bodyMedium "authors"
             3b62c348599a454d al(v,pad(4:$space.4,0:$space.0,0:$space.0,0:$space.0)) mref(5259986d0cda44b6) p(0,0) s(hug:64,hug:20) f[] hidden "rating"
               1cd4970be71bf438 inst(RatingStars,canvas(Components/Components),emb,al(h,y(c))) at(rating(4),use(card)) mref(11a676920d292271) p(0,4) s(hug:64,16) f[] "RatingStars"
@@ -447,7 +447,7 @@ eabbf0354ea22666 inst("Series Detail",emb,al(v)) ov[size] p(1056,0) s(384,832) f
         d90b08bc8c9a5d84 al(v,y(sb),pad(12:$space.12)) mref(9ac07cbbaed25336) p(85,0) s(fill,hug:120) min(,120) ext(267,) f[] "info"
           b2ad7a135bf7ce03 al(v) mref(b25bedacf70d4698) p(12,12) s(fill,hug:40) ext(243,) f[] "top"
             9179255b9efd9367 t("#3 — Crown of Thornspire",Roboto,14,m,align(l),lh(1.4286),ls(0.1px),clamp(2)) mref(4669631002fe35a2) ov[textData] carry[textData] p(0,0) s(fill,hug:20) ext(243,) f[(1cd4878ab50b1924,tok(color.onSurface,#E6E0E9))] $typography.titleSmall "title"
-              spans[(15,24,$color.primary)]
+              spans[(0,24,$color.onSurface)]
             8fefe8b7c5b9b027 t("A. J. Morgan",Roboto,14,r,align(l),lh(1.4286),ls(0.2001px),clamp(1)) mref(6d712cb9180557df) ov[textData] carry[textData] p(0,20) s(fill,hug:20) ext(243,) f[(aca66c4a7cd752f2,tok(color.onSurfaceVariant,#CAC4D0))] $typography.bodyMedium "authors"
             bf5bb8cf097459e6 al(v,pad(4:$space.4,0:$space.0,0:$space.0,0:$space.0)) mref(5259986d0cda44b6) p(0,0) s(hug:64,hug:20) f[] hidden "rating"
               b25784e0eb389410 inst(RatingStars,canvas(Components/Components),emb,al(h,y(c))) at(rating(4),use(card)) mref(11a676920d292271) p(0,4) s(hug:64,16) f[] "RatingStars"
@@ -470,7 +470,7 @@ eabbf0354ea22666 inst("Series Detail",emb,al(v)) ov[size] p(1056,0) s(384,832) f
                   vr(r1) f[(d226659d078dfcbd,tok(color.secondary,#CCC2DC))]
               6ad40ce5d49cb75f t("Want to read",Roboto,11,m,align(l),lh(1.4546),ls(0.4999px)) mref(8729b1a06f8052c2) p(18,0) s(hug:68.07,hug:16.01) f[(85d1e3cda0c9c6e3,tok(color.secondary,#CCC2DC))] $typography.labelSmall "label"
             30e1a5aa62b25dc0 t("388 pages · Published 2015",Roboto,11,m,align(l),lh(1.4546),ls(0.4999px)) mref(c0a07649026ee364) ov[isVisible] carry[isVisible] p(0,18.01) s(fill,hug:16.01) ext(307,) f[(38edac762f9686fc,tok(color.onSurfaceVariant,#CAC4D0))] hidden $typography.labelSmall "meta"
-  c7466ec6b2dd6c76 inst(GestureBar,canvas(Components/Primitives),emb,al(h,x(c),y(c))) ov[layoutBehavior] mid(7260ff44671b114e) mref(9c20ffaa6f25fce9) p(0,808) s(384,24) f[] abs pin(lr,b) "GestureBar"
+  c7466ec6b2dd6c76 inst(GestureBar,canvas(Components/Primitives),emb,al(h,x(c),y(c))) ov[layoutBehavior,size] mid(7260ff44671b114e) mref(9c20ffaa6f25fce9,vectorPath) p(0,808) s(384,24) f[] abs pin(lr,b) "GestureBar"
     c7b70807490904ed r mref(c48d1c0022bc22d6) p(138,10) s(108,4) f[(49e29c7f2d1ef90b,tok(color.onSurface,#E6E0E9))] rd(9999:$shape.full) "handle"
   9656fe19e5063860 al(v,x(c),y(c)) mref(b415e2c2a0f6bee9) p(0,0) s(384,832) f[] abs pin(lr,tb) hidden "overlay"
 bp:end

@@ -16,12 +16,13 @@ import java.time.LocalDate
  * `BookCover`), so neither the fixtures' images nor this data reaches the
  * release APK.
  *
- * Base books cover the reading statuses; tweak per-preview details with
+ * The public books cover the reading statuses; tweak per-preview details with
  * `copy()` at the call site.
  */
 internal object PreviewData {
     private val fantasy = BookList(id = 1, name = "Fantasy")
-    val lists = listOf(fantasy, BookList(id = 2, name = "Sci-fi"))
+    private val sciFi = BookList(id = 2, name = "Sci-fi")
+    val lists = listOf(fantasy, sciFi)
 
     /** Read twice, and rated with a half star. */
     val bookRead =
@@ -91,6 +92,7 @@ internal object PreviewData {
             id = 4,
             status = ReadingStatus.Paused,
             title = "The Hollow Crossing",
+            coverUrl = "preview://preview_cover_hollow_crossing",
             pages = 356,
             publishedYear = 2023,
             averageRating = 3.98,
@@ -120,40 +122,236 @@ internal object PreviewData {
                 ),
         )
 
-    private val bookInAnotherSeries =
+    private val bookAshenRoad =
         bookToRead.copy(
             id = 6,
+            hardcoverBookId = 106,
+            dateAdded = LocalDate.of(2025, 10, 12),
             title = "The Ashen Road",
             authors = listOf("E. V. Hale"),
+            coverUrl = "preview://preview_cover_ashen_road",
             pages = 388,
             publishedYear = 2015,
             averageRating = 4.05,
-            series =
+            series = listOf(ashenRoads(1)),
+            lists = listOf(fantasy),
+        )
+
+    private val bookEmberGate =
+        bookToRead.copy(
+            id = 7,
+            hardcoverBookId = 107,
+            dateAdded = LocalDate.of(2025, 10, 11),
+            title = "The Ember Gate",
+            authors = listOf("E. V. Hale"),
+            coverUrl = "preview://preview_cover_ember_gate",
+            pages = 421,
+            publishedYear = 2018,
+            averageRating = 4.12,
+            series = listOf(ashenRoads(2)),
+            lists = listOf(fantasy),
+        )
+
+    private val bookLowOrbit =
+        bookToRead.copy(
+            id = 8,
+            hardcoverBookId = 108,
+            status = ReadingStatus.Read,
+            rating = 4.5,
+            dateAdded = LocalDate.of(2025, 12, 20),
+            title = "Low Orbit Lullaby",
+            authors = listOf("Mirela Santor"),
+            coverUrl = "preview://preview_cover_low_orbit_lullaby",
+            pages = 298,
+            publishedYear = 2022,
+            averageRating = 4.27,
+            readings =
                 listOf(
-                    SeriesEntry(seriesId = 2, name = "The Ashen Roads", position = 1.0, number = "1", isMain = true),
+                    Reading(id = 6, startedAt = LocalDate.of(2026, 1, 30), finishedAt = LocalDate.of(2026, 2, 14)),
                 ),
+            series = listOf(kestrelStation(1)),
+            lists = listOf(sciFi),
         )
 
-    val books = listOf(bookRead, bookCurrentlyReading, bookToRead)
+    private val bookQuietAirlock =
+        bookToRead.copy(
+            id = 9,
+            hardcoverBookId = 109,
+            status = ReadingStatus.CurrentlyReading,
+            dateAdded = LocalDate.of(2026, 2, 15),
+            title = "The Quiet Airlock",
+            authors = listOf("Mirela Santor"),
+            coverUrl = "preview://preview_cover_quiet_airlock",
+            pages = 344,
+            publishedYear = 2024,
+            averageRating = 4.18,
+            readings = listOf(Reading(id = 7, startedAt = LocalDate.of(2026, 4, 2), finishedAt = null)),
+            series = listOf(kestrelStation(2)),
+            lists = listOf(sciFi),
+        )
 
-    /** The first book is the second of The Horizon Cycle, so that the list shows a cover image. */
-    val toReadBooks =
+    private val bookLanternPier =
+        bookToRead.copy(
+            id = 10,
+            hardcoverBookId = 110,
+            status = ReadingStatus.Read,
+            rating = 4.0,
+            dateAdded = LocalDate.of(2025, 12, 18),
+            title = "Murder at Lantern Pier",
+            authors = listOf("Nell Ashbyrne"),
+            coverUrl = "preview://preview_cover_murder_at_lantern_pier",
+            pages = 287,
+            publishedYear = 2018,
+            averageRating = 3.94,
+            readings =
+                listOf(
+                    Reading(id = 8, startedAt = LocalDate.of(2025, 12, 27), finishedAt = LocalDate.of(2026, 1, 6)),
+                ),
+            series = listOf(lanternPier(1)),
+        )
+
+    private val bookClockmaker =
+        bookToRead.copy(
+            id = 11,
+            hardcoverBookId = 111,
+            status = ReadingStatus.Read,
+            rating = 4.0,
+            dateAdded = LocalDate.of(2026, 1, 7),
+            title = "The Drowned Clockmaker",
+            authors = listOf("Nell Ashbyrne"),
+            coverUrl = "preview://preview_cover_drowned_clockmaker",
+            pages = 312,
+            publishedYear = 2020,
+            averageRating = 4.02,
+            readings =
+                listOf(
+                    Reading(id = 9, startedAt = LocalDate.of(2026, 3, 21), finishedAt = LocalDate.of(2026, 3, 28)),
+                ),
+            series = listOf(lanternPier(2)),
+        )
+
+    private val bookPaperLanterns =
+        bookToRead.copy(
+            id = 12,
+            hardcoverBookId = 112,
+            status = ReadingStatus.Read,
+            rating = 4.5,
+            dateAdded = LocalDate.of(2025, 11, 1),
+            title = "Paper Lanterns in Winter",
+            authors = listOf("Sora Minemoto"),
+            coverUrl = "preview://preview_cover_paper_lanterns_in_winter",
+            pages = 224,
+            publishedYear = 2016,
+            averageRating = 4.35,
+            readings =
+                listOf(
+                    Reading(id = 10, startedAt = LocalDate.of(2025, 11, 16), finishedAt = LocalDate.of(2025, 11, 29)),
+                ),
+            series = emptyList(),
+        )
+
+    private val bookGlasshouse =
+        bookToRead.copy(
+            id = 13,
+            hardcoverBookId = 113,
+            status = ReadingStatus.Read,
+            rating = 3.0,
+            dateAdded = LocalDate.of(2025, 6, 30),
+            title = "Glasshouse Summer",
+            authors = listOf("Priya Lindholt"),
+            coverUrl = "preview://preview_cover_glasshouse_summer",
+            pages = 336,
+            publishedYear = 2023,
+            averageRating = 3.62,
+            readings =
+                listOf(
+                    Reading(id = 11, startedAt = LocalDate.of(2025, 7, 19), finishedAt = LocalDate.of(2025, 8, 3)),
+                ),
+            series = emptyList(),
+        )
+
+    private val bookSmallStorms =
+        bookToRead.copy(
+            id = 14,
+            hardcoverBookId = 114,
+            dateAdded = LocalDate.of(2026, 3, 29),
+            title = "A Field Guide to Small Storms",
+            authors = listOf("Ines Valtamo"),
+            coverUrl = "preview://preview_cover_field_guide_small_storms",
+            pages = 256,
+            publishedYear = 2025,
+            averageRating = 4.08,
+            series = emptyList(),
+        )
+
+    private val bookOrchard =
+        bookToRead.copy(
+            id = 15,
+            hardcoverBookId = 115,
+            dateAdded = LocalDate.of(2026, 1, 18),
+            title = "The Cartographer's Orchard",
+            authors = listOf("Tomas Weirling"),
+            coverUrl = "preview://preview_cover_cartographers_orchard",
+            pages = 468,
+            publishedYear = 2021,
+            averageRating = 4.21,
+            series = emptyList(),
+            lists = listOf(fantasy),
+        )
+
+    /** All books in the order of the library, which is by title. */
+    val books =
         listOf(
-            bookCurrentlyReading.copy(status = ReadingStatus.WantToRead, readings = emptyList()),
-            bookInAnotherSeries,
+            bookSmallStorms,
+            bookRead,
             bookToRead,
+            bookGlasshouse,
+            bookLowOrbit,
+            bookLanternPier,
+            bookPaperLanterns,
+            bookAshenRoad,
+            bookOrchard,
+            bookClockmaker,
+            bookEmberGate,
+            bookPaused,
+            bookQuietAirlock,
+            bookDidNotFinish,
+            bookCurrentlyReading,
         )
 
-    val series = Series(id = 1, name = "The Horizon Cycle", books = books)
+    /** Latest added first. */
+    val toReadBooks = listOf(bookSmallStorms, bookOrchard, bookAshenRoad, bookEmberGate, bookToRead)
 
-    val seriesList = listOf(series, Series(id = 2, name = "The Ashen Roads", books = listOf(bookInAnotherSeries)))
+    val series =
+        Series(id = 1, name = "The Horizon Cycle", books = listOf(bookRead, bookCurrentlyReading, bookToRead))
 
-    private fun horizonCycle(number: Int) =
-        SeriesEntry(
-            seriesId = 1,
-            name = "The Horizon Cycle",
-            position = number.toDouble(),
-            number = "$number",
-            isMain = true,
+    /** Latest read first. */
+    val seriesList =
+        listOf(
+            Series(id = 4, name = "Lantern Pier Mysteries", books = listOf(bookLanternPier, bookClockmaker)),
+            Series(id = 3, name = "The Salt Marches", books = listOf(bookDidNotFinish)),
+            Series(id = 5, name = "Kestrel Station", books = listOf(bookLowOrbit, bookQuietAirlock)),
+            series,
+            Series(id = 2, name = "The Ashen Roads", books = listOf(bookAshenRoad, bookEmberGate)),
         )
+
+    private fun horizonCycle(number: Int) = seriesEntry(seriesId = 1, name = "The Horizon Cycle", number = number)
+
+    private fun ashenRoads(number: Int) = seriesEntry(seriesId = 2, name = "The Ashen Roads", number = number)
+
+    private fun lanternPier(number: Int) = seriesEntry(seriesId = 4, name = "Lantern Pier Mysteries", number = number)
+
+    private fun kestrelStation(number: Int) = seriesEntry(seriesId = 5, name = "Kestrel Station", number = number)
+
+    private fun seriesEntry(
+        seriesId: Int,
+        name: String,
+        number: Int,
+    ) = SeriesEntry(
+        seriesId = seriesId,
+        name = name,
+        position = number.toDouble(),
+        number = "$number",
+        isMain = true,
+    )
 }

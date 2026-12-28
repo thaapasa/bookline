@@ -54,7 +54,8 @@ The design follows the code by name:
   `MaterialTheme.typography.X`.
 - A master component has the same name as its composable in the code, if it has one. Its variant axes
   match the parameters or the states that change how it looks.
-- The sample books are invented. Most of them come from `PreviewData` in `ui/common`.
+- The sample books are invented. They come from `PreviewData` in `ui/common`. _Crown of
+  Thornspire_ has no cover, to show how such a book looks.
 - The sample texts are the texts of the app, from `app/src/main/res/values/strings.xml`.
 
 When you change a color, a component, or a screen in the code, change the design to match, and the

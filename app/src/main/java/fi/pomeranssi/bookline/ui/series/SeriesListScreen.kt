@@ -173,7 +173,7 @@ private fun SeriesListContentPreview() {
 private fun SeriesListContentWithErrorPreview() {
     BooklineTheme(dynamicColor = false) {
         SeriesListContent(
-            series = PreviewData.seriesList.take(1),
+            series = listOf(PreviewData.series),
             filterText = "horizon",
             onFilterTextChange = {},
             syncError = SyncError.Network,

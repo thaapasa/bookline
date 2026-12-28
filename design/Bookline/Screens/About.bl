@@ -204,7 +204,7 @@ e0e2197a256e89d8 inst(About,emb,al(v)) ov[fills,designSystem] ds(, theme(dark)) 
               vr(r1) f[(bf3670e51785317f,tok(color.primary,#6650A4))]
               vr(r2) f[(bf3670e51785317f,tok(color.primary,#6650A4))]
           919ecc6ed4d85d6a t("Source code on GitHub",Roboto,14,m,align(l),lh(1.4286),ls(0.1px)) mref(04cb77becec0aaf4) ov[textData] carry[textData] p(38,10) s(hug:145.26,hug:20) f[(d9e4dc9a95287753,tok(color.primary,#6650A4))] $typography.labelLarge "label"
-  5ed1ac26423d9d1d inst(GestureBar,canvas(Components/Primitives),emb,al(h,x(c),y(c))) ov[layoutBehavior] mid(7260ff44671b114e) mref(b6e3be54174c21e6) p(0,808) s(384,24) f[] abs pin(lr,b) "GestureBar"
+  5ed1ac26423d9d1d inst(GestureBar,canvas(Components/Primitives),emb,al(h,x(c),y(c))) ov[layoutBehavior,size] mid(7260ff44671b114e) mref(b6e3be54174c21e6,vectorPath) p(0,808) s(384,24) f[] abs pin(lr,b) "GestureBar"
     95315772e1eb1e0f r mref(c48d1c0022bc22d6) p(138,10) s(108,4) f[(49e29c7f2d1ef90b,tok(color.onSurface,#1D1B20))] rd(9999:$shape.full) "handle"
   9a699857b1c56488 al(v,x(c),y(c)) mref(812bc474353f15e3) p(0,0) s(384,832) f[] abs pin(lr,tb) hidden "overlay"
 9d37229b9b96cba5 inst(About,emb,al(v)) ov[fills,designSystem,size] ds(, theme(dark)) p(1520,0) s(384,832) f[(bb771a6d64164738,tok(color.surface,#141218))] clip "About · Galaxy A15 dark"
@@ -272,7 +272,7 @@ e0e2197a256e89d8 inst(About,emb,al(v)) ov[fills,designSystem] ds(, theme(dark)) 
               vr(r1) f[(bf3670e51785317f,tok(color.primary,#D0BCFF))]
               vr(r2) f[(bf3670e51785317f,tok(color.primary,#D0BCFF))]
           533a8113761bce8e t("Source code on GitHub",Roboto,14,m,align(l),lh(1.4286),ls(0.1px)) mref(04cb77becec0aaf4) ov[textData] carry[textData] p(38,10) s(hug:145.26,hug:20) f[(d9e4dc9a95287753,tok(color.primary,#D0BCFF))] $typography.labelLarge "label"
-  a147687860ba33ec inst(GestureBar,canvas(Components/Primitives),emb,al(h,x(c),y(c))) ov[layoutBehavior] mid(7260ff44671b114e) mref(b6e3be54174c21e6) p(0,808) s(384,24) f[] abs pin(lr,b) "GestureBar"
+  a147687860ba33ec inst(GestureBar,canvas(Components/Primitives),emb,al(h,x(c),y(c))) ov[layoutBehavior,size] mid(7260ff44671b114e) mref(b6e3be54174c21e6,vectorPath) p(0,808) s(384,24) f[] abs pin(lr,b) "GestureBar"
     3a435b63d23079dd r mref(c48d1c0022bc22d6) p(138,10) s(108,4) f[(49e29c7f2d1ef90b,tok(color.onSurface,#E6E0E9))] rd(9999:$shape.full) "handle"
   287c99313cf254a9 al(v,x(c),y(c)) mref(812bc474353f15e3) p(0,0) s(384,832) f[] abs pin(lr,tb) hidden "overlay"
 bp:end
