@@ -58,6 +58,7 @@ fi.pomeranssi.bookline
 │       ├── Book                  # Book, ReadingStatus, Reading and BookList
 │       ├── CatalogBook           # A search result, which may not be in the user's library
 │       ├── OrderList             # The Hardcover list that has the order of the to-read list
+│       ├── ToReadOrder           # The order of the to-read list, and the steps that save it
 │       ├── Series                # A series with the user's books in it
 │       └── SeriesEntry           # The place of a book in a series
 ├── ui                            # Presentation layer
@@ -74,6 +75,9 @@ fi.pomeranssi.bookline
 │   │   ├── TimelineScreen        # LazyColumn of book cards with covers
 │   │   └── TimelineViewModel     # Groups the cards into sections, exposes TimelineUiState
 │   ├── shelves                   # To Read screen
+│   │   ├── ToReadScreen          # LazyColumn of BookCards, or ReorderList when reordering is on
+│   │   ├── ToReadViewModel       # Shows the order that the user has made also while it is being saved
+│   │   └── ReorderList           # Compact rows that the user can drag
 │   ├── library                   # Library screen (all books with search and filters)
 │   │   ├── LibraryScreen         # Search field, chips for lists and statuses, LazyColumn of BookCards
 │   │   └── LibraryViewModel      # Search and filters, exposes LibraryUiState
@@ -199,6 +203,15 @@ offline.
 - **Hidden**: `HardcoverMapper` leaves the list out of the lists of the books, so no screen shows
   it.
 - **Books without a place** come first, with the latest added first.
+- **Moving a book** gives a place to it and to every book below it, because the books without a
+  place always come first. `ToReadOrder` calculates this.
+- **Saving in steps**: Hardcover allows 10 changes at once, and then one in a second. A step adds up
+  to 9 books to the list and then sets the positions of the whole list in one atomic call. The
+  lowest books go first, so the visible order stays the same until the last step. If the app is
+  closed in between, only the move is lost. The first move of a long list can take a minute.
+- **More moves while saving**: `LibraryEditor` keeps the newest order, and each save takes that one.
+  If a save fails, the app drops the order and shows what Hardcover has.
+- **No second list**: if the app doesn't know the list, it asks Hardcover for it before making one.
 - **Cleanup**: after each sync and each change, `SyncCoordinator` takes off the books that the user
   no longer wants to read. One request takes off at most 10, and the rest wait for the next time.
 

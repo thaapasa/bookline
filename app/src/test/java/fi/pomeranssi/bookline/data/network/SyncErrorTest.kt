@@ -82,6 +82,7 @@ class SyncErrorTest {
     fun `an answer to a change without a row fails`() {
         assertTrue(changeErrorOf(200, """{"data":{"result":{"error":null,"user_book":null}}}""") is SyncError.Other)
         assertTrue(errorOf { ReadingChangeDto(error = null, reading = null).row() } is SyncError.Other)
+        assertEquals(SyncError.Other("No"), errorOf { CreatedListDto(errors = listOf("No")).newId() })
         assertTrue(errorOf { DeletedDto(id = null).check() } is SyncError.Other)
     }
 

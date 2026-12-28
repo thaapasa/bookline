@@ -60,6 +60,42 @@ internal data class DeletedDto(
 )
 
 @Serializable
+internal data class CreatedListDto(
+    val errors: List<String>? = null,
+    val id: Int? = null,
+)
+
+@Serializable
+internal data class AddedRowDto(
+    @SerialName("list_book") val row: RowIdDto? = null,
+)
+
+@Serializable
+internal data class RowIdDto(
+    val id: Int,
+    @SerialName("book_id") val bookId: Int,
+)
+
+@Serializable
+internal data class AffectedRowsDto(
+    @SerialName("affected_rows") val affectedRows: Int,
+)
+
+@Serializable
+internal data class ListIdsDto(
+    val lists: List<ListIdDto>,
+)
+
+@Serializable
+internal data class ListIdDto(
+    val id: Int,
+    val description: String?,
+) {
+    val isOrderList: Boolean
+        get() = hasOrderListMarker(description)
+}
+
+@Serializable
 internal data class UserBooksDto(
     @SerialName("user_books") val userBooks: List<UserBookDto>,
 )

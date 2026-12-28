@@ -3,6 +3,8 @@ package fi.pomeranssi.bookline.data.network
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
@@ -120,6 +122,92 @@ class HardcoverApi {
         change<DeletedDto>(accessToken, DELETE_USER_BOOK, buildJsonObject { put("id", userBookId) }).check()
     }
 
+    /** Finds the list that has the order of the to-read list, or returns null if there is none. */
+    suspend fun fetchOrderListId(accessToken: String): Int? =
+        query<MeDto<ListIdsDto>>(accessToken, LIST_IDS_QUERY)
+            .user()
+            .lists
+            .filter { it.isOrderList }
+            .minOfOrNull { it.id }
+
+    /** Makes the private list that has the order of the to-read list, and returns its id. */
+    suspend fun createOrderList(accessToken: String): Int =
+        change<CreatedListDto>(
+            accessToken,
+            CREATE_LIST,
+            buildJsonObject {
+                putJsonObject("object") {
+                    put("name", "Bookline to read")
+                    put("description", "The order of your to-read list in Bookline. Keep this mark: $ORDER_LIST_MARKER")
+                    put("privacy_setting_id", PRIVATE)
+                    put("ranked", true)
+                }
+            },
+        ).newId()
+
+    /**
+     * Adds books to the end of a list, and returns the ids of their rows by the ids of the books.
+     * Adding a book that is on the list already returns its old row.
+     *
+     * Sends no positions, because Hardcover numbers the list again after each add.
+     */
+    suspend fun addListRows(
+        accessToken: String,
+        listId: Int,
+        hardcoverBookIds: List<Int>,
+    ): Map<Int, Int> {
+        val parameters = hardcoverBookIds.indices.joinToString("") { ", \$book$it: Int!" }
+        val fields =
+            hardcoverBookIds.indices.joinToString(" ") {
+                "row$it: insert_list_book(object: {list_id: \$listId, book_id: \$book$it}) { list_book { id book_id } }"
+            }
+        val answer =
+            post(
+                accessToken,
+                "mutation AddListRows(\$listId: Int!$parameters) { $fields }",
+                buildJsonObject {
+                    put("listId", listId)
+                    hardcoverBookIds.forEachIndexed { index, id -> put("book$index", id) }
+                },
+            )
+        val rows = parseChange<Map<String, AddedRowDto?>>(status = answer.status, body = answer.body, retryAfter = answer.retryAfter)
+        val rowIds = rows.values.mapNotNull { it?.row }.associate { it.bookId to it.id }
+        if (!rowIds.keys.containsAll(hardcoverBookIds)) {
+            throw SyncException(SyncError.Other("Hardcover didn't add all books to the list"))
+        }
+        return rowIds
+    }
+
+    /**
+     * Gives the rows of a list the positions 0, 1, 2 and so on, or changes nothing. [rowIds] must have
+     * every row of the list.
+     */
+    suspend fun setListOrder(
+        accessToken: String,
+        listId: Int,
+        rowIds: List<Int>,
+    ) {
+        // Two rows can't have the same position at any moment, so the rows first go to free positions.
+        val positions = rowIds.mapIndexed { index, id -> id to TEMPORARY_POSITION + index } + rowIds.mapIndexed { index, id -> id to index }
+        val updates =
+            buildJsonArray {
+                positions.forEach { (rowId, position) ->
+                    addJsonObject {
+                        putJsonObject("where") {
+                            putJsonObject("id") { put("_eq", rowId) }
+                            putJsonObject("list_id") { put("_eq", listId) }
+                        }
+                        putJsonObject("_set") { put("position", position) }
+                    }
+                }
+            }
+        val results = change<List<AffectedRowsDto>>(accessToken, SET_LIST_ORDER, buildJsonObject { put("updates", updates) })
+        // Hardcover skips a row that is gone without an error.
+        if (results.size != positions.size || results.any { it.affectedRows != 1 }) {
+            throw SyncException(SyncError.Other("The order list has changed in Hardcover"))
+        }
+    }
+
     /** Takes rows off lists. A row that is gone already is not an error. */
     suspend fun deleteListRows(
         accessToken: String,
@@ -177,6 +265,9 @@ class HardcoverApi {
 
         /** The privacy setting of what only the user can see. */
         const val PRIVATE = 3
+
+        /** Higher than any real position. */
+        const val TEMPORARY_POSITION = 1_000_000
     }
 }
 
@@ -226,6 +317,8 @@ internal fun DeletedDto.check() {
     rowOrThrow(error, id)
 }
 
+internal fun CreatedListDto.newId(): Int = rowOrThrow(errors?.firstOrNull(), id)
+
 internal fun ResultDto<SearchDto>.books(): List<SearchDocumentDto> {
     val error = if (result == null) "Hardcover sent an answer without data" else result.error
     if (error != null) throw SyncException(SyncError.Other(error))
@@ -240,7 +333,11 @@ private fun <T : Any> rowOrThrow(
     error: String?,
     row: T?,
 ): T {
-    if (error != null || row == null) throw SyncException(SyncError.Other(error ?: "Hardcover didn't find the book"))
+    if (error != null ||
+        row == null
+    ) {
+        throw SyncException(SyncError.Other(error ?: "Hardcover sent an answer without the result of the change"))
+    }
     return row
 }
 
@@ -331,6 +428,24 @@ mutation UpdateUserBook(${'$'}id: Int!, ${'$'}object: UserBookUpdateInput!) {
   result: update_user_book(id: ${'$'}id, object: ${'$'}object) { error user_book { ...LibraryBook } }
 }
 $LIBRARY_BOOK"""
+
+private const val LIST_IDS_QUERY = """
+query ListIds {
+  me { lists(order_by: {id: asc}) { id description } }
+}
+"""
+
+private const val CREATE_LIST = """
+mutation CreateList(${'$'}object: ListInput!) {
+  result: insert_list(object: ${'$'}object) { errors id }
+}
+"""
+
+private const val SET_LIST_ORDER = """
+mutation SetListOrder(${'$'}updates: [list_books_updates!]!) {
+  result: update_list_books_many(updates: ${'$'}updates) { affected_rows }
+}
+"""
 
 private const val UPDATE_READING = """
 mutation UpdateReading(${'$'}id: Int!, ${'$'}object: DatesReadInput!) {

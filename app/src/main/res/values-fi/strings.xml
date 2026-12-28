@@ -99,6 +99,16 @@
         <item quantity="other">%1$s tähteä</item>
     </plurals>
 
+    <!-- Order of the to-read list -->
+    <string name="action_reorder">Muuta järjestystä</string>
+    <string name="action_done">Valmis</string>
+    <string name="action_move_up">Siirrä ylös</string>
+    <string name="action_move_down">Siirrä alas</string>
+    <string name="action_move_top">Siirrä alkuun</string>
+    <string name="action_move_bottom">Siirrä loppuun</string>
+    <string name="order_saving">Tallennetaan järjestystä…</string>
+    <string name="order_saving_slow">Tallennetaan järjestystä. Ensimmäisellä kerralla tämä voi kestää minuutin.</string>
+
     <!-- Series -->
     <string name="cover_from_series">Sarjan %1$s kansi</string>
 

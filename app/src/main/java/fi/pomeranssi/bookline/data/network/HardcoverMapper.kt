@@ -135,7 +135,9 @@ private fun String?.orNullIfBlank(): String? = this?.takeIf { it.isNotBlank() }
 private fun Int?.orNullIfZero(): Int? = this?.takeIf { it > 0 }
 
 private val ListDto.isOrderList: Boolean
-    get() = description.orEmpty().contains(ORDER_LIST_MARKER)
+    get() = hasOrderListMarker(description)
+
+internal fun hasOrderListMarker(description: String?): Boolean = description.orEmpty().contains(ORDER_LIST_MARKER)
 
 /**
  * Identifies the list that has the order of the to-read list, by its description. The user can rename

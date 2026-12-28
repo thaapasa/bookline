@@ -97,6 +97,16 @@ class BookRepository(
         return places.map { it.toDomain() }.unneededRows(toReadBookIds.toSet())
     }
 
+    /** The rows of the order list in Hardcover. */
+    suspend fun orderRows(): List<OrderRow> = libraryDao.places().map { it.toDomain() }
+
+    suspend fun replaceOrderRows(rows: List<OrderRow>) = libraryDao.replacePlaces(rows.map { it.toEntity() })
+
+    /** The id of the order list in Hardcover, or null if the last sync found none. */
+    suspend fun orderListId(): Int? = libraryDao.orderListId()
+
+    suspend fun setOrderListId(id: Int) = libraryDao.setOrderListId(id)
+
     suspend fun deleteOrderRows(rowIds: List<Int>) = libraryDao.deletePlaces(rowIds)
 
     /** Saves [book] over its old version, if there is one. */

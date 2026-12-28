@@ -1,7 +1,9 @@
 package fi.pomeranssi.bookline.ui.shelves
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,12 +16,20 @@ import androidx.compose.material.icons.filled.Book
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -33,6 +43,10 @@ import fi.pomeranssi.bookline.ui.components.NotConnectedContent
 import fi.pomeranssi.bookline.ui.components.RefreshableContent
 import fi.pomeranssi.bookline.ui.components.SyncErrorBanner
 import fi.pomeranssi.bookline.ui.theme.BooklineTheme
+import kotlinx.coroutines.delay
+
+/** Saving takes this long only when many books get their first place. */
+private const val SLOW_SAVE_MS = 3_000L
 
 @Composable
 fun ToReadScreen(
@@ -43,6 +57,10 @@ fun ToReadScreen(
     val uiState by viewModel.uiState.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val syncError by viewModel.lastSyncError.collectAsState()
+
+    BackHandler(enabled = (uiState as? ToReadUiState.Success)?.isReordering == true) {
+        viewModel.setReordering(false)
+    }
 
     LifecycleResumeEffect(viewModel) {
         viewModel.checkSync()
@@ -82,9 +100,14 @@ fun ToReadScreen(
                     syncError = syncError,
                     onRefresh = { viewModel.refresh() },
                 )
+            } else if (state.isReordering) {
+                Column(modifier = modifier) {
+                    OrderProgress(isSaving = state.isSavingOrder, isRefreshing = isRefreshing)
+                    ReorderList(books = state.books, onMove = viewModel::move)
+                }
             } else {
                 RefreshableContent(
-                    isRefreshing = isRefreshing,
+                    isRefreshing = isRefreshing || state.isSavingOrder,
                     onRefresh = { viewModel.refresh() },
                     modifier = modifier,
                 ) {
@@ -97,6 +120,53 @@ fun ToReadScreen(
                 }
             }
         }
+    }
+}
+
+/** Has the same height at all times, so that the list below stays in place during a drag. */
+@Composable
+private fun OrderProgress(
+    isSaving: Boolean,
+    isRefreshing: Boolean,
+) {
+    var isSlow by remember { mutableStateOf(false) }
+    LaunchedEffect(isSaving) {
+        isSlow = false
+        if (isSaving) {
+            delay(SLOW_SAVE_MS)
+            isSlow = true
+        }
+    }
+
+    Box(
+        contentAlignment = Alignment.CenterStart,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+    ) {
+        if (isSaving || isRefreshing) {
+            LinearProgressIndicator(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.TopCenter),
+            )
+        }
+        Text(
+            text =
+                when {
+                    !isSaving -> ""
+                    isSlow -> stringResource(R.string.order_saving_slow)
+                    else -> stringResource(R.string.order_saving)
+                },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier =
+                Modifier
+                    .padding(horizontal = 16.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+        )
     }
 }
 

@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.DropdownMenu
@@ -98,7 +100,7 @@ private fun toReadViewModel(): ToReadViewModel {
     return viewModel(
         factory =
             viewModelFactory {
-                initializer { ToReadViewModel(app.settingsRepository, app.bookRepository, app.syncCoordinator) }
+                initializer { ToReadViewModel(app.settingsRepository, app.bookRepository, app.syncCoordinator, app.libraryEditor) }
             },
     )
 }
@@ -198,9 +200,11 @@ fun BooklineApp() {
     val libraryState by libraryVm.uiState.collectAsState()
     val filteredBooks by libraryVm.filteredBooks.collectAsState()
 
+    val shownToRead = (toReadState as? ToReadUiState.Success)?.takeIf { currentDestination?.route == TopLevelRoute.ToRead.route }
+    val isReordering = shownToRead?.isReordering == true
     val canAddBooks =
         when (currentDestination?.route) {
-            TopLevelRoute.ToRead.route -> toReadState is ToReadUiState.Success
+            TopLevelRoute.ToRead.route -> shownToRead != null && !isReordering
             TopLevelRoute.Library.route -> libraryState is LibraryUiState.Success
             else -> false
         }
@@ -265,6 +269,9 @@ fun BooklineApp() {
                     allCollapsed = allCollapsed,
                     onCollapseAll = { timelineVm.collapseAll() },
                     onExpandAll = { timelineVm.expandAll() },
+                    showReorderToggle = shownToRead != null && shownToRead.books.size > 1,
+                    isReordering = isReordering,
+                    onReorderToggle = { toReadVm.setReordering(!isReordering) },
                     showAddBook = canAddBooks,
                     onAddBookClick = {
                         navController.navigate(ADD_BOOK_ROUTE) { launchSingleTop = true }
@@ -277,6 +284,7 @@ fun BooklineApp() {
                 BooklineBottomBar(
                     currentDestination = currentDestination,
                     onTabSelected = { route ->
+                        toReadVm.setReordering(false)
                         navController.navigate(route) {
                             popUpTo(navController.graph.findStartDestination().id) {
                                 inclusive = false
@@ -459,6 +467,9 @@ private fun BooklineTopBar(
     allCollapsed: Boolean = false,
     onCollapseAll: () -> Unit = {},
     onExpandAll: () -> Unit = {},
+    showReorderToggle: Boolean = false,
+    isReordering: Boolean = false,
+    onReorderToggle: () -> Unit = {},
     showAddBook: Boolean = false,
     onAddBookClick: () -> Unit = {},
 ) {
@@ -490,6 +501,14 @@ private fun BooklineTopBar(
                             } else {
                                 stringResource(R.string.action_collapse_all)
                             },
+                    )
+                }
+            }
+            if (showReorderToggle) {
+                IconButton(onClick = onReorderToggle) {
+                    Icon(
+                        imageVector = if (isReordering) Icons.Default.Check else Icons.Default.SwapVert,
+                        contentDescription = stringResource(if (isReordering) R.string.action_done else R.string.action_reorder),
                     )
                 }
             }

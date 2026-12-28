@@ -3,6 +3,7 @@ package fi.pomeranssi.bookline.ui.common
 import android.os.SystemClock
 import fi.pomeranssi.bookline.data.network.HardcoverApi
 import fi.pomeranssi.bookline.data.network.IGNORED_STATUS_ID
+import fi.pomeranssi.bookline.data.network.MAX_FIELDS
 import fi.pomeranssi.bookline.data.network.SyncError
 import fi.pomeranssi.bookline.data.network.SyncException
 import fi.pomeranssi.bookline.data.network.UserBookDto
@@ -14,9 +15,12 @@ import fi.pomeranssi.bookline.data.repository.BookRepository
 import fi.pomeranssi.bookline.domain.model.Book
 import fi.pomeranssi.bookline.domain.model.BookList
 import fi.pomeranssi.bookline.domain.model.CatalogBook
+import fi.pomeranssi.bookline.domain.model.OrderRow
 import fi.pomeranssi.bookline.domain.model.Reading
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
+import fi.pomeranssi.bookline.domain.model.ToReadOrder
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,6 +56,10 @@ class LibraryEditor(
     /** Why the last change failed, until the user dismisses it or makes a new change. */
     private val _lastError = MutableStateFlow<SyncError?>(null)
     val lastError: StateFlow<SyncError?> = _lastError.asStateFlow()
+
+    /** The order that the user has made on the to-read list, until it is saved or fails. */
+    private val _pendingOrder = MutableStateFlow<ToReadOrder?>(null)
+    val pendingOrder: StateFlow<ToReadOrder?> = _pendingOrder.asStateFlow()
 
     /**
      * When each book was last saved from an answer, in the time of [SystemClock.elapsedRealtime]. Used
@@ -180,6 +188,75 @@ class LibraryEditor(
             save { bookRepository.deleteBook(bookId) }
         }
 
+    /**
+     * Moves a book on the to-read list. The user can go on moving books while an earlier move is being
+     * saved, and then only the newest order counts. [saved] is the order of the saved books.
+     */
+    fun moveToReadBook(
+        saved: ToReadOrder,
+        hardcoverBookId: Int,
+        toIndex: Int,
+    ) {
+        _lastError.value = null
+        _pendingOrder.update { (it?.updatedTo(saved) ?: saved).move(hardcoverBookId, toIndex) }
+        scope.launch {
+            syncCoordinator.change { savePendingOrder() }?.let { _lastError.value = it }
+        }
+    }
+
+    private suspend fun SyncCoordinator.Change.savePendingOrder() {
+        // Null when an earlier save has saved this move too, or has failed.
+        val order = _pendingOrder.value ?: return
+        var isSaved = false
+        try {
+            saveOrder(order)
+            isSaved = true
+        } finally {
+            delay(SCREEN_UPDATE_MS)
+            // After a failure, the screen shows what Hardcover has, so newer moves have to go too.
+            if (isSaved) _pendingOrder.compareAndSet(order, null) else _pendingOrder.value = null
+        }
+    }
+
+    private suspend fun SyncCoordinator.Change.saveOrder(order: ToReadOrder) {
+        while (true) {
+            val rowIds = bookRepository.unneededOrderRows().map { it.id }.take(MAX_FIELDS)
+            if (rowIds.isEmpty()) break
+            request { hardcoverApi.deleteListRows(it, rowIds) }
+            save { bookRepository.deleteOrderRows(rowIds) }
+        }
+
+        while (true) {
+            val saved = ToReadOrder.of(bookRepository.observeToReadBooks().first())
+            val step = order.updatedTo(saved).nextStep(saved)
+            if (step.placedIds == saved.placedIds) return
+
+            val listId = orderListId()
+            var rows = bookRepository.orderRows()
+            if (step.idsToAdd.isNotEmpty()) {
+                val newRowIds = request { hardcoverApi.addListRows(it, listId, step.idsToAdd) }
+                val end = (rows.maxOfOrNull { it.position } ?: -1) + 1
+                rows = rows + step.idsToAdd.mapIndexed { index, id -> OrderRow(newRowIds.getValue(id), id, end + index) }
+                val rowsAfterAdd = rows
+                save { bookRepository.replaceOrderRows(rowsAfterAdd) }
+            }
+            val rowsByBookId = rows.associateBy { it.hardcoverBookId }
+            val newRows = step.placedIds.mapIndexed { index, id -> rowsByBookId.getValue(id).copy(position = index) }
+            request { token -> hardcoverApi.setListOrder(token, listId, newRows.map { it.id }) }
+            save { bookRepository.replaceOrderRows(newRows) }
+        }
+    }
+
+    /** Finds the order list, or makes it if there is none. */
+    private suspend fun SyncCoordinator.Change.orderListId(): Int {
+        bookRepository.orderListId()?.let { return it }
+        // The saved books can be old, and the app must not make a second list.
+        waitForReads()
+        val listId = request(hardcoverApi::fetchOrderListId) ?: request(hardcoverApi::createOrderList)
+        save { bookRepository.setOrderListId(listId) }
+        return listId
+    }
+
     private fun changeBook(
         bookId: Int,
         block: suspend SyncCoordinator.Change.() -> Unit,
@@ -228,4 +305,12 @@ class LibraryEditor(
     }
 
     private suspend fun savedBook(id: Int): Book? = bookRepository.observeBook(id).first()
+
+    private companion object {
+        /**
+         * How long [pendingOrder] stays after the save. The screens get the saved books a moment later
+         * than the database, and would show the old order in between.
+         */
+        const val SCREEN_UPDATE_MS = 300L
+    }
 }

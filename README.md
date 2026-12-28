@@ -14,7 +14,9 @@ Bookline is an unofficial app. It is not affiliated with, endorsed by, or sponso
 - **Reading Timeline** — your books by the year and month when you read them. A book that you have
   read many times appears once for each reading. The books that you are reading now or have paused
   come first. You can collapse one section or all of them.
-- **To Read** — the books that you want to read, with the latest added first.
+- **To Read** — the books that you want to read, in your own order. Turn on reordering in the top
+  bar and drag the books. New books come first. Bookline saves the order in a private list in
+  Hardcover.
 - **Series** — the main series of your books as cards with a fan of covers. Filter them by name, and
   open a series to see its books in order.
 - **Library** — all your books. Search by title or author, and filter by reading status or by your

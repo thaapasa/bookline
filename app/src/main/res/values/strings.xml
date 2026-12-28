@@ -99,6 +99,16 @@
         <item quantity="other">%1$s stars</item>
     </plurals>
 
+    <!-- Order of the to-read list -->
+    <string name="action_reorder">Change the order</string>
+    <string name="action_done">Done</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
+    <string name="action_move_top">Move to the top</string>
+    <string name="action_move_bottom">Move to the bottom</string>
+    <string name="order_saving">Saving the order…</string>
+    <string name="order_saving_slow">Saving the order. The first time can take a minute.</string>
+
     <!-- Series -->
     <string name="cover_from_series">Cover from %1$s</string>
 

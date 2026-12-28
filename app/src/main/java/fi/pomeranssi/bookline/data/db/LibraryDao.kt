@@ -32,6 +32,18 @@ abstract class LibraryDao {
     open suspend fun placesAndToReadBookIds(): Pair<List<ToReadPlaceEntity>, List<Int>> =
         places() to bookIdsWithStatus(ReadingStatus.WantToRead)
 
+    @Transaction
+    open suspend fun replacePlaces(rows: List<ToReadPlaceEntity>) {
+        deletePlaces()
+        insertPlaces(rows)
+    }
+
+    @Query("SELECT orderListId FROM sync_info")
+    abstract suspend fun orderListId(): Int?
+
+    @Query("UPDATE sync_info SET orderListId = :id")
+    abstract suspend fun setOrderListId(id: Int)
+
     @Query("DELETE FROM to_read_places WHERE rowId IN (:rowIds)")
     abstract suspend fun deletePlaces(rowIds: List<Int>)
 
