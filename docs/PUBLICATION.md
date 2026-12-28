@@ -51,7 +51,30 @@ The [API documentation](https://docs.hardcover.app/api/getting-started/) has the
 - A script should describe itself in the `User-Agent` header. Bookline sends `Bookline/<version>`.
 - The API is in beta. Hardcover may change it, or reset tokens without notice.
 
-**Open** — read the [policies page](https://hardcover.app/pages/policies) of Hardcover.
+The [policies page](https://hardcover.app/pages/policies) has API rules too, read on 2026-12-28:
+
+- A project is professional if it charges money, has ads, or belongs to a company. It may not use
+  other users' reviews, ratings, lists or other content, and may not load images from Hardcover's
+  servers.
+- A personal project may use all data from the API within its limits, and may load the cover images
+  from Hardcover on pages that link to Hardcover. If the traffic becomes a burden, Hardcover may ask
+  the project to host the images itself.
+
+Bookline is a personal project under these rules as long as it is free, has no ads, and is not
+published by a company. It shows the average rating of a book and loads the covers from Hardcover,
+and a professional project might not be allowed to do either.
+
+The [terms of service](https://hardcover.app/pages/terms-of-service), last updated on 2025-12-07,
+are written for the website and don't mention the API:
+
+- Taken literally, they forbid automated access, offline readers and collecting data without written
+  permission. They also make other policies on the site part of the terms, and the API rules above
+  allow personal projects. Bookline relies on those rules and on the registration as a developer
+  app.
+- They forbid commercial use, and using the site to compete with Hardcover. Bookline needs a
+  Hardcover account and shows the user's library there, so it doesn't replace the service.
+- Users must be at least 13 years old. The target audience in the Play Console is the same.
+- Hardcover may end anyone's access at any time without notice.
 
 ## Trademark guidelines (apply consistently)
 
@@ -76,7 +99,7 @@ The [API documentation](https://docs.hardcover.app/api/getting-started/) has the
 ## Pre-release checklist
 
 - [x] Replace the token with OAuth.
-- [ ] Read the policies page of Hardcover.
+- [x] Read the policies page of Hardcover.
 - [ ] Update the privacy policy.
 - [ ] Update the Play Store listing (EN + FI) and its screenshots.
 - [x] Show the disclaimer, the license, the app version and a link to the privacy policy on the
