@@ -7,9 +7,9 @@ Pre-release checklist for shipping Bookline to Google Play.
 
 ## Status
 
-Bookline reads the user's own library from the Hardcover API, after the user signs in to Hardcover.
-It has no agreement with Hardcover. Personal use only at present, and **not ready for a public
-release**: see the open blockers below.
+Bookline reads and changes the user's own library with the Hardcover API, after the user signs in to
+Hardcover. It has no agreement with Hardcover. Personal use only at present, and **not ready for a
+public release**: see the open blockers below.
 
 ## Blockers (must fix before public release)
 
@@ -27,16 +27,17 @@ release**: see the open blockers below.
 - The policy is at https://pomeranssi.fi/bookline/privacy-policy.html, with the source in the
   pomeranssi.fi site repo. The About screen, the Play Store listing and the Play Console link to it.
 - **Open** — the policy describes the Goodreads feed URL. Update it: the user signs in to Hardcover
-  in the browser, and the app saves the tokens from the sign-in, encrypted, and the user's books. It
-  connects only to Hardcover. The rest still holds: no analytics, and uninstalling the app deletes
-  all data.
+  in the browser, and the app saves the tokens from the sign-in, encrypted, and the user's books.
+  The app changes the user's library in Hardcover when the user edits a book. It connects only to
+  Hardcover. The rest still holds: no analytics, and uninstalling the app deletes all data.
 
 ### 3. Login with OAuth
 
 - Done. The API documentation says: "Never ask a user to paste a PAT into your app." A PAT is a
   personal access token. Bookline uses OAuth instead.
 - Bookline is registered under **Developer Apps** in the owner's Hardcover account. Deleting the
-  registration signs out every user.
+  registration signs out every user. The registration must allow every permission that the app asks
+  for, also `write:library` and `write:lists`.
 
 ### 4. Hardcover terms
 

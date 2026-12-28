@@ -19,9 +19,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +51,8 @@ import androidx.navigation.navArgument
 import fi.pomeranssi.bookline.R
 import fi.pomeranssi.bookline.booklineApp
 import fi.pomeranssi.bookline.ui.about.AboutScreen
+import fi.pomeranssi.bookline.ui.common.LibraryEditor
+import fi.pomeranssi.bookline.ui.components.changeErrorText
 import fi.pomeranssi.bookline.ui.detail.BookDetailScreen
 import fi.pomeranssi.bookline.ui.detail.BookDetailViewModel
 import fi.pomeranssi.bookline.ui.library.LibraryScreen
@@ -133,7 +139,7 @@ private fun bookDetailViewModel(bookId: Int): BookDetailViewModel {
         key = "book_$bookId",
         factory =
             viewModelFactory {
-                initializer { BookDetailViewModel(app.bookRepository, bookId) }
+                initializer { BookDetailViewModel(app.bookRepository, app.libraryEditor, bookId) }
             },
     )
 }
@@ -255,6 +261,7 @@ fun BooklineApp() {
                 )
             }
         },
+        snackbarHost = { ChangeErrorSnackbar(LocalContext.current.booklineApp.libraryEditor) },
     ) { innerPadding ->
         BooklineNavHost(
             navController = navController,
@@ -265,6 +272,24 @@ fun BooklineApp() {
             libraryVm = libraryVm,
         )
     }
+}
+
+/**
+ * Tells that a change to the library failed, until the user dismisses it. It's here and not on the page
+ * of the book, because the user can leave the page before the change ends.
+ */
+@Composable
+private fun ChangeErrorSnackbar(libraryEditor: LibraryEditor) {
+    val error by libraryEditor.lastError.collectAsState()
+    val hostState = remember { SnackbarHostState() }
+    val message = error?.let { changeErrorText(it) }
+    LaunchedEffect(message) {
+        if (message != null) {
+            hostState.showSnackbar(message, withDismissAction = true, duration = SnackbarDuration.Indefinite)
+            libraryEditor.dismissError()
+        }
+    }
+    SnackbarHost(hostState)
 }
 
 // ---------------------------------------------------------------------------

@@ -74,5 +74,10 @@ class BookRepository(
     suspend fun replaceLibrary(books: List<Book>) =
         libraryDao.replaceAll(rows = books.map(BookRow::fromDomain), syncedAtMs = System.currentTimeMillis())
 
+    /** Saves [book] over its old version, if there is one. */
+    suspend fun saveBook(book: Book) = libraryDao.replaceBook(BookRow.fromDomain(book))
+
+    suspend fun deleteBook(id: Int) = libraryDao.deleteBook(id)
+
     suspend fun deleteAll() = libraryDao.deleteAll()
 }

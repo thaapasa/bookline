@@ -33,6 +33,24 @@ abstract class LibraryDao {
         insertSyncInfo(SyncInfoEntity(syncedAtMs = syncedAtMs))
     }
 
+    /** Saves a book over its old version, if there is one. */
+    @Transaction
+    open suspend fun replaceBook(row: BookRow) {
+        deleteBook(row.book.id)
+        insertBooks(listOf(row.book))
+        insertReadings(row.readings)
+        insertSeries(row.series)
+        insertLists(row.lists)
+    }
+
+    @Transaction
+    open suspend fun deleteBook(id: Int) {
+        deleteBookRow(id)
+        deleteReadingsOf(id)
+        deleteSeriesOf(id)
+        deleteListsOf(id)
+    }
+
     @Transaction
     open suspend fun deleteAll() {
         deleteBooks()
@@ -56,6 +74,18 @@ abstract class LibraryDao {
 
     @Insert
     protected abstract suspend fun insertSyncInfo(row: SyncInfoEntity)
+
+    @Query("DELETE FROM books WHERE id = :id")
+    protected abstract suspend fun deleteBookRow(id: Int)
+
+    @Query("DELETE FROM readings WHERE bookId = :bookId")
+    protected abstract suspend fun deleteReadingsOf(bookId: Int)
+
+    @Query("DELETE FROM book_series WHERE bookId = :bookId")
+    protected abstract suspend fun deleteSeriesOf(bookId: Int)
+
+    @Query("DELETE FROM book_lists WHERE bookId = :bookId")
+    protected abstract suspend fun deleteListsOf(bookId: Int)
 
     @Query("DELETE FROM books")
     protected abstract suspend fun deleteBooks()

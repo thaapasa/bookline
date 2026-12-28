@@ -3,6 +3,7 @@ package fi.pomeranssi.bookline.data.network
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import java.net.HttpURLConnection
 
 /**
@@ -13,6 +14,53 @@ class HardcoverApi {
     /** Fetches the whole library in one request. */
     suspend fun fetchLibrary(accessToken: String): LibraryDto = query<MeDto<LibraryDto>>(accessToken, LIBRARY_QUERY).user()
 
+    /** Fetches one row of the library, or null if the user has no such row. */
+    suspend fun fetchUserBook(
+        accessToken: String,
+        userBookId: Int,
+    ): UserBookDto? =
+        query<MeDto<UserBooksDto>>(accessToken, USER_BOOK_QUERY, buildJsonObject { put("id", userBookId) })
+            .user()
+            .userBooks
+            .firstOrNull()
+
+    /** Changes the fields in [changes], and returns the row as it is after the change. */
+    suspend fun updateUserBook(
+        accessToken: String,
+        userBookId: Int,
+        changes: JsonObject,
+    ): UserBookDto =
+        change<UserBookChangeDto>(
+            accessToken,
+            UPDATE_USER_BOOK,
+            buildJsonObject {
+                put("id", userBookId)
+                put("object", changes)
+            },
+        ).row()
+
+    /** Changes the dates in [changes], and returns the book as it is after the change. */
+    suspend fun updateReading(
+        accessToken: String,
+        readingId: Int,
+        changes: JsonObject,
+    ): UserBookDto =
+        change<ReadingChangeDto>(
+            accessToken,
+            UPDATE_READING,
+            buildJsonObject {
+                put("id", readingId)
+                put("object", changes)
+            },
+        ).row(missingReason = "Hardcover didn't find the reading")
+
+    suspend fun deleteUserBook(
+        accessToken: String,
+        userBookId: Int,
+    ) {
+        change<DeletedDto>(accessToken, DELETE_USER_BOOK, buildJsonObject { put("id", userBookId) }).check()
+    }
+
     private suspend inline fun <reified T> query(
         accessToken: String,
         query: String,
@@ -20,6 +68,17 @@ class HardcoverApi {
     ): T {
         val answer = post(accessToken, query, variables)
         return parseAnswer(status = answer.status, body = answer.body, retryAfter = answer.retryAfter)
+    }
+
+    /** Sends a mutation that gives its field the alias `result`. */
+    private suspend inline fun <reified T> change(
+        accessToken: String,
+        mutation: String,
+        variables: JsonObject,
+    ): T {
+        val answer = post(accessToken, mutation, variables)
+        return parseChange<ResultDto<T>>(status = answer.status, body = answer.body, retryAfter = answer.retryAfter).result
+            ?: throw SyncException(SyncError.Other("Hardcover sent an answer without data"))
     }
 
     private suspend fun post(
@@ -57,6 +116,41 @@ internal inline fun <reified T> parseAnswer(
     // GraphQL reports the errors of a request with the HTTP status 200.
     response.errors.firstOrNull()?.let { throw SyncException(SyncError.Other(it.message)) }
     return response.data ?: throw SyncException(SyncError.Other("Hardcover sent an answer without data"))
+}
+
+/**
+ * Reads the answer to a change. An answer that says nothing about the change counts as a lost one,
+ * because Hardcover may have saved the change.
+ */
+internal inline fun <reified T> parseChange(
+    status: Int,
+    body: String,
+    retryAfter: String?,
+): T {
+    val isUnclear =
+        status >= HttpURLConnection.HTTP_INTERNAL_ERROR ||
+            (status == HttpURLConnection.HTTP_OK && decodeOrNull<ResponseDto<T>>(body) == null)
+    if (isUnclear) throw SyncException(SyncError.NoAnswer)
+    return parseAnswer(status, body, retryAfter)
+}
+
+/** Hardcover reports some failures only in a field of the answer, and leaves the row out. */
+internal fun UserBookChangeDto.row(): UserBookDto = rowOrThrow(error, userBook)
+
+/** Hardcover gives no error for the dates of a reading that is gone, so [missingReason] tells it. */
+internal fun ReadingChangeDto.row(missingReason: String? = null): UserBookDto =
+    rowOrThrow(error ?: missingReason.takeIf { reading == null }, reading?.userBook)
+
+internal fun DeletedDto.check() {
+    rowOrThrow(error = null, row = id)
+}
+
+private fun <T : Any> rowOrThrow(
+    error: String?,
+    row: T?,
+): T {
+    if (error != null || row == null) throw SyncException(SyncError.Other(error ?: "Hardcover didn't find the book"))
+    return row
 }
 
 internal fun <T> MeDto<T>.user(): T = me.singleOrNull() ?: throw SyncException(SyncError.Other("Hardcover sent an answer without a user"))
@@ -104,3 +198,30 @@ query Library {
   }
 }
 $LIBRARY_BOOK"""
+
+private const val USER_BOOK_QUERY = """
+query UserBook(${'$'}id: Int!) {
+  me { user_books(where: {id: {_eq: ${'$'}id}}) { ...LibraryBook } }
+}
+$LIBRARY_BOOK"""
+
+private const val UPDATE_USER_BOOK = """
+mutation UpdateUserBook(${'$'}id: Int!, ${'$'}object: UserBookUpdateInput!) {
+  result: update_user_book(id: ${'$'}id, object: ${'$'}object) { error user_book { ...LibraryBook } }
+}
+$LIBRARY_BOOK"""
+
+private const val UPDATE_READING = """
+mutation UpdateReading(${'$'}id: Int!, ${'$'}object: DatesReadInput!) {
+  result: update_user_book_read(id: ${'$'}id, object: ${'$'}object) {
+    error
+    user_book_read { user_book { ...LibraryBook } }
+  }
+}
+$LIBRARY_BOOK"""
+
+private const val DELETE_USER_BOOK = """
+mutation DeleteUserBook(${'$'}id: Int!) {
+  result: delete_user_book(id: ${'$'}id) { id }
+}
+"""

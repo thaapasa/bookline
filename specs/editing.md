@@ -3,14 +3,14 @@
 Changing the user's library from the app. Each change goes to Hardcover and to the saved books on
 the device.
 
-- [ ] User can set the reading status of a book.
-- [ ] User can set the start and end dates of a reading.
-- [ ] User can rate a book with half stars, and clear the rating.
+- [x] User can set the reading status of a book.
+- [x] User can set the start and end dates of a reading.
+- [x] User can rate a book with half stars, and clear the rating.
 - [ ] User can search Hardcover for books, and add one to the library.
-- [ ] User can remove a book from the library. The app asks for a confirmation first.
+- [x] User can remove a book from the library. The app asks for a confirmation first.
 - [ ] Books and lists that the app adds to Hardcover are private.
-- [ ] If Hardcover doesn't accept a change, the app says so and shows the book as it was.
-- [ ] Without a network connection, a change fails with an error. User can still browse the saved
+- [x] If Hardcover doesn't accept a change, the app says so and shows the book as it was.
+- [x] Without a network connection, a change fails with an error. User can still browse the saved
       books.
 
 ## Not required

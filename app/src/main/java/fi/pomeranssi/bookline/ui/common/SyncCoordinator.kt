@@ -332,22 +332,22 @@ class SyncCoordinator(
             error
         }
 
-    private companion object {
-        const val TAG = "SyncCoordinator"
-        const val MAX_AGE_MS = 60 * 60 * 1000L
-
-        /** Enough for a slow sync to end before the token expires. */
-        const val EXPIRY_MARGIN_MS = 5 * 60 * 1000L
-
+    companion object {
         /** In the tests against the API, late reads were right after 1.7 to 4 seconds. */
         const val READ_LAG_MS = 5_000L
 
-        const val MAX_RATE_LIMIT_WAITS = 3
-        const val MAX_RATE_LIMIT_WAIT_S = 60
-        const val RATE_LIMIT_MARGIN_MS = 300L
+        private const val TAG = "SyncCoordinator"
+        private const val MAX_AGE_MS = 60 * 60 * 1000L
+
+        /** Enough for a slow sync to end before the token expires. */
+        private const val EXPIRY_MARGIN_MS = 5 * 60 * 1000L
+
+        private const val MAX_RATE_LIMIT_WAITS = 3
+        private const val MAX_RATE_LIMIT_WAIT_S = 60
+        private const val RATE_LIMIT_MARGIN_MS = 300L
 
         /** A sync in the future means that the clock of the device has moved back. */
-        fun isOld(lastSyncMs: Long?): Boolean = lastSyncMs == null || System.currentTimeMillis() - lastSyncMs !in 0..MAX_AGE_MS
+        private fun isOld(lastSyncMs: Long?): Boolean = lastSyncMs == null || System.currentTimeMillis() - lastSyncMs !in 0..MAX_AGE_MS
     }
 }
 

@@ -29,6 +29,39 @@ internal data class MeDto<T>(
     val me: List<T>,
 )
 
+/** The answer to a change. The mutations give their only field the alias `result`. */
+@Serializable
+internal data class ResultDto<T>(
+    val result: T? = null,
+)
+
+@Serializable
+internal data class UserBookChangeDto(
+    val error: String? = null,
+    @SerialName("user_book") val userBook: UserBookDto? = null,
+)
+
+@Serializable
+internal data class ReadingChangeDto(
+    val error: String? = null,
+    @SerialName("user_book_read") val reading: ReadingOwnerDto? = null,
+)
+
+@Serializable
+internal data class ReadingOwnerDto(
+    @SerialName("user_book") val userBook: UserBookDto? = null,
+)
+
+@Serializable
+internal data class DeletedDto(
+    val id: Int? = null,
+)
+
+@Serializable
+internal data class UserBooksDto(
+    @SerialName("user_books") val userBooks: List<UserBookDto>,
+)
+
 @Serializable
 data class LibraryDto(
     @SerialName("user_books") val userBooks: List<UserBookDto>,

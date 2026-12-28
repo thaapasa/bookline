@@ -104,6 +104,15 @@ internal fun syncErrorText(error: SyncError): String =
         }
     }
 
+/** Tells that a change to the library failed, and why. */
+@Composable
+internal fun changeErrorText(error: SyncError): String =
+    when (error) {
+        SyncError.NoAnswer -> stringResource(R.string.change_unknown)
+        is SyncError.Other -> stringResource(R.string.change_failed, error.reason)
+        else -> stringResource(R.string.change_failed, syncErrorText(error))
+    }
+
 @Preview(showBackground = true)
 @Composable
 private fun SyncErrorBannerPreview() {

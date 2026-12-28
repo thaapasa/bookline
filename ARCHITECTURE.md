@@ -4,9 +4,9 @@
 
 ## Overview
 
-Bookline is a personal Android app that reads your library from the Hardcover API and displays your
-books in a visually pleasing timeline. It is a small-scope, single-developer project — the emphasis
-is on clean code, not enterprise process.
+Bookline is a personal Android app that reads your library from the Hardcover API, displays your
+books in a visually pleasing timeline, and saves your changes to Hardcover. It is a small-scope,
+single-developer project — the emphasis is on clean code, not enterprise process.
 
 The requirements of each area of the app are in [`specs/`](specs/README.md). The UI design is a
 Brilliant project in [`design/Bookline/`](design/Bookline/README.md).
@@ -41,7 +41,7 @@ fi.pomeranssi.bookline
 ├── data                          # Data layer
 │   ├── db                        # Room database
 │   │   ├── LibraryEntities       # Tables for books, readings, series, lists and the time of the last sync
-│   │   ├── LibraryDao            # Observes all books, and replaces them in one transaction
+│   │   ├── LibraryDao            # Observes all books, and replaces one or all of them in one transaction
 │   │   └── BooklineDatabase
 │   ├── network                   # Hardcover GraphQL API
 │   │   ├── HardcoverApi          # The GraphQL requests
@@ -63,8 +63,10 @@ fi.pomeranssi.bookline
 │   ├── navigation                # NavHost, route definitions, BooklineApp scaffold
 │   │   ├── BooklineApp           # Top-level scaffold with TopAppBar + BottomNavBar
 │   │   └── TopLevelRoute         # Enum of bottom-nav destinations
-│   ├── components                # Shared UI components (BookCard, SeriesCard, BookCover, RatingStars, SyncErrorBanner, placeholders)
-│   ├── common                    # Cross-cutting utilities (SyncCoordinator, DateFormatters, PreviewData fixtures)
+│   ├── components                # Shared UI components (BookCard, SeriesCard, BookCover, RatingStars, ConfirmationDialog, SyncErrorBanner, placeholders)
+│   ├── common                    # Cross-cutting utilities (DateFormatters, PreviewData fixtures)
+│   │   ├── SyncCoordinator       # Runs syncs and changes one at a time, signs in and out
+│   │   └── LibraryEditor         # The changes that the user can make to the library
 │   ├── timeline                  # Timeline screen (main screen)
 │   │   ├── TimelineEntry         # Turns books into cards, one for each reading
 │   │   ├── TimelineScreen        # LazyColumn of book cards with covers
@@ -78,7 +80,7 @@ fi.pomeranssi.bookline
 │   │   ├── SeriesListViewModel   # Observes the main series, exposes SeriesListUiState
 │   │   ├── SeriesDetailScreen    # Books in a series ordered by position
 │   │   └── SeriesDetailViewModel # Loads one series by id
-│   ├── detail                    # Book detail screen (series names link to series detail)
+│   ├── detail                    # Book detail screen, and the dialogs for the rating and the dates of a reading
 │   ├── settings                  # Settings screen (language, sign-in, saved books)
 │   │   ├── SettingsScreen        # Compose UI for settings
 │   │   └── SettingsViewModel     # Signs in and out, deletes the saved books
@@ -111,14 +113,37 @@ Hardcover GraphQL API
    Compose Screen      ──  observes state, pull-to-refresh triggers sync
 ```
 
+A change to a book goes the other way:
+
+```
+Compose Screen        ──  the user edits a book
+        │
+        ▼
+   LibraryEditor       ──  one function for each change, exposes the unfinished changes and the last error
+        │
+        ▼
+   SyncCoordinator     ──  waits for a running sync, renews the tokens
+        │
+        ▼
+   HardcoverApi        ──  a mutation that asks for the whole row of the book
+        │
+        ▼
+   BookRepository      ──  replaces the book with the one in the answer
+```
+
+The app saves the answer, because Hardcover changes readings and statuses on its own when a book
+changes. The screens show the old values until the answer comes, so a refused change needs no undo.
+`BooklineApp` shows the error of a failed change on every screen, because the user can leave the
+page of the book before the change ends.
+
 ## Key Screens
 
 1. **Timeline** — chronological view of books read (main screen)
 2. **Series** — browse the main series of the books with fan-style cover cards
 3. **To Read** — books with the status Want to read, latest added first
 4. **Library** — all books with search (title/author), and filters by list and reading status
-5. **Book detail** — cover, metadata, rating, readings, description; series names link to series
-   detail
+5. **Book detail** — cover, metadata, rating, readings, description; editing and removing the book;
+   series names link to series detail
 6. **Series detail** — books in a series ordered by position
 7. **Settings** — language, Hardcover sign-in, data management
 
@@ -209,7 +234,8 @@ again.
   build. Release builds run locally in Android Studio.
 - **No DI framework** — simple constructor injection keeps the dependency graph transparent. A
   `ServiceLocator` or manual factory is fine at this scale.
-- **Offline-first** — the UI shows only what is in Room, and the network is used only to replace it.
+- **Offline-first** — the UI shows only what is in Room. A sync and a change update Room from the
+  answers of Hardcover. Changes need a network connection, and the app doesn't queue them.
 - **No database migrations** — when the version of the database changes, Room deletes the tables,
   and the next check fetches the books again.
 - **Single module** — avoids build complexity; package-level separation provides enough boundary

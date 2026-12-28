@@ -26,20 +26,17 @@ fun LibraryDto.toBooks(): List<Book> {
             .flatMap { list -> list.books.map { it.bookId to BookList(id = list.id, name = list.name) } }
             .distinct()
             .groupBy({ it.first }, { it.second })
-    return try {
-        userBooks.map { it.toBook(lists = listsByBookId[it.book.id].orEmpty()) }
-    } catch (_: DateTimeException) {
-        throw SyncException(SyncError.Other("Hardcover sent a date that the app can't read"))
-    }
+    return userBooks.map { it.toBook(lists = listsByBookId[it.book.id].orEmpty()) }
 }
 
-private fun UserBookDto.toBook(lists: List<BookList>): Book =
+/** @throws SyncException when the app can't read a value. */
+fun UserBookDto.toBook(lists: List<BookList>): Book =
     Book(
         id = id,
         hardcoverBookId = book.id,
         status = STATUSES[statusId] ?: throw SyncException(SyncError.Other("Unknown reading status $statusId")),
         rating = rating?.takeIf { it > 0 },
-        dateAdded = LocalDate.parse(dateAdded),
+        dateAdded = parseDate(dateAdded),
         title = edition?.title.orNullIfBlank() ?: book.title.orEmpty(),
         authors = book.authorNames(),
         coverUrl = edition?.image?.url.orNullIfBlank() ?: book.image?.url.orNullIfBlank(),
@@ -54,13 +51,20 @@ private fun UserBookDto.toBook(lists: List<BookList>): Book =
             reads.map {
                 Reading(
                     id = it.id,
-                    startedAt = it.startedAt?.let(LocalDate::parse),
-                    finishedAt = it.finishedAt?.let(LocalDate::parse),
+                    startedAt = it.startedAt?.let(::parseDate),
+                    finishedAt = it.finishedAt?.let(::parseDate),
                 )
             },
         series = book.seriesEntries(),
         lists = lists,
     )
+
+private fun parseDate(date: String): LocalDate =
+    try {
+        LocalDate.parse(date)
+    } catch (_: DateTimeException) {
+        throw SyncException(SyncError.Other("Hardcover sent a date that the app can't read"))
+    }
 
 /** The authors, or the editors of a book that has no author, such as an anthology. */
 private fun BookDto.authorNames(): List<String> {
@@ -106,3 +110,7 @@ private val STATUSES =
         4 to ReadingStatus.Paused,
         5 to ReadingStatus.DidNotFinish,
     )
+
+/** The number of the status in the API. */
+internal val ReadingStatus.id: Int
+    get() = STATUSES.entries.first { it.value == this }.key
