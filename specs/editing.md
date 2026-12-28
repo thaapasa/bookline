@@ -16,6 +16,20 @@ the device.
       page. What needs the book in the library, such as the status, the rating and the readings,
       appears once the book is there.
 - [x] The page of a book that isn't in the library links only to the series that the library has.
+- [ ] Search results without an author come after the others. They are often stray copies of a book.
+- [ ] When the search matches another title of the book, such as a translated one, the result shows
+      that title too, under the main title.
+- [ ] User can choose the edition of a book on its page, both before adding the book and when it is
+      in the library. The title, cover, page count and ISBN then come from that edition. If the
+      edition has no title, cover or page count, it comes from the book.
+- [ ] The list of editions shows the cover, title, language, format, publication year and page count
+      of each, when Hardcover has them, and marks the chosen one. Finnish and English editions come
+      first. The list leaves out the editions that Hardcover has marked as duplicates, except the
+      chosen one.
+- [ ] The page of a book in the library shows the language and the format of its edition, when
+      Hardcover has them.
+- [ ] User can filter the editions by language.
+- [ ] If the user doesn't choose an edition, Hardcover chooses it.
 - [x] User can remove a book from the library. The app asks for a confirmation first.
 - [x] Books and lists that the app adds to Hardcover are private.
 - [x] If Hardcover doesn't accept a change, the app says so and shows the book as it was.
@@ -27,6 +41,8 @@ the device.
 - Saving changes made offline and sending them later. Editing needs a network connection.
 - Avoiding a new sign-in when the app starts to ask for write permissions. The app isn't deployed
   anywhere, so signing in again is fine. A public release would make this matter.
+- Choosing the edition of a single reading. The app doesn't show the editions of readings.
+- Merging stray copies of a book. That is done in Hardcover.
 
 ## Free choices
 
@@ -47,5 +63,10 @@ Hardcover changes readings on its own when a book changes. These cases were test
 - An end date on the open reading of a book that is being read or paused sets the status to read.
 - A rating of 0 doesn't clear the rating. Send `null`.
 - Adding a book that is already in the library overwrites its fields.
+- A translation is normally an edition of the same book, and the search finds it by its title or its
+  ISBN. Some translations are separate books, often without an author.
+- Changing the edition of a book that is being read also changes the edition of its unfinished
+  reading. With the other statuses, and in the finished readings, the edition stays.
+- Hardcover accepts an edition of another book without an error, so the app must check it.
 - Removing a book or a reading that doesn't exist gives no error. The answer has the id that was
   sent.
