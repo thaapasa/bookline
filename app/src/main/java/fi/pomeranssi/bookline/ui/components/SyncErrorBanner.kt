@@ -28,13 +28,14 @@ import fi.pomeranssi.bookline.data.network.SyncError
 import fi.pomeranssi.bookline.ui.theme.BooklineTheme
 
 /**
- * A persistent banner shown when the last sync failed. Shows the reason and a retry button.
+ * A persistent banner shown when the last sync or a search failed. Shows the reason and a retry button.
  */
 @Composable
 fun SyncErrorBanner(
     error: SyncError,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    text: String = syncErrorText(error),
 ) {
     Surface(
         color = MaterialTheme.colorScheme.errorContainer,
@@ -53,7 +54,7 @@ fun SyncErrorBanner(
                 tint = MaterialTheme.colorScheme.onErrorContainer,
             )
             Text(
-                text = syncErrorText(error),
+                text = text,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onErrorContainer,
                 maxLines = 4,

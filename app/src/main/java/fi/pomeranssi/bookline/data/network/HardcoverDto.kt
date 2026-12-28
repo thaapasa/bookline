@@ -125,7 +125,7 @@ data class BookDto(
 
 @Serializable
 data class ImageDto(
-    val url: String?,
+    val url: String? = null,
 )
 
 @Serializable
@@ -165,4 +165,31 @@ data class ListDto(
 @Serializable
 data class ListBookDto(
     @SerialName("book_id") val bookId: Int,
+)
+
+@Serializable
+internal data class SearchDto(
+    val error: String? = null,
+    val results: SearchResultsDto? = null,
+)
+
+@Serializable
+internal data class SearchResultsDto(
+    val hits: List<SearchHitDto> = emptyList(),
+)
+
+@Serializable
+internal data class SearchHitDto(
+    val document: SearchDocumentDto,
+)
+
+/** A book in the search index of Hardcover. The schema of the API doesn't describe these fields. */
+@Serializable
+data class SearchDocumentDto(
+    /** The id of the book in the catalog, as text. */
+    val id: String,
+    val title: String,
+    @SerialName("author_names") val authorNames: List<String>? = null,
+    @SerialName("release_year") val releaseYear: Int? = null,
+    val image: ImageDto? = null,
 )

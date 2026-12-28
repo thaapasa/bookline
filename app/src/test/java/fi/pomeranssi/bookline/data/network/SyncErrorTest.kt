@@ -85,6 +85,12 @@ class SyncErrorTest {
         assertTrue(errorOf { DeletedDto(id = null).check() } is SyncError.Other)
     }
 
+    @Test
+    fun `a failed search keeps its reason`() {
+        assertEquals(SyncError.Other("No"), errorOf { ResultDto(SearchDto(error = "No")).books() })
+        assertTrue(errorOf { ResultDto<SearchDto>().books() } is SyncError.Other)
+    }
+
     private fun changeErrorOf(
         status: Int,
         body: String,

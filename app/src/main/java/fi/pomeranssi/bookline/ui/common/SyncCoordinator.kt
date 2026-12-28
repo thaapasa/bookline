@@ -61,7 +61,7 @@ class SyncCoordinator(
     val lastError: StateFlow<SyncError?> = _lastError.asStateFlow()
 
     /**
-     * Why Hardcover refused a change, when a new sign-in fixes it. [lastError] can't tell this, because
+     * Why Hardcover refused a change or a search, when a new sign-in fixes it. [lastError] can't tell this, because
      * a sync can still succeed without the permissions for changes.
      */
     private val _signInProblem = MutableStateFlow<SyncError?>(null)
@@ -93,10 +93,8 @@ class SyncCoordinator(
             val session = settingsRepository.session ?: return null
             val error = attempt { Change(session).block() }
             lastChangeMs = SystemClock.elapsedRealtime()
-            storeLock.withLock {
-                if (!isCurrent(session)) return null
-                if (error?.needsSignIn == true) _signInProblem.value = error
-            }
+            error?.let { rememberSignInProblem(session, it) }
+            if (!isCurrent(session)) return null
             // Hardcover can have saved the change or a part of it, so only a sync tells what it has.
             if (error == SyncError.NoAnswer || error is SyncError.Other) {
                 bookRepository.expireSync()
@@ -104,6 +102,33 @@ class SyncCoordinator(
             }
             error
         }
+
+    /**
+     * Sends a request that only reads, when no sync or change is running.
+     *
+     * @throws SyncException when the request fails.
+     */
+    suspend fun <T> read(send: suspend (accessToken: String) -> T): T =
+        // In the scope of the app, because a cancelled renewal of the tokens would sign the user out.
+        scope
+            .async {
+                requestLock.withLock {
+                    val session = settingsRepository.session ?: throw SyncException(SyncError.SignInExpired)
+                    try {
+                        request(session, send)
+                    } catch (e: SyncException) {
+                        rememberSignInProblem(session, e.error)
+                        throw e
+                    }
+                }
+            }.await()
+
+    private suspend fun rememberSignInProblem(
+        session: Session,
+        error: SyncError,
+    ) = storeLock.withLock {
+        if (isCurrent(session) && error.needsSignIn) _signInProblem.value = error
+    }
 
     /** What a change can do. */
     inner class Change(

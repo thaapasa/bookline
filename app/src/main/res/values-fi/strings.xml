@@ -134,6 +134,14 @@
     <string name="book_remove_title">Poistetaanko kirja?</string>
     <string name="book_remove_text">%1$s poistetaan Hardcover-kirjastostasi. Myös arvosanasi ja lukukertasi poistetaan. Tätä ei voi perua.</string>
 
+    <!-- Adding a book -->
+    <string name="add_book_title">Lisää kirja</string>
+    <string name="add_book_hint">Hae Hardcoverista nimellä, tekijällä tai ISBN-tunnuksella.</string>
+    <string name="add_book_no_results">Kirjoja ei löytynyt.</string>
+    <string name="search_failed">Haku epäonnistui: %1$s</string>
+    <string name="action_add">Lisää</string>
+    <string name="in_library">Kirjastossa</string>
+
     <!-- Settings -->
     <string name="settings_title">Asetukset</string>
     <string name="settings_language_section">Kieli</string>

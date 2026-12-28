@@ -1,9 +1,11 @@
 package fi.pomeranssi.bookline.data.network
 
+import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import java.net.HttpURLConnection
 
 /**
@@ -23,6 +25,41 @@ class HardcoverApi {
             .user()
             .userBooks
             .firstOrNull()
+
+    /** Finds books in the catalog of Hardcover, with the best match first. Gives at most one page of them. */
+    suspend fun search(
+        accessToken: String,
+        text: String,
+    ): List<SearchDocumentDto> = query<ResultDto<SearchDto>>(accessToken, SEARCH_QUERY, buildJsonObject { put("text", text) }).books()
+
+    /**
+     * Fetches what the user's library and lists have about one book of the catalog. Unlike
+     * [fetchLibrary], this returns the row also when its status is Ignored.
+     */
+    suspend fun fetchLibraryFor(
+        accessToken: String,
+        hardcoverBookId: Int,
+    ): LibraryDto = query<MeDto<LibraryDto>>(accessToken, BOOK_IN_LIBRARY_QUERY, buildJsonObject { put("bookId", hardcoverBookId) }).user()
+
+    /**
+     * Adds a book that the user wants to read. The caller must check that the library doesn't have the
+     * book, because Hardcover would overwrite its fields.
+     */
+    suspend fun addUserBook(
+        accessToken: String,
+        hardcoverBookId: Int,
+    ): UserBookDto =
+        change<UserBookChangeDto>(
+            accessToken,
+            ADD_USER_BOOK,
+            buildJsonObject {
+                putJsonObject("object") {
+                    put("book_id", hardcoverBookId)
+                    put("status_id", ReadingStatus.WantToRead.id)
+                    put("privacy_setting_id", PRIVATE)
+                }
+            },
+        ).row()
 
     /** Changes the fields in [changes], and returns the row as it is after the change. */
     suspend fun updateUserBook(
@@ -121,6 +158,9 @@ class HardcoverApi {
 
     private companion object {
         const val ENDPOINT = "https://api.hardcover.app/v1/graphql"
+
+        /** The privacy setting of what only the user can see. */
+        const val PRIVATE = 3
     }
 }
 
@@ -165,6 +205,16 @@ internal fun ReadingChangeDto.row(missingReason: String? = null): UserBookDto =
 
 internal fun DeletedDto.check() {
     rowOrThrow(error, id)
+}
+
+internal fun ResultDto<SearchDto>.books(): List<SearchDocumentDto> {
+    val error = if (result == null) "Hardcover sent an answer without data" else result.error
+    if (error != null) throw SyncException(SyncError.Other(error))
+    return result
+        ?.results
+        ?.hits
+        .orEmpty()
+        .map { it.document }
 }
 
 private fun <T : Any> rowOrThrow(
@@ -224,6 +274,34 @@ $LIBRARY_BOOK"""
 private const val USER_BOOK_QUERY = """
 query UserBook(${'$'}id: Int!) {
   me { user_books(where: {id: {_eq: ${'$'}id}}) { ...LibraryBook } }
+}
+$LIBRARY_BOOK"""
+
+private const val SEARCH_QUERY = """
+query Search(${'$'}text: String!) {
+  result: search(query: ${'$'}text, query_type: "Book", per_page: 25, page: 1) { error results }
+}
+"""
+
+private const val BOOK_IN_LIBRARY_QUERY = """
+query BookInLibrary(${'$'}bookId: Int!) {
+  me {
+    user_books(where: {book_id: {_eq: ${'$'}bookId}}) { ...LibraryBook }
+    user_books_aggregate(where: {book_id: {_eq: ${'$'}bookId}}) { aggregate { count } }
+    lists(order_by: {id: asc}) {
+      id
+      name
+      slug
+      list_books(where: {book_id: {_eq: ${'$'}bookId}}) { book_id }
+      list_books_aggregate(where: {book_id: {_eq: ${'$'}bookId}}) { aggregate { count } }
+    }
+  }
+}
+$LIBRARY_BOOK"""
+
+private const val ADD_USER_BOOK = """
+mutation AddUserBook(${'$'}object: UserBookCreateInput!) {
+  result: insert_user_book(object: ${'$'}object) { error user_book { ...LibraryBook } }
 }
 $LIBRARY_BOOK"""
 

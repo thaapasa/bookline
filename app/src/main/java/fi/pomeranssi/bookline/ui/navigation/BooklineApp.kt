@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
@@ -51,6 +52,8 @@ import androidx.navigation.navArgument
 import fi.pomeranssi.bookline.R
 import fi.pomeranssi.bookline.booklineApp
 import fi.pomeranssi.bookline.ui.about.AboutScreen
+import fi.pomeranssi.bookline.ui.add.AddBookScreen
+import fi.pomeranssi.bookline.ui.add.AddBookViewModel
 import fi.pomeranssi.bookline.ui.common.LibraryEditor
 import fi.pomeranssi.bookline.ui.components.changeErrorText
 import fi.pomeranssi.bookline.ui.detail.BookDetailScreen
@@ -74,6 +77,7 @@ import fi.pomeranssi.bookline.ui.timeline.TimelineViewModel
 
 private const val SETTINGS_ROUTE = "settings"
 private const val ABOUT_ROUTE = "about"
+private const val ADD_BOOK_ROUTE = "add_book"
 private const val BOOK_DETAIL_ROUTE = "book/{bookId}"
 private const val SERIES_DETAIL_ROUTE = "series_detail/{seriesId}"
 
@@ -133,6 +137,17 @@ private fun settingsViewModel(): SettingsViewModel {
 }
 
 @Composable
+private fun addBookViewModel(): AddBookViewModel {
+    val app = LocalContext.current.booklineApp
+    return viewModel(
+        factory =
+            viewModelFactory {
+                initializer { AddBookViewModel(app.bookRepository, app.libraryEditor) }
+            },
+    )
+}
+
+@Composable
 private fun bookDetailViewModel(bookId: Int): BookDetailViewModel {
     val app = LocalContext.current.booklineApp
     return viewModel(
@@ -182,6 +197,13 @@ fun BooklineApp() {
     val filteredSeries by seriesListVm.filteredSeries.collectAsState()
     val libraryState by libraryVm.uiState.collectAsState()
     val filteredBooks by libraryVm.filteredBooks.collectAsState()
+
+    val canAddBooks =
+        when (currentDestination?.route) {
+            TopLevelRoute.ToRead.route -> toReadState is ToReadUiState.Success
+            TopLevelRoute.Library.route -> libraryState is LibraryUiState.Success
+            else -> false
+        }
 
     val subtitle =
         when (currentDestination?.route) {
@@ -243,6 +265,10 @@ fun BooklineApp() {
                     allCollapsed = allCollapsed,
                     onCollapseAll = { timelineVm.collapseAll() },
                     onExpandAll = { timelineVm.expandAll() },
+                    showAddBook = canAddBooks,
+                    onAddBookClick = {
+                        navController.navigate(ADD_BOOK_ROUTE) { launchSingleTop = true }
+                    },
                 )
             }
         },
@@ -387,6 +413,13 @@ private fun BooklineNavHost(
                 onNavigateBack = { navController.popBackStack() },
             )
         }
+        composable(ADD_BOOK_ROUTE) {
+            AddBookScreen(
+                viewModel = addBookViewModel(),
+                onNavigateBack = { navController.popBackStack() },
+                onBookClick = ::navigateToBook,
+            )
+        }
         composable(
             route = BOOK_DETAIL_ROUTE,
             arguments = listOf(navArgument("bookId") { type = NavType.IntType }),
@@ -426,6 +459,8 @@ private fun BooklineTopBar(
     allCollapsed: Boolean = false,
     onCollapseAll: () -> Unit = {},
     onExpandAll: () -> Unit = {},
+    showAddBook: Boolean = false,
+    onAddBookClick: () -> Unit = {},
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
 
@@ -455,6 +490,14 @@ private fun BooklineTopBar(
                             } else {
                                 stringResource(R.string.action_collapse_all)
                             },
+                    )
+                }
+            }
+            if (showAddBook) {
+                IconButton(onClick = onAddBookClick) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = stringResource(R.string.add_book_title),
                     )
                 }
             }

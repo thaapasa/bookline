@@ -2,13 +2,18 @@ package fi.pomeranssi.bookline.ui.common
 
 import android.os.SystemClock
 import fi.pomeranssi.bookline.data.network.HardcoverApi
+import fi.pomeranssi.bookline.data.network.IGNORED_STATUS_ID
 import fi.pomeranssi.bookline.data.network.SyncError
 import fi.pomeranssi.bookline.data.network.SyncException
 import fi.pomeranssi.bookline.data.network.UserBookDto
 import fi.pomeranssi.bookline.data.network.id
+import fi.pomeranssi.bookline.data.network.listsByBookId
 import fi.pomeranssi.bookline.data.network.toBook
+import fi.pomeranssi.bookline.data.network.toCatalogBooks
 import fi.pomeranssi.bookline.data.repository.BookRepository
 import fi.pomeranssi.bookline.domain.model.Book
+import fi.pomeranssi.bookline.domain.model.BookList
+import fi.pomeranssi.bookline.domain.model.CatalogBook
 import fi.pomeranssi.bookline.domain.model.Reading
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import kotlinx.coroutines.CoroutineScope
@@ -40,6 +45,10 @@ class LibraryEditor(
     private val _savingBookIds = MutableStateFlow(emptySet<Int>())
     val savingBookIds: StateFlow<Set<Int>> = _savingBookIds.asStateFlow()
 
+    /** The books that the app is adding to the library, by [Book.hardcoverBookId]. */
+    private val _addingBookIds = MutableStateFlow(emptySet<Int>())
+    val addingBookIds: StateFlow<Set<Int>> = _addingBookIds.asStateFlow()
+
     /** Why the last change failed, until the user dismisses it or makes a new change. */
     private val _lastError = MutableStateFlow<SyncError?>(null)
     val lastError: StateFlow<SyncError?> = _lastError.asStateFlow()
@@ -50,9 +59,49 @@ class LibraryEditor(
      */
     private val savedAtMs = mutableMapOf<Int, Long>()
 
+    /** When the app last added or removed each book, by [Book.hardcoverBookId]. Works like [savedAtMs]. */
+    private val addedOrRemovedAtMs = mutableMapOf<Int, Long>()
+
     fun dismissError() {
         _lastError.value = null
     }
+
+    /**
+     * Searches the catalog of Hardcover.
+     *
+     * @throws SyncException when the search fails.
+     */
+    suspend fun search(text: String): List<CatalogBook> = syncCoordinator.read { hardcoverApi.search(it, text) }.toCatalogBooks()
+
+    /**
+     * Adds a book of the catalog to the library as one that the user wants to read. If the library in
+     * Hardcover has the book already, this keeps the status, the rating and the readings.
+     */
+    fun addBook(hardcoverBookId: Int) =
+        change(_addingBookIds, hardcoverBookId) {
+            // Without the wait, a book that the user removed a moment ago can still look present. The
+            // changes to other books don't matter, so adding many books in a row is quick.
+            addedOrRemovedAtMs[hardcoverBookId]?.let { waitForReads(it) }
+            val library = request { hardcoverApi.fetchLibraryFor(it, hardcoverBookId) }
+            val existing = library.userBooks.firstOrNull()
+            val row =
+                when (existing?.statusId) {
+                    null -> {
+                        request { hardcoverApi.addUserBook(it, hardcoverBookId) }
+                    }
+
+                    IGNORED_STATUS_ID -> {
+                        val changes = buildJsonObject { put("status_id", ReadingStatus.WantToRead.id) }
+                        request { hardcoverApi.updateUserBook(it, existing.id, changes) }
+                    }
+
+                    else -> {
+                        existing
+                    }
+                }
+            addedOrRemovedAtMs[hardcoverBookId] = SystemClock.elapsedRealtime()
+            saveRow(row, lists = library.listsByBookId()[hardcoverBookId].orEmpty())
+        }
 
     fun setStatus(
         book: Book,
@@ -125,21 +174,30 @@ class LibraryEditor(
 
     fun removeBook(bookId: Int) =
         changeBook(bookId) {
+            val hardcoverBookId = savedBook(bookId)?.hardcoverBookId
             request { hardcoverApi.deleteUserBook(it, bookId) }
+            hardcoverBookId?.let { addedOrRemovedAtMs[it] = SystemClock.elapsedRealtime() }
             save { bookRepository.deleteBook(bookId) }
         }
 
     private fun changeBook(
         bookId: Int,
         block: suspend SyncCoordinator.Change.() -> Unit,
+    ) = change(_savingBookIds, bookId, block)
+
+    /** Runs a change, and keeps [id] in [unfinishedIds] until the change ends. */
+    private fun change(
+        unfinishedIds: MutableStateFlow<Set<Int>>,
+        id: Int,
+        block: suspend SyncCoordinator.Change.() -> Unit,
     ) {
         _lastError.value = null
-        _savingBookIds.update { it + bookId }
+        unfinishedIds.update { it + id }
         scope.launch {
             try {
                 syncCoordinator.change(block)?.let { _lastError.value = it }
             } finally {
-                _savingBookIds.update { it - bookId }
+                unfinishedIds.update { it - id }
             }
         }
     }
@@ -158,8 +216,13 @@ class LibraryEditor(
     }
 
     /** Saves the row of the library in the answer. The answer doesn't have the lists of the book. */
-    private suspend fun SyncCoordinator.Change.saveAnswer(row: UserBookDto) {
-        val book = row.toBook(lists = savedBook(row.id)?.lists.orEmpty())
+    private suspend fun SyncCoordinator.Change.saveAnswer(row: UserBookDto) = saveRow(row, lists = savedBook(row.id)?.lists.orEmpty())
+
+    private suspend fun SyncCoordinator.Change.saveRow(
+        row: UserBookDto,
+        lists: List<BookList>,
+    ) {
+        val book = row.toBook(lists)
         save { bookRepository.saveBook(book) }
         savedAtMs[book.id] = SystemClock.elapsedRealtime()
     }

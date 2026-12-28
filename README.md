@@ -19,6 +19,8 @@ Bookline is an unofficial app. It is not affiliated with, endorsed by, or sponso
   open a series to see its books in order.
 - **Library** — all your books. Search by title or author, and filter by reading status or by your
   Hardcover lists.
+- **Add a Book** — search Hardcover by title, author or ISBN, and add a book to the ones that you
+  want to read. Tap the plus sign in To Read or Library.
 - **Did Not Finish** — books that you gave up have a gray cover and muted colors, so that they stand
   out from the books that you finished.
 
@@ -140,6 +142,7 @@ bookline/
 │       │   │   ├── shelves/         # To Read screen + ViewModel
 │       │   │   ├── series/          # Series list & detail screens + ViewModels
 │       │   │   ├── library/         # Library screen + ViewModel
+│       │   │   ├── add/             # Add a book screen + ViewModel
 │       │   │   ├── detail/          # Book detail screen + ViewModel
 │       │   │   ├── settings/        # Settings screen + ViewModel
 │       │   │   └── theme/           # Material 3 theming

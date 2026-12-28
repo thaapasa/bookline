@@ -2,6 +2,7 @@ package fi.pomeranssi.bookline.data.network
 
 import fi.pomeranssi.bookline.domain.model.Book
 import fi.pomeranssi.bookline.domain.model.BookList
+import fi.pomeranssi.bookline.domain.model.CatalogBook
 import fi.pomeranssi.bookline.domain.model.Reading
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import fi.pomeranssi.bookline.domain.model.SeriesEntry
@@ -20,14 +21,17 @@ fun LibraryDto.toBooks(): List<Book> {
             lists.all { it.books.size == it.booksAggregate.aggregate.count }
     if (!isComplete) throw SyncException(SyncError.Other("Hardcover sent only a part of the library"))
 
-    val listsByBookId =
-        lists
-            .filter { it.slug != INTERNAL_LIST_SLUG }
-            .flatMap { list -> list.books.map { it.bookId to BookList(id = list.id, name = list.name) } }
-            .distinct()
-            .groupBy({ it.first }, { it.second })
+    val listsByBookId = listsByBookId()
     return userBooks.map { it.toBook(lists = listsByBookId[it.book.id].orEmpty()) }
 }
+
+/** The user's lists that have each book, by the id of the book in the catalog. */
+fun LibraryDto.listsByBookId(): Map<Int, List<BookList>> =
+    lists
+        .filter { it.slug != INTERNAL_LIST_SLUG }
+        .flatMap { list -> list.books.map { it.bookId to BookList(id = list.id, name = list.name) } }
+        .distinct()
+        .groupBy({ it.first }, { it.second })
 
 /** @throws SyncException when the app can't read a value. */
 fun UserBookDto.toBook(lists: List<BookList>): Book =
@@ -58,6 +62,20 @@ fun UserBookDto.toBook(lists: List<BookList>): Book =
         series = book.seriesEntries(),
         lists = lists,
     )
+
+/** Leaves out a book whose id isn't a number, because the app couldn't add it. */
+fun List<SearchDocumentDto>.toCatalogBooks(): List<CatalogBook> =
+    mapNotNull { document ->
+        document.id.toIntOrNull()?.let { id ->
+            CatalogBook(
+                hardcoverBookId = id,
+                title = document.title,
+                authors = document.authorNames.orEmpty(),
+                publishedYear = document.releaseYear.orNullIfZero(),
+                coverUrl = document.image?.url.orNullIfBlank(),
+            )
+        }
+    }.distinctBy { it.hardcoverBookId }
 
 private fun parseDate(date: String): LocalDate =
     try {
@@ -110,6 +128,9 @@ private val STATUSES =
         4 to ReadingStatus.Paused,
         5 to ReadingStatus.DidNotFinish,
     )
+
+/** The user has hidden the book. The app doesn't show such books. */
+const val IGNORED_STATUS_ID = 6
 
 /** The number of the status in the API. */
 internal val ReadingStatus.id: Int

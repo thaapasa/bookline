@@ -8,7 +8,7 @@ the device.
 - [x] User can add a reading to a book.
 - [x] User can remove a reading. The app asks for a confirmation first.
 - [x] User can rate a book with half stars, and clear the rating.
-- [ ] User can search Hardcover for books, and add one to the library.
+- [x] User can search Hardcover for books, and add one to the library.
 - [x] User can remove a book from the library. The app asks for a confirmation first.
 - [ ] Books and lists that the app adds to Hardcover are private.
 - [x] If Hardcover doesn't accept a change, the app says so and shows the book as it was.

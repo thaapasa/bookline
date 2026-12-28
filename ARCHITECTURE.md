@@ -56,6 +56,7 @@ fi.pomeranssi.bookline
 ├── domain
 │   └── model
 │       ├── Book                  # Book, ReadingStatus, Reading and BookList
+│       ├── CatalogBook           # A search result, which may not be in the user's library
 │       ├── Series                # A series with the user's books in it
 │       └── SeriesEntry           # The place of a book in a series
 ├── ui                            # Presentation layer
@@ -81,6 +82,7 @@ fi.pomeranssi.bookline
 │   │   ├── SeriesDetailScreen    # Books in a series ordered by position
 │   │   └── SeriesDetailViewModel # Loads one series by id
 │   ├── detail                    # Book detail screen, and the dialogs for the rating and the dates of a reading
+│   ├── add                       # Searches Hardcover and adds a book, opened from To Read and Library
 │   ├── settings                  # Settings screen (language, sign-in, saved books)
 │   │   ├── SettingsScreen        # Compose UI for settings
 │   │   └── SettingsViewModel     # Signs in and out, deletes the saved books
@@ -131,6 +133,9 @@ Compose Screen        ──  the user edits a book
    BookRepository      ──  replaces the book with the one in the answer
 ```
 
+Adding a book first reads what the library in Hardcover has about it. The saved books can be old,
+and an add would overwrite the fields of a book that is in the library already.
+
 The app saves the answer, because Hardcover changes readings and statuses on its own when a book
 changes. The screens show the old values until the answer comes, so a refused change needs no undo.
 `BooklineApp` shows the error of a failed change on every screen, because the user can leave the
@@ -145,7 +150,8 @@ page of the book before the change ends.
 5. **Book detail** — cover, metadata, rating, readings, description; editing and removing the book;
    series names link to series detail
 6. **Series detail** — books in a series ordered by position
-7. **Settings** — language, Hardcover sign-in, data management
+7. **Add a book** — search the catalog of Hardcover, and add a book as Want to read
+8. **Settings** — language, Hardcover sign-in, data management
 
 ## Sync Safety
 

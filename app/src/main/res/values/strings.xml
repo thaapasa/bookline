@@ -136,6 +136,14 @@
     <string name="book_remove_title">Remove this book?</string>
     <string name="book_remove_text">This removes %1$s from your Hardcover library, with your rating and reading dates. You can\'t undo this.</string>
 
+    <!-- Adding a book -->
+    <string name="add_book_title">Add a book</string>
+    <string name="add_book_hint">Search Hardcover by title, author or ISBN.</string>
+    <string name="add_book_no_results">No books found.</string>
+    <string name="search_failed">Search failed: %1$s</string>
+    <string name="action_add">Add</string>
+    <string name="in_library">In library</string>
+
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_language_section">Language</string>

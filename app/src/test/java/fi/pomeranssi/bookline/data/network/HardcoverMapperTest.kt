@@ -2,6 +2,7 @@ package fi.pomeranssi.bookline.data.network
 
 import fi.pomeranssi.bookline.domain.model.Book
 import fi.pomeranssi.bookline.domain.model.BookList
+import fi.pomeranssi.bookline.domain.model.CatalogBook
 import fi.pomeranssi.bookline.domain.model.Reading
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import org.junit.Assert.assertEquals
@@ -134,6 +135,26 @@ class HardcoverMapperTest {
     @Test
     fun `an unreadable date fails`() {
         assertFails(library(listOf(userBook().copy(dateAdded = "yesterday"))))
+    }
+
+    @Test
+    fun `a book in the search results can lack all but its id and title`() {
+        val body =
+            """
+            {"data":{"result":{"error":null,"results":{"found":2,"hits":[
+              {"document":{"id":"7","title":"Rain Atlas","author_names":["Ines Valtamo"],"release_year":2025,
+                "image":{"url":"https://example.com/7.jpg","color":"#fff"}}},
+              {"document":{"id":"8","title":"Snow Atlas","image":{}}}
+            ]}}}}
+            """.trimIndent()
+
+        assertEquals(
+            listOf(
+                CatalogBook(7, "Rain Atlas", listOf("Ines Valtamo"), 2025, "https://example.com/7.jpg"),
+                CatalogBook(8, "Snow Atlas", emptyList(), publishedYear = null, coverUrl = null),
+            ),
+            parseAnswer<ResultDto<SearchDto>>(status = 200, body = body, retryAfter = null).books().toCatalogBooks(),
+        )
     }
 
     private fun assertFails(library: LibraryDto) {
