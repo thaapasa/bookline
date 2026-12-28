@@ -88,8 +88,8 @@ class SyncErrorTest {
 
     @Test
     fun `a failed search keeps its reason`() {
-        assertEquals(SyncError.Other("No"), errorOf { ResultDto(SearchDto(error = "No")).books() })
-        assertTrue(errorOf { ResultDto<SearchDto>().books() } is SyncError.Other)
+        assertEquals(SyncError.Other("No"), errorOf { ResultDto(SearchDto(error = "No")).hits() })
+        assertTrue(errorOf { ResultDto<SearchDto>().hits() } is SyncError.Other)
     }
 
     private fun changeErrorOf(

@@ -32,7 +32,7 @@ class HardcoverApi {
     suspend fun search(
         accessToken: String,
         text: String,
-    ): List<SearchDocumentDto> = query<ResultDto<SearchDto>>(accessToken, SEARCH_QUERY, buildJsonObject { put("text", text) }).books()
+    ): List<SearchHitDto> = query<ResultDto<SearchDto>>(accessToken, SEARCH_QUERY, buildJsonObject { put("text", text) }).hits()
 
     /** Fetches one book of the catalog, or null if Hardcover has no such book. */
     suspend fun fetchCatalogBook(
@@ -325,14 +325,13 @@ internal fun DeletedDto.check() {
 
 internal fun CreatedListDto.newId(): Int = rowOrThrow(errors?.firstOrNull(), id)
 
-internal fun ResultDto<SearchDto>.books(): List<SearchDocumentDto> {
+internal fun ResultDto<SearchDto>.hits(): List<SearchHitDto> {
     val error = if (result == null) "Hardcover sent an answer without data" else result.error
     if (error != null) throw SyncException(SyncError.Other(error))
     return result
         ?.results
         ?.hits
         .orEmpty()
-        .map { it.document }
 }
 
 private fun <T : Any> rowOrThrow(

@@ -2,6 +2,7 @@ package fi.pomeranssi.bookline.data.network
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
 
 // The answers to the requests in HardcoverApi. The properties without a default value are always in
 // the answer, because the requests ask for them.
@@ -223,16 +224,32 @@ internal data class SearchResultsDto(
 )
 
 @Serializable
-internal data class SearchHitDto(
+data class SearchHitDto(
     val document: SearchDocumentDto,
+    val highlights: List<HighlightDto>? = null,
 )
 
-/** A book in the search index of Hardcover. The schema of the API doesn't describe these fields. */
+// The schema of the API doesn't describe the fields of the two classes below.
+
+/** Tells which words of the search a field of the document matched. */
+@Serializable
+data class HighlightDto(
+    /** The name of the field in the JSON of [SearchDocumentDto]. */
+    val field: String? = null,
+    /** The places of the matching values, when the field is a list. */
+    val indices: List<Int>? = null,
+    /** The matched words. When the field is a list, this has a list of words for each of [indices]. */
+    @SerialName("matched_tokens") val matchedTokens: JsonArray? = null,
+)
+
+/** A book in the search index of Hardcover. */
 @Serializable
 data class SearchDocumentDto(
     /** The id of the book in the catalog, as text. */
     val id: String,
     val title: String,
+    /** The titles of the editions in all languages, and other names of the book. */
+    @SerialName("alternative_titles") val alternativeTitles: List<String>? = null,
     @SerialName("author_names") val authorNames: List<String>? = null,
     @SerialName("release_year") val releaseYear: Int? = null,
     val image: ImageDto? = null,

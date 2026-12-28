@@ -8,6 +8,10 @@ import fi.pomeranssi.bookline.domain.model.OrderRow
 import fi.pomeranssi.bookline.domain.model.Reading
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import fi.pomeranssi.bookline.domain.model.SeriesEntry
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import java.text.Normalizer
 import java.time.DateTimeException
 import java.time.LocalDate
 
@@ -84,8 +88,9 @@ fun UserBookDto.toReadings(): List<Reading> =
     }
 
 /** Leaves out a book whose id isn't a number, because the app couldn't add it. */
-fun List<SearchDocumentDto>.toCatalogBooks(): List<CatalogBook> =
-    mapNotNull { document ->
+fun List<SearchHitDto>.toCatalogBooks(): List<CatalogBook> =
+    mapNotNull { hit ->
+        val document = hit.document
         document.id.toIntOrNull()?.let { id ->
             CatalogBook(
                 hardcoverBookId = id,
@@ -93,9 +98,46 @@ fun List<SearchDocumentDto>.toCatalogBooks(): List<CatalogBook> =
                 authors = document.authorNames.orEmpty(),
                 publishedYear = document.releaseYear.orNullIfZero(),
                 coverUrl = document.image?.url.orNullIfBlank(),
+                matchingTitle = hit.matchingTitle(),
             )
         }
     }.distinctBy { it.hardcoverBookId }
+
+/**
+ * The alternative title that explains why the search found the book, or null if the main title and
+ * the authors explain it. A translated search often matches some words of the main title too, so this
+ * counts only the words that the main title and the authors don't match.
+ */
+private fun SearchHitDto.matchingTitle(): String? {
+    fun highlightOf(field: String) = highlights?.firstOrNull { it.field == field }
+
+    val alternatives = highlightOf("alternative_titles") ?: return null
+    val knownWords = listOf("title", "author_names").flatMap { highlightOf(it)?.matchedTokens.words() }.toSet()
+    // On a tie, this takes the first one, which is the best match.
+    val (index, newWordCount) =
+        alternatives.indices
+            .orEmpty()
+            .zip(alternatives.matchedTokens.orEmpty()) { index, words -> index to (words.words() - knownWords).size }
+            .maxByOrNull { it.second }
+            ?: return null
+    if (newWordCount == 0) return null
+    return document.alternativeTitles
+        ?.getOrNull(index)
+        ?.takeIf { it.simplified() != document.title.simplified() }
+}
+
+/** The different words in a list, or in a list of lists. */
+private fun JsonElement?.words(): Set<String> =
+    when (this) {
+        is JsonArray -> flatMap { it.words() }.toSet()
+        is JsonPrimitive -> setOf(content.simplified())
+        else -> emptySet()
+    }
+
+/** The text without accents and in lowercase, for comparing. */
+private fun String.simplified(): String = Normalizer.normalize(this, Normalizer.Form.NFD).replace(ACCENTS, "").lowercase()
+
+private val ACCENTS = Regex("\\p{M}+")
 
 fun BookDto.toCatalogBook(): CatalogBook =
     CatalogBook(

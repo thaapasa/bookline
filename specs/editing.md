@@ -17,7 +17,7 @@ the device.
       appears once the book is there.
 - [x] The page of a book that isn't in the library links only to the series that the library has.
 - [ ] Search results without an author come after the others. They are often stray copies of a book.
-- [ ] When the search matches another title of the book, such as a translated one, the result shows
+- [x] When the search matches another title of the book, such as a translated one, the result shows
       that title too, under the main title.
 - [ ] User can choose the edition of a book on its page, both before adding the book and when it is
       in the library. The title, cover, page count and ISBN then come from that edition. If the

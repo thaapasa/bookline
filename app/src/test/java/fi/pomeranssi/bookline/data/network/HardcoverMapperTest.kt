@@ -197,8 +197,76 @@ class HardcoverMapperTest {
                 CatalogBook(7, "Rain Atlas", listOf("Ines Valtamo"), 2025, "https://example.com/7.jpg"),
                 CatalogBook(8, "Snow Atlas", emptyList(), publishedYear = null, coverUrl = null),
             ),
-            parseAnswer<ResultDto<SearchDto>>(status = 200, body = body, retryAfter = null).books().toCatalogBooks(),
+            parseAnswer<ResultDto<SearchDto>>(status = 200, body = body, retryAfter = null).hits().toCatalogBooks(),
         )
+    }
+
+    @Test
+    fun `a translated title wins over a partial match of the main title`() {
+        val titles = listOf("Rain Atlas", "Atlas de pluie", "Sateen ja tuulen atlas")
+        val highlights =
+            """
+            [{"field":"title","matched_tokens":["Atlas"]},
+             {"field":"alternative_titles","indices":[0,1,2],"matched_tokens":[["Atlas"],["Atlas"],["Sateen","ja","atlas"]]}]
+            """
+
+        assertEquals("Sateen ja tuulen atlas", matchingTitle(titles, highlights))
+    }
+
+    @Test
+    fun `on a tie, the first matching title wins`() {
+        val highlights = """[{"field":"alternative_titles","indices":[1,0],"matched_tokens":[["Sade"],["Sade"]]}]"""
+
+        assertEquals("Sade II", matchingTitle(listOf("Sade I", "Sade II"), highlights))
+    }
+
+    @Test
+    fun `a title that matches only the author is not shown`() {
+        val highlights =
+            """
+            [{"field":"author_names","indices":[0],"matched_tokens":[["Valtamo"]]},
+             {"field":"alternative_titles","indices":[0],"matched_tokens":[["VALTAMO"]]}]
+            """
+
+        assertNull(matchingTitle(listOf("Ines Valtamo: Sadekartasto"), highlights))
+    }
+
+    @Test
+    fun `accents and case don't make a title or a word different`() {
+        val sameWord =
+            """
+            [{"field":"title","matched_tokens":["Rain"]},
+             {"field":"alternative_titles","indices":[0],"matched_tokens":[["räin"]]}]
+            """
+        val sameTitle = """[{"field":"alternative_titles","indices":[0],"matched_tokens":[["ATLÁS"]]}]"""
+
+        assertNull(matchingTitle(listOf("Räin"), sameWord))
+        assertNull(matchingTitle(listOf("RAIN ATLÁS"), sameTitle))
+    }
+
+    @Test
+    fun `missing or odd highlights give no title`() {
+        assertNull(matchingTitle(listOf("Sadekartasto"), "null"))
+        assertNull(matchingTitle(listOf("Sadekartasto"), "[]"))
+        assertNull(matchingTitle(listOf("Sadekartasto"), """[{"field":"alternative_titles"}]"""))
+        assertNull(
+            matchingTitle(listOf("Sadekartasto"), """[{"field":"alternative_titles","indices":[5],"matched_tokens":[["Sade"]]}]"""),
+        )
+    }
+
+    /** The extra title of a search result whose main title is "Rain Atlas". [highlights] is JSON. */
+    private fun matchingTitle(
+        alternativeTitles: List<String>,
+        highlights: String,
+    ): String? {
+        val hit = """{"document":{"id":"7","title":"Rain Atlas"},"highlights":$highlights}"""
+        val body = """{"data":{"result":{"results":{"hits":[$hit]}}}}"""
+        return parseAnswer<ResultDto<SearchDto>>(status = 200, body = body, retryAfter = null)
+            .hits()
+            .map { it.copy(document = it.document.copy(alternativeTitles = alternativeTitles)) }
+            .toCatalogBooks()
+            .single()
+            .matchingTitle
     }
 
     private fun assertFails(library: LibraryDto) {

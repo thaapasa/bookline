@@ -209,6 +209,14 @@ private fun CatalogBookCard(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (book.matchingTitle != null) {
+                    Text(
+                        text = book.matchingTitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Text(
                     text = book.authors.joinToString(", "),
                     style = MaterialTheme.typography.bodyMedium,
@@ -254,13 +262,14 @@ private fun AddBookContentPreview() {
         AddBookContent(
             uiState =
                 AddBookUiState.Results(
-                    PreviewData.toReadBooks.map {
+                    PreviewData.toReadBooks.mapIndexed { index, book ->
                         CatalogBook(
-                            hardcoverBookId = it.hardcoverBookId,
-                            title = it.title,
-                            authors = it.authors,
-                            publishedYear = it.publishedYear,
-                            coverUrl = it.coverUrl,
+                            hardcoverBookId = book.hardcoverBookId,
+                            title = book.title,
+                            authors = book.authors,
+                            publishedYear = book.publishedYear,
+                            coverUrl = book.coverUrl,
+                            matchingTitle = if (index == 0) "Pienten myrskyjen kenttäopas" else null,
                         )
                     },
                 ),
