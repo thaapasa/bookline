@@ -48,7 +48,7 @@ fi.pomeranssi.bookline
 │   │   ├── HardcoverAuth         # OAuth sign-in, renewing and revoking the tokens
 │   │   ├── HardcoverHttp         # Sends requests, and turns failures into a SyncError
 │   │   ├── HardcoverDto          # The JSON of the API as data classes
-│   │   ├── HardcoverMapper       # JSON classes → Book and OrderList
+│   │   ├── HardcoverMapper       # JSON classes → Book, Edition and OrderList
 │   │   └── SyncError             # Why a sync or a change failed
 │   └── repository
 │       ├── BookRepository        # The saved books, and the series and the to-read list made from them
@@ -57,6 +57,7 @@ fi.pomeranssi.bookline
 │   └── model
 │       ├── Book                  # Book, ReadingStatus, Reading and BookList
 │       ├── CatalogBook           # A search result, which may not be in the user's library
+│       ├── Edition               # An edition of a book, and the order of the editions in the list
 │       ├── OrderList             # The Hardcover list that has the order of the to-read list
 │       ├── ToReadOrder           # The order of the to-read list, and the steps that save it
 │       ├── Series                # A series with the user's books in it
@@ -87,6 +88,8 @@ fi.pomeranssi.bookline
 │   │   ├── SeriesDetailScreen    # Books in a series ordered by position
 │   │   └── SeriesDetailViewModel # Loads one series by id
 │   ├── detail                    # Book detail screen, and the dialogs for the rating and the dates of a reading
+│   │   ├── EditionPicker         # Loads and filters the editions, owned by the ViewModel of a page
+│   │   └── EditionSheet          # Bottom sheet where the user chooses an edition
 │   ├── add                       # Searches Hardcover and adds a book, opened from To Read and Library
 │   ├── settings                  # Settings screen (language, sign-in, saved books)
 │   │   ├── SettingsScreen        # Compose UI for settings
@@ -139,7 +142,8 @@ Compose Screen        ──  the user edits a book
 ```
 
 Adding a book first reads what the library in Hardcover has about it. The saved books can be old,
-and an add would overwrite the fields of a book that is in the library already.
+and an add would overwrite the fields of a book that is in the library already. If the library has
+the book, the app changes only the edition, and only if the user chose another one.
 
 The app saves the answer, because Hardcover changes readings and statuses on its own when a book
 changes. The screens show the old values until the answer comes, so a refused change needs no undo.
@@ -153,10 +157,11 @@ page of the book before the change ends.
 3. **To Read** — books with the status Want to read, in the user's order
 4. **Library** — all books with search (title/author), and filters by list and reading status
 5. **Book detail** — cover, metadata, rating, readings, description; editing and removing the book;
-   series names link to series detail
+   choosing the edition; series names link to series detail
 6. **Series detail** — books in a series ordered by position
 7. **Add a book** — search the catalog of Hardcover, and add a book as Want to read; a result opens
-   its details, and the book detail page replaces them when the book is in the library
+   its details, where the user can choose the edition, and the book detail page replaces them when
+   the book is in the library
 8. **Settings** — language, Hardcover sign-in, data management
 
 ## Sync Safety

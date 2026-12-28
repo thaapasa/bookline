@@ -2,6 +2,7 @@ package fi.pomeranssi.bookline.data.network
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
 
 // The answers to the requests in HardcoverApi. The properties without a default value are always in
 // the answer, because the requests ask for them.
@@ -106,6 +107,11 @@ internal data class BooksDto(
 )
 
 @Serializable
+internal data class EditionsDto(
+    val editions: List<EditionDto>,
+)
+
+@Serializable
 data class LibraryDto(
     @SerialName("user_books") val userBooks: List<UserBookDto>,
     @SerialName("user_books_aggregate") val userBooksAggregate: AggregateDto,
@@ -142,12 +148,26 @@ data class ReadDto(
 
 @Serializable
 data class EditionDto(
+    val id: Int,
+    @SerialName("book_id") val bookId: Int,
     val title: String?,
     val pages: Int?,
     @SerialName("release_date") val releaseDate: String?,
     @SerialName("isbn_13") val isbn13: String?,
     @SerialName("isbn_10") val isbn10: String?,
+    /** Free text, such as "Audio CD". */
+    @SerialName("edition_format") val editionFormat: String?,
+    /** 1 for print, 2 for audio, 3 for both and 4 for e-books. */
+    @SerialName("reading_format_id") val readingFormatId: Int?,
+    @SerialName("users_count") val usersCount: Int,
+    val language: LanguageDto?,
     val image: ImageDto?,
+)
+
+@Serializable
+data class LanguageDto(
+    @SerialName("code2") val code: String?,
+    @SerialName("language") val name: String,
 )
 
 @Serializable
@@ -223,16 +243,32 @@ internal data class SearchResultsDto(
 )
 
 @Serializable
-internal data class SearchHitDto(
+data class SearchHitDto(
     val document: SearchDocumentDto,
+    val highlights: List<HighlightDto>? = null,
 )
 
-/** A book in the search index of Hardcover. The schema of the API doesn't describe these fields. */
+// The schema of the API doesn't describe the fields of the two classes below.
+
+/** Tells which words of the search a field of the document matched. */
+@Serializable
+data class HighlightDto(
+    /** The name of the field in the JSON of [SearchDocumentDto]. */
+    val field: String? = null,
+    /** The places of the matching values, when the field is a list. */
+    val indices: List<Int>? = null,
+    /** The matched words. When the field is a list, this has a list of words for each of [indices]. */
+    @SerialName("matched_tokens") val matchedTokens: JsonArray? = null,
+)
+
+/** A book in the search index of Hardcover. */
 @Serializable
 data class SearchDocumentDto(
     /** The id of the book in the catalog, as text. */
     val id: String,
     val title: String,
+    /** The titles of the editions in all languages, and other names of the book. */
+    @SerialName("alternative_titles") val alternativeTitles: List<String>? = null,
     @SerialName("author_names") val authorNames: List<String>? = null,
     @SerialName("release_year") val releaseYear: Int? = null,
     val image: ImageDto? = null,

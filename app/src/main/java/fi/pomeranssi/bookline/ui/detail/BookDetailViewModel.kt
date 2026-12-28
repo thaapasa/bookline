@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fi.pomeranssi.bookline.data.repository.BookRepository
 import fi.pomeranssi.bookline.domain.model.Book
+import fi.pomeranssi.bookline.domain.model.Edition
 import fi.pomeranssi.bookline.domain.model.Reading
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import fi.pomeranssi.bookline.ui.common.LibraryEditor
@@ -27,12 +28,19 @@ class BookDetailViewModel(
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BookDetailUiState.Loading)
 
+    val editionPicker = EditionPicker(viewModelScope, libraryEditor)
+
     fun setStatus(
         book: Book,
         status: ReadingStatus,
     ) = libraryEditor.setStatus(book, status)
 
     fun setRating(rating: Double?) = libraryEditor.setRating(bookId, rating)
+
+    fun setEdition(
+        book: Book,
+        edition: Edition,
+    ) = libraryEditor.setEdition(book, edition)
 
     fun setReadingDates(
         reading: Reading,

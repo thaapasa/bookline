@@ -6,7 +6,9 @@ import fi.pomeranssi.bookline.data.network.SyncError
 import fi.pomeranssi.bookline.data.network.SyncException
 import fi.pomeranssi.bookline.data.repository.BookRepository
 import fi.pomeranssi.bookline.domain.model.CatalogBook
+import fi.pomeranssi.bookline.domain.model.Edition
 import fi.pomeranssi.bookline.ui.common.LibraryEditor
+import fi.pomeranssi.bookline.ui.detail.EditionPicker
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -43,6 +45,12 @@ class CatalogBookViewModel(
             .map { hardcoverBookId in it }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
+    val editionPicker = EditionPicker(viewModelScope, libraryEditor)
+
+    /** The edition to add, or null if Hardcover chooses it. */
+    private val _chosenEdition = MutableStateFlow<Edition?>(null)
+    val chosenEdition: StateFlow<Edition?> = _chosenEdition.asStateFlow()
+
     init {
         load()
     }
@@ -59,7 +67,11 @@ class CatalogBookViewModel(
         }
     }
 
-    fun add() = libraryEditor.addBook(hardcoverBookId)
+    fun chooseEdition(edition: Edition) {
+        _chosenEdition.value = edition
+    }
+
+    fun add() = libraryEditor.addBook(hardcoverBookId, chosenEdition.value)
 }
 
 sealed interface CatalogBookUiState {

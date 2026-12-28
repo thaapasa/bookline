@@ -3,11 +3,18 @@ package fi.pomeranssi.bookline.data.network
 import fi.pomeranssi.bookline.domain.model.Book
 import fi.pomeranssi.bookline.domain.model.BookList
 import fi.pomeranssi.bookline.domain.model.CatalogBook
+import fi.pomeranssi.bookline.domain.model.Edition
+import fi.pomeranssi.bookline.domain.model.EditionFormat
+import fi.pomeranssi.bookline.domain.model.EditionLanguage
 import fi.pomeranssi.bookline.domain.model.OrderList
 import fi.pomeranssi.bookline.domain.model.OrderRow
 import fi.pomeranssi.bookline.domain.model.Reading
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import fi.pomeranssi.bookline.domain.model.SeriesEntry
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import java.text.Normalizer
 import java.time.DateTimeException
 import java.time.LocalDate
 
@@ -51,27 +58,64 @@ fun LibraryDto.listsByBookId(): Map<Int, List<BookList>> =
         .groupBy({ it.first }, { it.second })
 
 /** @throws SyncException when the app can't read a value. */
-fun UserBookDto.toBook(lists: List<BookList>): Book =
-    Book(
+fun UserBookDto.toBook(lists: List<BookList>): Book {
+    val edition = edition?.toEdition()
+    return Book(
         id = id,
         hardcoverBookId = book.id,
         status = STATUSES[statusId] ?: throw SyncException(SyncError.Other("Unknown reading status $statusId")),
         rating = rating?.takeIf { it > 0 },
         dateAdded = parseDate(dateAdded),
-        title = edition?.title.orNullIfBlank() ?: book.title.orEmpty(),
+        title = edition?.title ?: book.title.orEmpty(),
         authors = book.authorNames(),
-        coverUrl = edition?.image?.url.orNullIfBlank() ?: book.image?.url.orNullIfBlank(),
-        pages = edition?.pages.orNullIfZero() ?: book.pages.orNullIfZero(),
+        coverUrl = edition?.coverUrl ?: book.image?.url.orNullIfBlank(),
+        pages = edition?.pages ?: book.pages.orNullIfZero(),
         // The year when the book came out, not the year of a reprint.
-        publishedYear = yearOf(book.releaseDate) ?: yearOf(edition?.releaseDate),
+        publishedYear = yearOf(book.releaseDate) ?: edition?.publishedYear,
         // Only editions have an ISBN. The ISBN of another edition would be wrong.
-        isbn = edition?.isbn13.orNullIfBlank() ?: edition?.isbn10.orNullIfBlank(),
+        isbn = edition?.isbn,
+        editionId = edition?.id,
+        editionLanguage = edition?.language,
+        editionFormat = edition?.format,
         averageRating = book.rating?.takeIf { it > 0 },
         description = book.description.orNullIfBlank(),
         readings = toReadings(),
         series = book.seriesEntries(),
         lists = lists,
     )
+}
+
+fun EditionDto.toEdition(): Edition =
+    Edition(
+        id = id,
+        hardcoverBookId = bookId,
+        title = title.orNullIfBlank(),
+        coverUrl = image?.url.orNullIfBlank(),
+        pages = pages.orNullIfZero(),
+        publishedYear = yearOf(releaseDate),
+        isbn = isbn13.orNullIfBlank() ?: isbn10.orNullIfBlank(),
+        language = language?.let { language -> language.code.orNullIfBlank()?.let { EditionLanguage(code = it, name = language.name) } },
+        format = format(),
+        userCount = usersCount,
+    )
+
+/** Some audio CDs and e-books have the id of print, so the text comes before that id. */
+private fun EditionDto.format(): EditionFormat? {
+    val text = editionFormat.orEmpty().lowercase()
+
+    fun textHas(vararg words: String) = words.any { it in text }
+
+    return when {
+        readingFormatId == 2 -> EditionFormat.Audiobook
+        readingFormatId == 4 -> EditionFormat.Ebook
+        textHas("audi", "cassette", "mp3") -> EditionFormat.Audiobook
+        textHas("ebook", "e-book", "epub", "kindle", "kobo") -> EditionFormat.Ebook
+        textHas("hardcover", "hardback") -> EditionFormat.Hardcover
+        textHas("paperback") -> EditionFormat.Paperback
+        readingFormatId == 1 -> EditionFormat.Print
+        else -> null
+    }
+}
 
 /** @throws SyncException when the app can't read a date. */
 fun UserBookDto.toReadings(): List<Reading> =
@@ -83,9 +127,13 @@ fun UserBookDto.toReadings(): List<Reading> =
         )
     }
 
-/** Leaves out a book whose id isn't a number, because the app couldn't add it. */
-fun List<SearchDocumentDto>.toCatalogBooks(): List<CatalogBook> =
-    mapNotNull { document ->
+/**
+ * Leaves out a book whose id isn't a number, because the app couldn't add it. The books without an
+ * author come last, because they are often stray copies of another book.
+ */
+fun List<SearchHitDto>.toCatalogBooks(): List<CatalogBook> =
+    mapNotNull { hit ->
+        val document = hit.document
         document.id.toIntOrNull()?.let { id ->
             CatalogBook(
                 hardcoverBookId = id,
@@ -93,9 +141,47 @@ fun List<SearchDocumentDto>.toCatalogBooks(): List<CatalogBook> =
                 authors = document.authorNames.orEmpty(),
                 publishedYear = document.releaseYear.orNullIfZero(),
                 coverUrl = document.image?.url.orNullIfBlank(),
+                matchingTitle = hit.matchingTitle(),
             )
         }
     }.distinctBy { it.hardcoverBookId }
+        .sortedBy { it.authors.isEmpty() }
+
+/**
+ * The alternative title that explains why the search found the book, or null if the main title and
+ * the authors explain it. A translated search often matches some words of the main title too, so this
+ * counts only the words that the main title and the authors don't match.
+ */
+private fun SearchHitDto.matchingTitle(): String? {
+    fun highlightOf(field: String) = highlights?.firstOrNull { it.field == field }
+
+    val alternatives = highlightOf("alternative_titles") ?: return null
+    val knownWords = listOf("title", "author_names").flatMap { highlightOf(it)?.matchedTokens.words() }.toSet()
+    // On a tie, this takes the first one, which is the best match.
+    val (index, newWordCount) =
+        alternatives.indices
+            .orEmpty()
+            .zip(alternatives.matchedTokens.orEmpty()) { index, words -> index to (words.words() - knownWords).size }
+            .maxByOrNull { it.second }
+            ?: return null
+    if (newWordCount == 0) return null
+    return document.alternativeTitles
+        ?.getOrNull(index)
+        ?.takeIf { it.simplified() != document.title.simplified() }
+}
+
+/** The different words in a list, or in a list of lists. */
+private fun JsonElement?.words(): Set<String> =
+    when (this) {
+        is JsonArray -> flatMap { it.words() }.toSet()
+        is JsonPrimitive -> setOf(content.simplified())
+        else -> emptySet()
+    }
+
+/** The text without accents and in lowercase, for comparing. */
+private fun String.simplified(): String = Normalizer.normalize(this, Normalizer.Form.NFD).replace(ACCENTS, "").lowercase()
+
+private val ACCENTS = Regex("\\p{M}+")
 
 fun BookDto.toCatalogBook(): CatalogBook =
     CatalogBook(

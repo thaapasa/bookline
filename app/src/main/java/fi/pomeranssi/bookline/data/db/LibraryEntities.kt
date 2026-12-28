@@ -8,6 +8,8 @@ import androidx.room.Relation
 import androidx.room.TypeConverter
 import fi.pomeranssi.bookline.domain.model.Book
 import fi.pomeranssi.bookline.domain.model.BookList
+import fi.pomeranssi.bookline.domain.model.EditionFormat
+import fi.pomeranssi.bookline.domain.model.EditionLanguage
 import fi.pomeranssi.bookline.domain.model.Reading
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import fi.pomeranssi.bookline.domain.model.SeriesEntry
@@ -26,6 +28,9 @@ data class BookEntity(
     val pages: Int?,
     val publishedYear: Int?,
     val isbn: String?,
+    val editionId: Int?,
+    @Embedded(prefix = "editionLanguage_") val editionLanguage: EditionLanguage?,
+    val editionFormat: EditionFormat?,
     val averageRating: Double?,
     val description: String?,
 )
@@ -100,6 +105,9 @@ data class BookRow(
             pages = book.pages,
             publishedYear = book.publishedYear,
             isbn = book.isbn,
+            editionId = book.editionId,
+            editionLanguage = book.editionLanguage,
+            editionFormat = book.editionFormat,
             averageRating = book.averageRating,
             description = book.description,
             readings = readings.map { Reading(id = it.id, startedAt = it.startedAt, finishedAt = it.finishedAt) },
@@ -135,6 +143,9 @@ data class BookRow(
                         pages = book.pages,
                         publishedYear = book.publishedYear,
                         isbn = book.isbn,
+                        editionId = book.editionId,
+                        editionLanguage = book.editionLanguage,
+                        editionFormat = book.editionFormat,
                         averageRating = book.averageRating,
                         description = book.description,
                     ),

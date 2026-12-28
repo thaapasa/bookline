@@ -3,6 +3,7 @@ package fi.pomeranssi.bookline.data.network
 import fi.pomeranssi.bookline.domain.model.Book
 import fi.pomeranssi.bookline.domain.model.BookList
 import fi.pomeranssi.bookline.domain.model.CatalogBook
+import fi.pomeranssi.bookline.domain.model.EditionFormat
 import fi.pomeranssi.bookline.domain.model.OrderList
 import fi.pomeranssi.bookline.domain.model.OrderRow
 import fi.pomeranssi.bookline.domain.model.Reading
@@ -28,7 +29,7 @@ class HardcoverMapperTest {
     @Test
     fun `the book fills in what the edition lacks`() {
         val emptyEdition =
-            EditionDto(title = null, pages = null, releaseDate = null, isbn13 = null, isbn10 = null, image = null)
+            edition.copy(title = null, pages = null, releaseDate = null, isbn13 = null, isbn10 = null, image = null)
 
         for (edition in listOf(emptyEdition, null)) {
             val book = map(userBook(edition = edition, book = book))
@@ -50,6 +51,24 @@ class HardcoverMapperTest {
         assertEquals(1954, map(userBook(edition = edition, book = book)).publishedYear)
         assertEquals(2007, map(userBook(edition = edition, book = book.copy(releaseDate = null))).publishedYear)
         assertNull(map(userBook(edition = null, book = book.copy(releaseDate = null))).publishedYear)
+    }
+
+    @Test
+    fun `the format comes from the id or the text`() {
+        fun formatOf(
+            id: Int?,
+            text: String?,
+        ) = edition.copy(readingFormatId = id, editionFormat = text).toEdition().format
+
+        assertEquals(EditionFormat.Audiobook, formatOf(2, "Dramatization"))
+        assertEquals(EditionFormat.Ebook, formatOf(4, "Paperback"))
+        assertEquals(EditionFormat.Audiobook, formatOf(1, "Audio CD"))
+        assertEquals(EditionFormat.Audiobook, formatOf(1, "MP3 CD"))
+        assertEquals(EditionFormat.Ebook, formatOf(1, "Kindle Edition"))
+        assertEquals(EditionFormat.Hardcover, formatOf(3, "Hardback"))
+        assertEquals(EditionFormat.Paperback, formatOf(1, "Mass Market Paperback"))
+        assertEquals(EditionFormat.Print, formatOf(1, ""))
+        assertNull(formatOf(null, null))
     }
 
     @Test
@@ -197,8 +216,88 @@ class HardcoverMapperTest {
                 CatalogBook(7, "Rain Atlas", listOf("Ines Valtamo"), 2025, "https://example.com/7.jpg"),
                 CatalogBook(8, "Snow Atlas", emptyList(), publishedYear = null, coverUrl = null),
             ),
-            parseAnswer<ResultDto<SearchDto>>(status = 200, body = body, retryAfter = null).books().toCatalogBooks(),
+            parseAnswer<ResultDto<SearchDto>>(status = 200, body = body, retryAfter = null).hits().toCatalogBooks(),
         )
+    }
+
+    @Test
+    fun `search results without an author come last and the rest keep their order`() {
+        fun hit(
+            id: Int,
+            vararg authors: String,
+        ) = SearchHitDto(SearchDocumentDto(id = "$id", title = "Rain Atlas", authorNames = authors.toList()))
+
+        val hits = listOf(hit(1), hit(2, "Ines"), hit(3), hit(4, "Aino"))
+
+        assertEquals(listOf(2, 4, 1, 3), hits.toCatalogBooks().map { it.hardcoverBookId })
+    }
+
+    @Test
+    fun `a translated title wins over a partial match of the main title`() {
+        val titles = listOf("Rain Atlas", "Atlas de pluie", "Sateen ja tuulen atlas")
+        val highlights =
+            """
+            [{"field":"title","matched_tokens":["Atlas"]},
+             {"field":"alternative_titles","indices":[0,1,2],"matched_tokens":[["Atlas"],["Atlas"],["Sateen","ja","atlas"]]}]
+            """
+
+        assertEquals("Sateen ja tuulen atlas", matchingTitle(titles, highlights))
+    }
+
+    @Test
+    fun `on a tie, the first matching title wins`() {
+        val highlights = """[{"field":"alternative_titles","indices":[1,0],"matched_tokens":[["Sade"],["Sade"]]}]"""
+
+        assertEquals("Sade II", matchingTitle(listOf("Sade I", "Sade II"), highlights))
+    }
+
+    @Test
+    fun `a title that matches only the author is not shown`() {
+        val highlights =
+            """
+            [{"field":"author_names","indices":[0],"matched_tokens":[["Valtamo"]]},
+             {"field":"alternative_titles","indices":[0],"matched_tokens":[["VALTAMO"]]}]
+            """
+
+        assertNull(matchingTitle(listOf("Ines Valtamo: Sadekartasto"), highlights))
+    }
+
+    @Test
+    fun `accents and case don't make a title or a word different`() {
+        val sameWord =
+            """
+            [{"field":"title","matched_tokens":["Rain"]},
+             {"field":"alternative_titles","indices":[0],"matched_tokens":[["räin"]]}]
+            """
+        val sameTitle = """[{"field":"alternative_titles","indices":[0],"matched_tokens":[["ATLÁS"]]}]"""
+
+        assertNull(matchingTitle(listOf("Räin"), sameWord))
+        assertNull(matchingTitle(listOf("RAIN ATLÁS"), sameTitle))
+    }
+
+    @Test
+    fun `missing or odd highlights give no title`() {
+        assertNull(matchingTitle(listOf("Sadekartasto"), "null"))
+        assertNull(matchingTitle(listOf("Sadekartasto"), "[]"))
+        assertNull(matchingTitle(listOf("Sadekartasto"), """[{"field":"alternative_titles"}]"""))
+        assertNull(
+            matchingTitle(listOf("Sadekartasto"), """[{"field":"alternative_titles","indices":[5],"matched_tokens":[["Sade"]]}]"""),
+        )
+    }
+
+    /** The extra title of a search result whose main title is "Rain Atlas". [highlights] is JSON. */
+    private fun matchingTitle(
+        alternativeTitles: List<String>,
+        highlights: String,
+    ): String? {
+        val hit = """{"document":{"id":"7","title":"Rain Atlas"},"highlights":$highlights}"""
+        val body = """{"data":{"result":{"results":{"hits":[$hit]}}}}"""
+        return parseAnswer<ResultDto<SearchDto>>(status = 200, body = body, retryAfter = null)
+            .hits()
+            .map { it.copy(document = it.document.copy(alternativeTitles = alternativeTitles)) }
+            .toCatalogBooks()
+            .single()
+            .matchingTitle
     }
 
     private fun assertFails(library: LibraryDto) {
@@ -212,11 +311,17 @@ class HardcoverMapperTest {
 
     private val edition =
         EditionDto(
+            id = 10,
+            bookId = 100,
             title = "Edition title",
             pages = 200,
             releaseDate = "2007-05-01",
             isbn13 = "9780000000001",
             isbn10 = "0000000001",
+            editionFormat = "Hardcover",
+            readingFormatId = 1,
+            usersCount = 3,
+            language = LanguageDto(code = "fi", name = "Finnish"),
             image = ImageDto("https://example.com/edition.jpg"),
         )
 

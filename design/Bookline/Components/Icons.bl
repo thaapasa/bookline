@@ -2,7 +2,7 @@ bp:v1
 canvas:
   backgroundEnabled: false
 ---
-4ea24686d43dd2bb fr comp axes[name[arrow_back,arrow_drop_down,arrow_drop_up,auto_stories,battery_full,block,book,clear,close,collections_bookmark,expand_less,expand_more,filter_list_off,info,key,library_books,list,menu_book,more_vert,open_in_new,pause,refresh,search,settings,signal_cellular_4_bar,star,star_border,star_half,timeline,unfold_less,unfold_more,warning,wifi]] p(0,0) s(1600,64) f[] st[(ab339f2b26240718,#7C6BF0,w(1),dash(10,5))] rd(16) "Icon"
+4ea24686d43dd2bb fr comp axes[name[arrow_back,arrow_drop_down,arrow_drop_up,auto_stories,battery_full,block,book,clear,close,collections_bookmark,expand_less,expand_more,filter_list_off,info,key,library_books,list,menu_book,more_vert,open_in_new,pause,refresh,search,settings,signal_cellular_4_bar,star,star_border,star_half,timeline,unfold_less,unfold_more,warning,wifi,add,check,swap_vert,delete,edit,drag_handle,keyboard_arrow_left,keyboard_arrow_right]] p(0,0) s(1984,64) f[] st[(ab339f2b26240718,#7C6BF0,w(1),dash(10,5))] rd(16) "Icon"
   6d3312442666b226 fr variant(name(arrow_back)) p(20,20) s(24,24) f[] "Frame 1"
     09019cae5be8407e v(nodes[(0,16,7,st),(1,3.83,7,st),(2,9.42,1.4100000000000001,st),(3,8,0,st),(4,0,8,st),(5,8,16,st),(6,9.41,14.59,st),(7,3.83,9,st),(8,16,9,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,0,0,0,0),(8,0,8,0,0,0,0)],regions[(0-8+7-6-5-4-3-2-1-)]) mref(09019cae5be8407e) p(4,4) s(16,16) "glyph"
       vr(r1) f[(9f2a73121682f2de,tok(color.onSurfaceVariant,#49454F))]
@@ -124,4 +124,32 @@ canvas:
       vr(r1) f[(1e21a015c7ef892a,tok(color.onSurfaceVariant,#49454F))]
       vr(r2) f[(1e21a015c7ef892a,tok(color.onSurfaceVariant,#49454F))]
       vr(r3) f[(1e21a015c7ef892a,tok(color.onSurfaceVariant,#49454F))]
+  f4f0a0d45e5b3130 fr variant(name(add)) p(1604,20) s(24,24) f[] "Frame 34"
+    cff2636a140d5639 v(nodes[(0,14,8,st),(1,8,8,st),(2,8,14,st),(3,6,14,st),(4,6,8,st),(5,0,8,st),(6,0,6,st),(7,6,6,st),(8,6,0,st),(9,8,0,st),(10,8,6,st),(11,14,6,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,0,0,0,0),(8,8,9,0,0,0,0),(9,9,10,0,0,0,0),(10,10,11,0,0,0,0),(11,0,11,0,0,0,0)],regions[(0+1+2+3+4+5+6+7+8+9+10+11-)]) mref(09019cae5be8407e) p(5,5) s(14,14) "glyph"
+      vr(r1) f[(dc03b25a0a6f0e83,tok(color.onSurfaceVariant,#49454F))]
+  efb9a8749033e991 fr variant(name(check)) p(1652,20) s(24,24) f[] "Frame 35"
+    37d42d15e172dc13 v(nodes[(0,5.59,10.580000000000002,st),(1,1.42,6.41,st),(2,0,7.82,st),(3,5.59,13.41,st),(4,17.59,1.4100000000000001,st),(5,16.18,0,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,0,5,0,0,0,0)],regions[(0-5+4-3-2-1-)]) mref(09019cae5be8407e) p(3.41,5.59) s(17.59,13.41) "glyph"
+      vr(r1) f[(e88f1d702eb1dfc5,tok(color.onSurfaceVariant,#49454F))]
+  88da1134cec74565 fr variant(name(swap_vert)) p(1700,20) s(24,24) f[] "Frame 36"
+    de3f1b554f59a4d9 v(nodes[(0,11,14.010000000000002,st),(1,11,7,st),(2,9,7,st),(3,9,14.010000000000002,st),(4,6,14.010000000000002,st),(5,10,18,st),(6,14,14.010000000000002,st),(7,4,0,st),(8,0,3.99,st),(9,3,3.99,st),(10,3,11,st),(11,5,11,st),(12,5,3.99,st),(13,8,3.99,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,0,6,0,0,0,0),(7,7,8,0,0,0,0),(8,8,9,0,0,0,0),(9,9,10,0,0,0,0),(10,10,11,0,0,0,0),(11,11,12,0,0,0,0),(12,12,13,0,0,0,0),(13,7,13,0,0,0,0)],regions[(0-6+5-4-3-2-1-),(7-13+12-11-10-9-8-)]) mref(09019cae5be8407e) p(5,3) s(14,18) "glyph"
+      vr(r1) f[(ce7eca88b6d1d0ce,tok(color.onSurfaceVariant,#49454F))]
+      vr(r2) f[(ce7eca88b6d1d0ce,tok(color.onSurfaceVariant,#49454F))]
+  effd4ea399d7ca20 fr variant(name(delete)) p(1748,20) s(24,24) f[] "Frame 37"
+    838fc2a6456175bb v(nodes[(0,1,16,di),(1,3,18,di),(2,11,18,di),(3,13,16,di),(4,13,4,st),(5,1,4,st),(6,14,1,st),(7,10.5,1,st),(8,9.5,0,st),(9,4.5,0,st),(10,3.5,1,st),(11,0,1,st),(12,0,3,st),(13,14,3,st)],edges[(0,0,1,0,1.1,-1.1,0),(1,1,2,0,0,0,0),(2,2,3,1.1,0,0,1.1),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,0,5,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,0,0,0,0),(8,8,9,0,0,0,0),(9,9,10,0,0,0,0),(10,10,11,0,0,0,0),(11,11,12,0,0,0,0),(12,12,13,0,0,0,0),(13,6,13,0,0,0,0)],regions[(0-5+4-3-2-1-),(6-13+12-11-10-9-8-7-)]) mref(09019cae5be8407e) p(5,3) s(14,18) "glyph"
+      vr(r1) f[(5c1a8126e5557220,tok(color.onSurfaceVariant,#49454F))]
+      vr(r2) f[(5c1a8126e5557220,tok(color.onSurfaceVariant,#49454F))]
+  64a6eba01dbeb28a fr variant(name(edit)) p(1796,20) s(24,24) f[] "Frame 38"
+    b9e1653a12cdfc05 v(nodes[(0,0,14.25,st),(1,0,18,st),(2,3.75,18,st),(3,14.809999999999999,6.9399999999999995,st),(4,11.06,3.1900000000000004,st),(5,17.71,4.04,di),(6,17.71,2.63,di),(7,15.370000000000001,0.29000000000000004,di),(8,13.96,0.29000000000000004,di),(9,12.13,2.12,st),(10,15.879999999999999,5.869999999999999,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,0,4,0,0,0,0),(5,5,6,0.39,-0.39,0.39,0.39),(6,6,7,0,0,0,0),(7,7,8,-0.39,-0.39,0.39,-0.39),(8,8,9,0,0,0,0),(9,9,10,0,0,0,0),(10,5,10,0,0,0,0)],regions[(0-4+3-2-1-),(5-10+9-8-7-6-)]) mref(09019cae5be8407e) p(3,3) s(18,18) "glyph"
+      vr(r1) f[(d350798172e8a044,tok(color.onSurfaceVariant,#49454F))]
+      vr(r2) f[(d350798172e8a044,tok(color.onSurfaceVariant,#49454F))]
+  a4b364ef091acbf7 fr variant(name(drag_handle)) p(1844,20) s(24,24) f[] "Frame 39"
+    c615f0f30e4e4a71 v(nodes[(0,16,0,st),(1,0,0,st),(2,0,2,st),(3,16,2,st),(4,0,6,st),(5,16,6,st),(6,16,4,st),(7,0,4,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,0,3,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,4,7,0,0,0,0)],regions[(0-3+2-1-),(4-7+6-5-)]) mref(09019cae5be8407e) p(4,9) s(16,6) "glyph"
+      vr(r1) f[(f12b2957aa3083f5,tok(color.onSurfaceVariant,#49454F))]
+      vr(r2) f[(f12b2957aa3083f5,tok(color.onSurfaceVariant,#49454F))]
+  6e0499c8be03b36b fr variant(name(keyboard_arrow_left)) p(1892,20) s(24,24) f[] "Frame 40"
+    f79bf9b8d0b87f68 v(nodes[(0,7.41,10.59,st),(1,2.83,6,st),(2,7.41,1.4100000000000001,st),(3,6,0,st),(4,0,6,st),(5,6,12,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,0,5,0,0,0,0)],regions[(0-5+4-3-2-1-)]) mref(09019cae5be8407e) p(8,6) s(7.41,12) "glyph"
+      vr(r1) f[(44850a7fd47dca1e,tok(color.onSurfaceVariant,#49454F))]
+  31a9aa302a1e52e1 fr variant(name(keyboard_arrow_right)) p(1940,20) s(24,24) f[] "Frame 41"
+    720d048b42d73eca v(nodes[(0,0,10.59,st),(1,4.58,6,st),(2,0,1.4100000000000001,st),(3,1.4100000000000001,0,st),(4,7.41,6,st),(5,1.4100000000000001,12,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,0,5,0,0,0,0)],regions[(0+1+2+3+4+5-)]) mref(09019cae5be8407e) p(8.59,6) s(7.41,12) "glyph"
+      vr(r1) f[(487fee53bfadbdde,tok(color.onSurfaceVariant,#49454F))]
 bp:end

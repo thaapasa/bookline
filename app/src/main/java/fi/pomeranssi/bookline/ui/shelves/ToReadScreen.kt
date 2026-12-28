@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -123,7 +124,10 @@ fun ToReadScreen(
     }
 }
 
-/** Has the same height at all times, so that the list below stays in place during a drag. */
+/**
+ * Shows a hint when nothing is being saved. Has the same height at all times, so that the list below
+ * stays in place during a drag.
+ */
 @Composable
 private fun OrderProgress(
     isSaving: Boolean,
@@ -151,6 +155,18 @@ private fun OrderProgress(
                     Modifier
                         .fillMaxWidth()
                         .align(Alignment.TopCenter),
+            )
+        }
+        if (!isSaving) {
+            // Hidden from screen readers, which move the books with actions instead.
+            Text(
+                text = stringResource(R.string.reorder_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier =
+                    Modifier
+                        .padding(horizontal = 16.dp)
+                        .clearAndSetSemantics {},
             )
         }
         Text(

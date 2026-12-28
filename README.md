@@ -22,7 +22,9 @@ Bookline is an unofficial app. It is not affiliated with, endorsed by, or sponso
 - **Library** — all your books. Search by title or author, and filter by reading status or by your
   Hardcover lists.
 - **Add a Book** — search Hardcover by title, author or ISBN, and add a book to the ones that you
-  want to read. Tap the plus sign in To Read or Library. Tap a result to see its details first.
+  want to read. Tap the plus sign in To Read or Library. Tap a result to see its details first. A
+  result also shows the translated title that you searched for. On the details page, you can choose
+  the edition before you add the book.
 - **Did Not Finish** — books that you gave up have a gray cover and muted colors, so that they stand
   out from the books that you finished.
 
@@ -32,6 +34,8 @@ Bookline is an unofficial app. It is not affiliated with, endorsed by, or sponso
   full-screen, then pinch or double-tap to zoom.
 - Tap the status, the rating or the dates of a reading to change them. You can also add and remove
   readings, and remove the book from your library.
+- Choose the edition of the book, such as a translation or an audiobook. You can filter the editions
+  by language. The title, cover, page count and ISBN come from the edition that you choose.
 - All series of the book, with links to them
 - The start and end dates of every reading
 - Average rating, ISBN, page count, publication year, date added, and your lists that have the book

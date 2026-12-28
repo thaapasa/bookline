@@ -3,10 +3,12 @@ package fi.pomeranssi.bookline.data.network
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import java.net.HttpURLConnection
 
@@ -32,13 +34,31 @@ class HardcoverApi {
     suspend fun search(
         accessToken: String,
         text: String,
-    ): List<SearchDocumentDto> = query<ResultDto<SearchDto>>(accessToken, SEARCH_QUERY, buildJsonObject { put("text", text) }).books()
+    ): List<SearchHitDto> = query<ResultDto<SearchDto>>(accessToken, SEARCH_QUERY, buildJsonObject { put("text", text) }).hits()
 
     /** Fetches one book of the catalog, or null if Hardcover has no such book. */
     suspend fun fetchCatalogBook(
         accessToken: String,
         hardcoverBookId: Int,
     ): BookDto? = query<BooksDto>(accessToken, CATALOG_BOOK_QUERY, buildJsonObject { put("id", hardcoverBookId) }).books.firstOrNull()
+
+    /**
+     * Fetches all editions of a book, in no special order. Leaves out the duplicates, except
+     * [chosenEditionId], because the user's library can have one.
+     */
+    suspend fun fetchEditions(
+        accessToken: String,
+        hardcoverBookId: Int,
+        chosenEditionId: Int?,
+    ): List<EditionDto> =
+        query<EditionsDto>(
+            accessToken,
+            EDITIONS_QUERY,
+            buildJsonObject {
+                put("bookId", hardcoverBookId)
+                putJsonArray("chosenIds") { chosenEditionId?.let { add(it) } }
+            },
+        ).editions
 
     /**
      * Fetches what the user's library and lists have about one book of the catalog. Unlike
@@ -51,11 +71,13 @@ class HardcoverApi {
 
     /**
      * Adds a book that the user wants to read. The caller must check that the library doesn't have the
-     * book, because Hardcover would overwrite its fields.
+     * book, because Hardcover would overwrite its fields. If [editionId] is null, Hardcover chooses the
+     * edition.
      */
     suspend fun addUserBook(
         accessToken: String,
         hardcoverBookId: Int,
+        editionId: Int?,
     ): UserBookDto =
         change<UserBookChangeDto>(
             accessToken,
@@ -63,6 +85,7 @@ class HardcoverApi {
             buildJsonObject {
                 putJsonObject("object") {
                     put("book_id", hardcoverBookId)
+                    if (editionId != null) put("edition_id", editionId)
                     put("status_id", ReadingStatus.WantToRead.id)
                     put("privacy_setting_id", PRIVATE)
                 }
@@ -325,14 +348,13 @@ internal fun DeletedDto.check() {
 
 internal fun CreatedListDto.newId(): Int = rowOrThrow(errors?.firstOrNull(), id)
 
-internal fun ResultDto<SearchDto>.books(): List<SearchDocumentDto> {
+internal fun ResultDto<SearchDto>.hits(): List<SearchHitDto> {
     val error = if (result == null) "Hardcover sent an answer without data" else result.error
     if (error != null) throw SyncException(SyncError.Other(error))
     return result
         ?.results
         ?.hits
         .orEmpty()
-        .map { it.document }
 }
 
 private fun <T : Any> rowOrThrow(
@@ -364,6 +386,23 @@ fragment CatalogBook on books {
 }
 """
 
+private const val BOOK_EDITION = """
+fragment BookEdition on editions {
+  id
+  book_id
+  title
+  pages
+  release_date
+  isbn_13
+  isbn_10
+  edition_format
+  reading_format_id
+  users_count
+  language { code2 language }
+  image { url }
+}
+"""
+
 /** A row of the user's library. Every request asks for the same fields, so that one mapper reads them all. */
 private const val LIBRARY_BOOK = """
 fragment LibraryBook on user_books {
@@ -372,10 +411,10 @@ fragment LibraryBook on user_books {
   rating
   date_added
   user_book_reads(order_by: {id: asc}) { id started_at finished_at }
-  edition { title pages release_date isbn_13 isbn_10 image { url } }
+  edition { ...BookEdition }
   book { ...CatalogBook }
 }
-$CATALOG_BOOK"""
+$BOOK_EDITION$CATALOG_BOOK"""
 
 /**
  * The user's own library. The status filter names the statuses that the app knows, so that a status
@@ -409,6 +448,15 @@ query Book(${'$'}id: Int!) {
   books(where: {id: {_eq: ${'$'}id}}) { ...CatalogBook }
 }
 $CATALOG_BOOK"""
+
+/** Needs no pages. Hardcover gives up to 5000 editions, and the book with the most had 1394 in December 2026. */
+private const val EDITIONS_QUERY = """
+query Editions(${'$'}bookId: Int!, ${'$'}chosenIds: [Int!]!) {
+  editions(
+    where: {book_id: {_eq: ${'$'}bookId}, _or: [{canonical_id: {_is_null: true}}, {id: {_in: ${'$'}chosenIds}}]}
+  ) { ...BookEdition }
+}
+$BOOK_EDITION"""
 
 private const val SEARCH_QUERY = """
 query Search(${'$'}text: String!) {

@@ -99,3 +99,7 @@ typography.bodySmall: { fontFamily: font.family, fontSize: 12, fontWeight: 400, 
 typography.labelLarge: { fontFamily: font.family, fontSize: 14, fontWeight: 500, lineHeight: 1.42857, letterSpacing: 0.00714 }
 typography.labelMedium: { fontFamily: font.family, fontSize: 12, fontWeight: 500, lineHeight: 1.33333, letterSpacing: 0.04167 }
 typography.labelSmall: { fontFamily: font.family, fontSize: 11, fontWeight: 500, lineHeight: 1.45455, letterSpacing: 0.04545 }
+
+opacity.disabled: 0.38
+opacity.disabledContainer: 0.1
+typography.headlineLarge: { fontFamily: font.family, fontSize: 32, fontWeight: 400, lineHeight: 1.25, letterSpacing: 0.0 }

@@ -43,6 +43,10 @@ data class Book(
     val pages: Int?,
     val publishedYear: Int?,
     val isbn: String?,
+    /** The edition that the user has chosen in Hardcover. */
+    val editionId: Int?,
+    val editionLanguage: EditionLanguage?,
+    val editionFormat: EditionFormat?,
     val averageRating: Double?,
     val description: String?,
     val readings: List<Reading>,

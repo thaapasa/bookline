@@ -101,6 +101,7 @@
 
     <!-- Order of the to-read list -->
     <string name="action_reorder">Muuta järjestystä</string>
+    <string name="reorder_hint">Siirrä kirjaa vetämällä sitä kahvasta.</string>
     <string name="action_done">Valmis</string>
     <string name="action_move_up">Siirrä ylös</string>
     <string name="action_move_down">Siirrä alas</string>
@@ -125,6 +126,20 @@
     <string name="meta_published">Julkaistu</string>
     <string name="meta_date_added">Lisätty</string>
     <string name="meta_lists">Listat</string>
+    <string name="meta_edition">Painos</string>
+    <string name="edition_by_hardcover">Hardcover valitsee</string>
+    <string name="edition_unknown">Ei tiedossa</string>
+    <string name="action_change_edition">Vaihda painosta</string>
+    <string name="edition_choose_title">Valitse painos</string>
+    <string name="edition_filter_all">Kaikki</string>
+    <string name="edition_filter_unknown_language">Kieli tuntematon</string>
+    <string name="editions_empty">Hardcoverissa ei ole tämän kirjan painoksia.</string>
+    <string name="editions_load_failed">Painosten lataaminen epäonnistui: %1$s</string>
+    <string name="format_hardcover">Kovakantinen</string>
+    <string name="format_paperback">Pehmeäkantinen</string>
+    <string name="format_print">Painettu kirja</string>
+    <string name="format_ebook">E-kirja</string>
+    <string name="format_audiobook">Äänikirja</string>
     <string name="action_edit_status">Vaihda lukutilaa</string>
     <string name="action_rate">Anna arvosana</string>
     <string name="rating_title">Arvosanasi</string>

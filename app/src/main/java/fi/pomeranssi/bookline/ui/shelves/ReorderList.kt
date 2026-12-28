@@ -56,6 +56,9 @@ import fi.pomeranssi.bookline.ui.theme.BooklineTheme
 /** The list scrolls when the dragged book is this close to the top or the bottom. */
 private val SCROLL_EDGE = 64.dp
 
+/** Lifts the dragged book above the others. */
+private val DRAGGED_ELEVATION = 8.dp
+
 /** The scrolling speed at the very edge. */
 private val SCROLL_SPEED_PER_SECOND = 900.dp
 
@@ -93,6 +96,7 @@ internal fun ReorderList(
             }
             ReorderRow(
                 book = book,
+                isDragged = book.id == dragState.draggedId,
                 moveActions = moveActions(index, dragState.books.lastIndex) { currentOnMove(book, it) },
                 // The dragged row follows the finger above the others, and the others slide to their new places.
                 modifier =
@@ -157,12 +161,20 @@ private fun moveActions(
 @Composable
 private fun ReorderRow(
     book: Book,
+    isDragged: Boolean,
     moveActions: List<CustomAccessibilityAction>,
     modifier: Modifier = Modifier,
     handle: @Composable () -> Unit,
 ) {
     Card(
-        colors = CardDefaults.cardColors(),
+        // The color sets the row apart in the dark theme, where the shadow hardly shows.
+        colors =
+            if (isDragged) {
+                CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+            } else {
+                CardDefaults.cardColors()
+            },
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isDragged) DRAGGED_ELEVATION else 0.dp),
         modifier =
             modifier
                 .fillMaxWidth()
