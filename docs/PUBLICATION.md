@@ -26,10 +26,9 @@ public release**: see the open blockers below.
 - Required by Google Play for any app collecting/storing user data.
 - The policy is at https://pomeranssi.fi/bookline/privacy-policy.html, with the source in the
   pomeranssi.fi site repo. The About screen, the Play Store listing and the Play Console link to it.
-- **Open** — the policy describes the Goodreads feed URL. Update it: the user signs in to Hardcover
-  in the browser, and the app saves the tokens from the sign-in, encrypted, and the user's books.
-  The app changes the user's library in Hardcover when the user edits a book. It connects only to
-  Hardcover. The rest still holds: no analytics, and uninstalling the app deletes all data.
+- The policy covers the Hardcover sign-in, the changes to the user's library, and how to delete the
+  account and the data. Settings and the data safety form link to its `#delete-data` section, so
+  keep that ID.
 
 ### 3. Login with OAuth
 
@@ -100,7 +99,7 @@ are written for the website and don't mention the API:
 
 - [x] Replace the token with OAuth.
 - [x] Read the policies page of Hardcover.
-- [ ] Update the privacy policy.
+- [x] Update the privacy policy.
 - [x] Update the Play Store listing (EN + FI) and its screenshots.
 - [x] Show the disclaimer, the license, the app version and a link to the privacy policy on the
       About screen.
@@ -111,8 +110,8 @@ are written for the website and don't mention the API:
       shipped libraries are Apache-2.0), link to the license text. List is hand-maintained; see
       CLAUDE.md.
 - [x] Bump `versionName` and `versionCode` in `app/build.gradle.kts`.
-- [ ] Test release build with shrinking/minification on a real device.
-- [ ] Build an App Bundle (`./gradlew bundleRelease`) — Play requires `.aab`, not APK — and enroll
+- [x] Test release build with shrinking/minification on a real device.
+- [x] Build an App Bundle (`./gradlew bundleRelease`) — Play requires `.aab`, not APK — and enroll
       in Play App Signing (mandatory); keep a backup of the upload keystore.
 - [x] Fill in Play Console data safety form (declared: no data collected or shared) and content
       rating questionnaire (Everyone; all content questions No, online content Yes).
