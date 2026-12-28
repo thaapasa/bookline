@@ -3,12 +3,12 @@ package fi.pomeranssi.bookline.data.network
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-// The answer to the query in HardcoverApi. The properties without a default value are always in the
-// answer, because the query asks for them.
+// The answers to the requests in HardcoverApi. The properties without a default value are always in
+// the answer, because the requests ask for them.
 
 @Serializable
-internal data class ResponseDto(
-    val data: DataDto? = null,
+internal data class ResponseDto<T>(
+    val data: T? = null,
     val errors: List<GraphQlErrorDto> = emptyList(),
 )
 
@@ -25,8 +25,8 @@ internal data class HttpErrorDto(
 )
 
 @Serializable
-internal data class DataDto(
-    val me: List<LibraryDto>,
+internal data class MeDto<T>(
+    val me: List<T>,
 )
 
 @Serializable

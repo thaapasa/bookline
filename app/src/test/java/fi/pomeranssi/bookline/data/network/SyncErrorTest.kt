@@ -58,7 +58,7 @@ class SyncErrorTest {
             """
             {"data":{"me":[{"user_books":[],"user_books_aggregate":{"aggregate":{"count":0}},"lists":[]}]}}
             """.trimIndent()
-        assertEquals(0, parseLibrary(status = 200, body = body, retryAfter = null).userBooks.size)
+        assertEquals(0, parseLibrary(status = 200, body = body).userBooks.size)
     }
 
     private fun errorOf(
@@ -66,4 +66,10 @@ class SyncErrorTest {
         body: String,
         retryAfter: String? = null,
     ): SyncError = assertThrows(SyncException::class.java) { parseLibrary(status, body, retryAfter) }.error
+
+    private fun parseLibrary(
+        status: Int,
+        body: String,
+        retryAfter: String? = null,
+    ): LibraryDto = parseAnswer<MeDto<LibraryDto>>(status, body, retryAfter).user()
 }

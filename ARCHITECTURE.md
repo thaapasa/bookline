@@ -1,6 +1,6 @@
 # Bookline — Architecture
 
-> **Last updated:** 2026-12-27
+> **Last updated:** 2026-12-28
 
 ## Overview
 
@@ -21,7 +21,7 @@ Brilliant project in [`design/Bookline/`](design/Bookline/README.md).
 | Min SDK       | 28 (Android 9) · Target SDK 37                                         |
 | Build         | Gradle 9 with Kotlin DSL + version catalog (`libs.versions.toml`)      |
 | Async         | Kotlin Coroutines + Flow                                               |
-| Networking    | HttpURLConnection (no library for a single request)                    |
+| Networking    | HttpURLConnection (no library for a few requests)                      |
 | JSON parsing  | kotlinx.serialization                                                  |
 | Image loading | Coil 3 (Compose)                                                       |
 | Local storage | Room (SQLite)                                                          |
@@ -44,12 +44,12 @@ fi.pomeranssi.bookline
 │   │   ├── LibraryDao            # Observes all books, and replaces them in one transaction
 │   │   └── BooklineDatabase
 │   ├── network                   # Hardcover GraphQL API
-│   │   ├── HardcoverApi          # Fetches the library
+│   │   ├── HardcoverApi          # The GraphQL requests
 │   │   ├── HardcoverAuth         # OAuth sign-in, renewing and revoking the tokens
 │   │   ├── HardcoverHttp         # Sends requests, and turns failures into a SyncError
 │   │   ├── HardcoverDto          # The JSON of the API as data classes
 │   │   ├── HardcoverMapper       # JSON classes → Book
-│   │   └── SyncError             # Why a sync failed
+│   │   └── SyncError             # Why a sync or a change failed
 │   └── repository
 │       ├── BookRepository        # The saved books, and the series and the to-read list made from them
 │       └── SettingsRepository    # The Hardcover session, encrypted
@@ -131,14 +131,25 @@ A sync fetches the whole library or fails. A failed sync changes nothing.
 - **Missing rows**: Hardcover can limit the number of rows in an answer without an error. The query
   also asks for the number of books and of rows in each list, and the sync fails if they don't
   match.
-- **One request at a time**: `SyncCoordinator` ignores a sync while another one runs. The sync after
-  a sign-in waits for its turn. The work runs in a scope that lives as long as the app, so leaving a
-  screen doesn't stop it.
+- **One request at a time**: a sync and a change to the library use the same lock in
+  `SyncCoordinator`. So a sync that started before a change can't overwrite it. A sync that the user
+  or the app starts is ignored while the lock is taken. A change and the sync after a sign-in wait
+  for their turn. The work runs in a scope that lives as long as the app, so leaving a screen
+  doesn't stop it.
+- **A sync after a change**: Hardcover can return the old library for some seconds after a change. A
+  sync waits until 5 seconds have passed since the last change.
+- **Lost answers**: `SyncError.NoAnswer` means that a request was sent but the answer got lost. The
+  app can't know whether Hardcover saved the change, so it syncs at once. It does the same after
+  `SyncError.Other`. After the other errors, Hardcover hasn't run the request.
+- **Rate limit**: when Hardcover asks the app to slow down, the app waits and sends the request
+  again. This is safe for a change too, because Hardcover rejects the whole request. The app never
+  repeats a change for another reason, except after renewing refused tokens.
 - **Automatic sync**: the main lists call `checkSync` when they resume. It syncs when the last
   successful sync is over an hour old, or when the database has no time for it. The time is in the
   database, so it disappears together with the books.
-- **Signing out**: a sync remembers the session that it started with. If the session has changed
-  when the answer arrives, the sync drops the answer. Signing out never waits for the network.
+- **Signing out**: a sync and a change remember the session that they started with. If the session
+  has changed when the answer arrives, they drop the answer. Signing out never waits for the
+  network.
 
 The tokens and the answers have private data. They are never logged, and the errors have only what
 Hardcover says about the failure. Redirects are off, so that the tokens go to no other host.
@@ -156,10 +167,15 @@ The app uses the [OAuth authorization code flow with PKCE](https://docs.hardcove
 3. The app trades the code for an access token, which lasts a week, and a refresh token, which lasts
    six months.
 
-A sync renews the tokens when the access token is about to expire, or when Hardcover refuses it. A
-refresh token works once, and Hardcover ends the session if it gets the same one twice. So only one
-renewal runs at a time, requests are never repeated on their own, and the new tokens are on the disk
-before the app uses them. If the answer to a renewal gets lost, the user has to sign in again.
+The app asks for permission to read the catalog and the user's library, lists and content, and to
+change the library and the lists. A session without the new permissions still syncs. A change then
+fails, and Settings offers the sign-in again.
+
+A sync or a change renews the tokens when the access token is about to expire, or when Hardcover
+refuses it. A refresh token works once, and Hardcover ends the session if it gets the same one
+twice. So only one renewal runs at a time, it is never repeated on its own, and the new tokens are
+on the disk before the app uses them. If the answer to a renewal gets lost, the user has to sign in
+again.
 
 ## Localization
 

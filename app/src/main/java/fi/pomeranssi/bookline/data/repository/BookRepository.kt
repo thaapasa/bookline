@@ -67,6 +67,9 @@ class BookRepository(
     /** The time of the last successful sync, or null if the books have to be fetched again. */
     suspend fun lastSyncMs(): Long? = libraryDao.syncedAtMs()
 
+    /** Makes the next check for old books fetch them again. */
+    suspend fun expireSync() = libraryDao.expireSync()
+
     /** Replaces all saved books in one step. */
     suspend fun replaceLibrary(books: List<Book>) =
         libraryDao.replaceAll(rows = books.map(BookRow::fromDomain), syncedAtMs = System.currentTimeMillis())

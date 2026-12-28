@@ -16,6 +16,10 @@ abstract class LibraryDao {
     @Query("SELECT syncedAtMs FROM sync_info")
     abstract suspend fun syncedAtMs(): Long?
 
+    /** Makes the last sync look old, so that the next check fetches the books again. */
+    @Query("UPDATE sync_info SET syncedAtMs = 0")
+    abstract suspend fun expireSync()
+
     @Transaction
     open suspend fun replaceAll(
         rows: List<BookRow>,

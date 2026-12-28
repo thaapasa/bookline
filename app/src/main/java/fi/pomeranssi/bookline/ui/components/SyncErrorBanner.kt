@@ -77,7 +77,7 @@ fun SyncErrorBanner(
 @Composable
 internal fun syncErrorText(error: SyncError): String =
     when (error) {
-        SyncError.Network -> {
+        SyncError.Network, SyncError.NoAnswer -> {
             stringResource(R.string.sync_error_network)
         }
 
