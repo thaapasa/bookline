@@ -27,6 +27,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,13 +37,17 @@ import androidx.compose.ui.unit.dp
 import fi.pomeranssi.bookline.R
 import fi.pomeranssi.bookline.data.network.SyncError
 import fi.pomeranssi.bookline.domain.model.CatalogBook
+import fi.pomeranssi.bookline.domain.model.Edition
 import fi.pomeranssi.bookline.ui.common.PreviewData
 import fi.pomeranssi.bookline.ui.components.LoadingContent
 import fi.pomeranssi.bookline.ui.components.SyncErrorBanner
 import fi.pomeranssi.bookline.ui.components.syncErrorText
 import fi.pomeranssi.bookline.ui.detail.BookHeader
 import fi.pomeranssi.bookline.ui.detail.DescriptionAndLink
+import fi.pomeranssi.bookline.ui.detail.EditionMetaRow
+import fi.pomeranssi.bookline.ui.detail.EditionSheet
 import fi.pomeranssi.bookline.ui.detail.MetaRows
+import fi.pomeranssi.bookline.ui.detail.editionText
 import fi.pomeranssi.bookline.ui.theme.BooklineTheme
 
 /** The details of a book that isn't in the library. Calls [onAdded] when the library has the book. */
@@ -57,6 +64,8 @@ fun CatalogBookScreen(
     val libraryBookId by viewModel.libraryBookId.collectAsState()
     val librarySeriesIds by viewModel.librarySeriesIds.collectAsState()
     val isAdding by viewModel.isAdding.collectAsState()
+    val chosenEdition by viewModel.chosenEdition.collectAsState()
+    var showEditions by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(libraryBookId) {
         libraryBookId?.let(onAdded)
@@ -105,13 +114,25 @@ fun CatalogBookScreen(
                 is CatalogBookUiState.Success -> {
                     CatalogBookContent(
                         book = state.book,
+                        chosenEdition = chosenEdition,
                         librarySeriesIds = librarySeriesIds,
                         canAdd = !isAdding && libraryBookId == null,
                         onAddClick = viewModel::add,
+                        onEditionClick = { showEditions = true },
                         onSeriesClick = onSeriesClick,
                     )
                     if (isAdding) {
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }
+                    if (showEditions) {
+                        EditionSheet(
+                            picker = viewModel.editionPicker,
+                            hardcoverBookId = state.book.hardcoverBookId,
+                            bookTitle = state.book.title,
+                            chosenEditionId = chosenEdition?.id,
+                            onChoose = viewModel::chooseEdition,
+                            onDismiss = { showEditions = false },
+                        )
                     }
                 }
             }
@@ -119,17 +140,22 @@ fun CatalogBookScreen(
     }
 }
 
+/** [chosenEdition] is null when Hardcover chooses the edition. */
 @Composable
 private fun CatalogBookContent(
     book: CatalogBook,
+    chosenEdition: Edition?,
     librarySeriesIds: Set<Int>,
     canAdd: Boolean,
     onAddClick: () -> Unit,
+    onEditionClick: () -> Unit,
     onSeriesClick: (seriesId: Int) -> Unit,
 ) {
+    val shownBook = chosenEdition?.let(book::withEdition) ?: book
     val items =
         buildList {
-            book.pages?.let { add(stringResource(R.string.meta_pages) to it.toString()) }
+            shownBook.isbn?.let { add(stringResource(R.string.meta_isbn) to it) }
+            shownBook.pages?.let { add(stringResource(R.string.meta_pages) to it.toString()) }
             book.publishedYear?.let { add(stringResource(R.string.meta_published) to it.toString()) }
         }
 
@@ -141,10 +167,10 @@ private fun CatalogBookContent(
                 .padding(16.dp),
     ) {
         BookHeader(
-            title = book.title,
+            title = shownBook.title,
             authors = book.authors,
             series = book.series,
-            coverUrl = book.coverUrl,
+            coverUrl = shownBook.coverUrl,
             onSeriesClick = onSeriesClick,
             isSeriesLinked = { it in librarySeriesIds },
         ) {
@@ -160,12 +186,20 @@ private fun CatalogBookContent(
             }
         }
 
-        if (book.averageRating != null || items.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(16.dp))
-            HorizontalDivider()
-            Spacer(modifier = Modifier.height(16.dp))
-            MetaRows(averageRating = book.averageRating, items = items)
-        }
+        Spacer(modifier = Modifier.height(16.dp))
+        HorizontalDivider()
+        Spacer(modifier = Modifier.height(16.dp))
+        MetaRows(averageRating = book.averageRating, items = items)
+        EditionMetaRow(
+            value =
+                if (chosenEdition != null) {
+                    editionText(chosenEdition.language, chosenEdition.format)
+                } else {
+                    stringResource(R.string.edition_by_hardcover)
+                },
+            enabled = canAdd,
+            onClick = onEditionClick,
+        )
 
         DescriptionAndLink(description = book.description, hardcoverUrl = book.hardcoverUrl)
     }
@@ -189,9 +223,11 @@ private fun CatalogBookContentPreview() {
                     description = book.description,
                     series = book.series,
                 ),
+            chosenEdition = null,
             librarySeriesIds = emptySet(),
             canAdd = true,
             onAddClick = {},
+            onEditionClick = {},
             onSeriesClick = {},
         )
     }

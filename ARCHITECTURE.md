@@ -142,7 +142,8 @@ Compose Screen        ──  the user edits a book
 ```
 
 Adding a book first reads what the library in Hardcover has about it. The saved books can be old,
-and an add would overwrite the fields of a book that is in the library already.
+and an add would overwrite the fields of a book that is in the library already. If the library has
+the book, the app changes only the edition, and only if the user chose another one.
 
 The app saves the answer, because Hardcover changes readings and statuses on its own when a book
 changes. The screens show the old values until the answer comes, so a refused change needs no undo.
@@ -159,7 +160,8 @@ page of the book before the change ends.
    choosing the edition; series names link to series detail
 6. **Series detail** — books in a series ordered by position
 7. **Add a book** — search the catalog of Hardcover, and add a book as Want to read; a result opens
-   its details, and the book detail page replaces them when the book is in the library
+   its details, where the user can choose the edition, and the book detail page replaces them when
+   the book is in the library
 8. **Settings** — language, Hardcover sign-in, data management
 
 ## Sync Safety

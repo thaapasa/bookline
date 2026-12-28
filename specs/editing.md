@@ -19,7 +19,7 @@ the device.
 - [x] Search results without an author come after the others. They are often stray copies of a book.
 - [x] When the search matches another title of the book, such as a translated one, the result shows
       that title too, under the main title.
-- [ ] User can choose the edition of a book on its page, both before adding the book and when it is
+- [x] User can choose the edition of a book on its page, both before adding the book and when it is
       in the library. The title, cover, page count and ISBN then come from that edition. If the
       edition has no title, cover or page count, it comes from the book.
 - [x] The list of editions shows the cover, title, language, format, publication year and page count
@@ -29,7 +29,7 @@ the device.
 - [x] The page of a book in the library shows the language and the format of its edition, when
       Hardcover has them.
 - [x] User can filter the editions by language.
-- [ ] If the user doesn't choose an edition, Hardcover chooses it.
+- [x] If the user doesn't choose an edition, Hardcover chooses it.
 - [x] User can remove a book from the library. The app asks for a confirmation first.
 - [x] Books and lists that the app adds to Hardcover are private.
 - [x] If Hardcover doesn't accept a change, the app says so and shows the book as it was.

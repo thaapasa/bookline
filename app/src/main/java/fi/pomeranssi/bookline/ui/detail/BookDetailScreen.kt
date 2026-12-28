@@ -225,7 +225,7 @@ private fun BookDetailContent(
         // Meta info
         MetaSection(book)
         EditionMetaRow(
-            value = editionText(book.editionLanguage, book.editionFormat) ?: stringResource(R.string.action_change_edition),
+            value = editionText(book.editionLanguage, book.editionFormat),
             enabled = canEdit,
             onClick = onEditionClick,
         )

@@ -128,6 +128,8 @@
     <string name="meta_date_added">Date added</string>
     <string name="meta_lists">Lists</string>
     <string name="meta_edition">Edition</string>
+    <string name="edition_by_hardcover">Chosen by Hardcover</string>
+    <string name="edition_unknown">Unknown</string>
     <string name="action_change_edition">Change the edition</string>
     <string name="edition_choose_title">Choose an edition</string>
     <string name="edition_filter_all">All</string>

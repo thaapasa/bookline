@@ -126,6 +126,8 @@
     <string name="meta_date_added">Lisätty</string>
     <string name="meta_lists">Listat</string>
     <string name="meta_edition">Painos</string>
+    <string name="edition_by_hardcover">Hardcover valitsee</string>
+    <string name="edition_unknown">Ei tiedossa</string>
     <string name="action_change_edition">Vaihda painosta</string>
     <string name="edition_choose_title">Valitse painos</string>
     <string name="edition_filter_all">Kaikki</string>

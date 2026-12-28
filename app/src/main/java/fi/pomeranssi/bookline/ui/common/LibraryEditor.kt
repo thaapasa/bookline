@@ -114,32 +114,33 @@ class LibraryEditor(
     /**
      * Adds a book of the catalog to the library as one that the user wants to read. If the library in
      * Hardcover has the book already, this keeps the status, the rating and the readings.
+     *
+     * If [edition] is null, Hardcover chooses the edition of a new book, and an old one keeps its own.
      */
-    fun addBook(hardcoverBookId: Int) =
-        change(_addingBookIds, hardcoverBookId) {
-            // Without the wait, a book that the user removed a moment ago can still look present. The
-            // changes to other books don't matter, so adding many books in a row is quick.
-            addedOrRemovedAtMs[hardcoverBookId]?.let { waitForReads(it) }
-            val library = request { hardcoverApi.fetchLibraryFor(it, hardcoverBookId) }
-            val existing = library.userBooks.firstOrNull()
-            val row =
-                when (existing?.statusId) {
-                    null -> {
-                        request { hardcoverApi.addUserBook(it, hardcoverBookId) }
+    fun addBook(
+        hardcoverBookId: Int,
+        edition: Edition? = null,
+    ) = change(_addingBookIds, hardcoverBookId) {
+        edition?.checkBook(hardcoverBookId)
+        // Without the wait, a book that the user removed a moment ago can still look present. The
+        // changes to other books don't matter, so adding many books in a row is quick.
+        addedOrRemovedAtMs[hardcoverBookId]?.let { waitForReads(it) }
+        val library = request { hardcoverApi.fetchLibraryFor(it, hardcoverBookId) }
+        val existing = library.userBooks.firstOrNull()
+        val row =
+            if (existing == null) {
+                request { hardcoverApi.addUserBook(it, hardcoverBookId, edition?.id) }
+            } else {
+                val changes =
+                    buildJsonObject {
+                        if (existing.statusId == IGNORED_STATUS_ID) put("status_id", ReadingStatus.WantToRead.id)
+                        if (edition != null && edition.id != existing.edition?.id) put("edition_id", edition.id)
                     }
-
-                    IGNORED_STATUS_ID -> {
-                        val changes = buildJsonObject { put("status_id", ReadingStatus.WantToRead.id) }
-                        request { hardcoverApi.updateUserBook(it, existing.id, changes) }
-                    }
-
-                    else -> {
-                        existing
-                    }
-                }
-            addedOrRemovedAtMs[hardcoverBookId] = SystemClock.elapsedRealtime()
-            saveRow(row, lists = library.listsByBookId()[hardcoverBookId].orEmpty())
-        }
+                if (changes.isEmpty()) existing else request { hardcoverApi.updateUserBook(it, existing.id, changes) }
+            }
+        addedOrRemovedAtMs[hardcoverBookId] = SystemClock.elapsedRealtime()
+        saveRow(row, lists = library.listsByBookId()[hardcoverBookId].orEmpty())
+    }
 
     /** Adds a reading only if the readings of the book don't fit the status yet. */
     fun setStatus(

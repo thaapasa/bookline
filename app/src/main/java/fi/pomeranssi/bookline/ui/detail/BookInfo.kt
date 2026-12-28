@@ -151,10 +151,13 @@ internal fun MetaRows(
     }
 }
 
-/** The edition of the book, below [MetaRows]. A tap lets the user choose another one. */
+/**
+ * The edition of the book, below [MetaRows]. A tap lets the user choose another one. [value] is null
+ * when Hardcover has neither the language nor the format.
+ */
 @Composable
 internal fun EditionMetaRow(
-    value: String,
+    value: String?,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
@@ -178,7 +181,7 @@ internal fun EditionMetaRow(
             modifier = Modifier.width(120.dp),
         )
         Text(
-            text = value,
+            text = value ?: stringResource(R.string.edition_unknown),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f),
         )

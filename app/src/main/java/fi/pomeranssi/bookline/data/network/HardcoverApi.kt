@@ -71,11 +71,13 @@ class HardcoverApi {
 
     /**
      * Adds a book that the user wants to read. The caller must check that the library doesn't have the
-     * book, because Hardcover would overwrite its fields.
+     * book, because Hardcover would overwrite its fields. If [editionId] is null, Hardcover chooses the
+     * edition.
      */
     suspend fun addUserBook(
         accessToken: String,
         hardcoverBookId: Int,
+        editionId: Int?,
     ): UserBookDto =
         change<UserBookChangeDto>(
             accessToken,
@@ -83,6 +85,7 @@ class HardcoverApi {
             buildJsonObject {
                 putJsonObject("object") {
                     put("book_id", hardcoverBookId)
+                    if (editionId != null) put("edition_id", editionId)
                     put("status_id", ReadingStatus.WantToRead.id)
                     put("privacy_setting_id", PRIVATE)
                 }
