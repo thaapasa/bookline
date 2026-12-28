@@ -68,17 +68,20 @@ fun UserBookDto.toBook(lists: List<BookList>): Book =
         isbn = edition?.isbn13.orNullIfBlank() ?: edition?.isbn10.orNullIfBlank(),
         averageRating = book.rating?.takeIf { it > 0 },
         description = book.description.orNullIfBlank(),
-        readings =
-            reads.map {
-                Reading(
-                    id = it.id,
-                    startedAt = it.startedAt?.let(::parseDate),
-                    finishedAt = it.finishedAt?.let(::parseDate),
-                )
-            },
+        readings = toReadings(),
         series = book.seriesEntries(),
         lists = lists,
     )
+
+/** @throws SyncException when the app can't read a date. */
+fun UserBookDto.toReadings(): List<Reading> =
+    reads.map {
+        Reading(
+            id = it.id,
+            startedAt = it.startedAt?.let(::parseDate),
+            finishedAt = it.finishedAt?.let(::parseDate),
+        )
+    }
 
 /** Leaves out a book whose id isn't a number, because the app couldn't add it. */
 fun List<SearchDocumentDto>.toCatalogBooks(): List<CatalogBook> =

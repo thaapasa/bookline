@@ -11,6 +11,7 @@ import fi.pomeranssi.bookline.data.network.id
 import fi.pomeranssi.bookline.data.network.listsByBookId
 import fi.pomeranssi.bookline.data.network.toBook
 import fi.pomeranssi.bookline.data.network.toCatalogBooks
+import fi.pomeranssi.bookline.data.network.toReadings
 import fi.pomeranssi.bookline.data.repository.BookRepository
 import fi.pomeranssi.bookline.domain.model.Book
 import fi.pomeranssi.bookline.domain.model.BookList
@@ -19,6 +20,7 @@ import fi.pomeranssi.bookline.domain.model.OrderRow
 import fi.pomeranssi.bookline.domain.model.Reading
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import fi.pomeranssi.bookline.domain.model.ToReadOrder
+import fi.pomeranssi.bookline.domain.model.fits
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -111,14 +113,23 @@ class LibraryEditor(
             saveRow(row, lists = library.listsByBookId()[hardcoverBookId].orEmpty())
         }
 
+    /** Adds a reading only if the readings of the book don't fit the status yet. */
     fun setStatus(
         book: Book,
         status: ReadingStatus,
     ) {
         if (status == book.status) return
         changeBook(book.id) {
+            val oldReadings = recentlySavedBook(book.id)?.readings ?: fetchRow(book.id).toReadings()
             val changes = buildJsonObject { put("status_id", status.id) }
-            saveAnswer(request { hardcoverApi.updateUserBook(it, book.id, changes) })
+            val row = request { hardcoverApi.updateUserBook(it, book.id, changes) }
+            saveAnswer(row)
+
+            // Hardcover can add a reading also when the user has added the right one already.
+            if (status.fits(oldReadings)) {
+                val oldIds = oldReadings.map { it.id }.toSet()
+                row.toReadings().singleOrNull { it.id !in oldIds }?.let { deleteReading(book.id, it.id) }
+            }
         }
     }
 
@@ -172,11 +183,17 @@ class LibraryEditor(
     fun removeReading(
         bookId: Int,
         readingId: Int,
-    ) = changeBook(bookId) {
+    ) = changeBook(bookId) { deleteReading(bookId, readingId) }
+
+    private suspend fun SyncCoordinator.Change.deleteReading(
+        bookId: Int,
+        readingId: Int,
+    ) {
         request { hardcoverApi.deleteReading(it, readingId) }
         // The answer has no book. Hardcover changes nothing else in the book.
         savedBook(bookId)?.let { book ->
             save { bookRepository.saveBook(book.copy(readings = book.readings.filter { it.id != readingId })) }
+            savedAtMs[bookId] = SystemClock.elapsedRealtime()
         }
     }
 
@@ -279,18 +296,22 @@ class LibraryEditor(
         }
     }
 
+    /** The status that the book has in Hardcover. */
+    private suspend fun SyncCoordinator.Change.currentStatusId(bookId: Int): Int =
+        recentlySavedBook(bookId)?.status?.id ?: fetchRow(bookId).statusId
+
     /**
-     * The status that the book has in Hardcover. Right after a change of the same book, the saved
-     * status is newer than what a read may return.
+     * The saved book, if the app changed it a moment ago. It is then newer than what a read may return.
+     * Otherwise null, because the user can have changed the book elsewhere.
      */
-    private suspend fun SyncCoordinator.Change.currentStatusId(bookId: Int): Int {
-        val savedMs = savedAtMs[bookId]
-        if (savedMs != null && SystemClock.elapsedRealtime() - savedMs < SyncCoordinator.READ_LAG_MS) {
-            savedBook(bookId)?.let { return it.status.id }
-        }
-        return request { hardcoverApi.fetchUserBook(it, bookId) }?.statusId
-            ?: throw SyncException(SyncError.Other("The book isn't in the library"))
+    private suspend fun recentlySavedBook(bookId: Int): Book? {
+        val savedMs = savedAtMs[bookId] ?: return null
+        return if (SystemClock.elapsedRealtime() - savedMs < SyncCoordinator.READ_LAG_MS) savedBook(bookId) else null
     }
+
+    private suspend fun SyncCoordinator.Change.fetchRow(bookId: Int): UserBookDto =
+        request { hardcoverApi.fetchUserBook(it, bookId) }
+            ?: throw SyncException(SyncError.Other("The book isn't in the library"))
 
     /** Saves the row of the library in the answer. The answer doesn't have the lists of the book. */
     private suspend fun SyncCoordinator.Change.saveAnswer(row: UserBookDto) = saveRow(row, lists = savedBook(row.id)?.lists.orEmpty())

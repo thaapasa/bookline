@@ -4,6 +4,9 @@ Changing the user's library from the app. Each change goes to Hardcover and to t
 the device.
 
 - [x] User can set the reading status of a book.
+- [x] A new status adds a reading only when the book's readings don't fit the status yet. If the
+      book has a reading that is started but not finished, "Currently reading" adds none. If the
+      book has any reading, "Read" adds none, but ends an unfinished one today.
 - [x] User can set the start and end dates of a reading.
 - [x] User can add a reading to a book.
 - [x] User can remove a reading. The app asks for a confirmation first.
@@ -34,7 +37,9 @@ Hardcover changes readings on its own when a book changes. These cases were test
 - Setting a rating without the current status turns a book that is to be read or being read into a
   read book. Send the current status with the rating.
 - Setting the status to read ends the open reading today, or adds a reading that ended today.
-  Setting it to currently reading adds a reading that started today, except for a paused book.
+  Setting it to currently reading adds a reading that started today, also next to an open one. A
+  paused book with an open reading gets no new one. The app removes an added reading that isn't
+  needed, and this doesn't change the status.
 - An end date on the open reading of a book that is being read or paused sets the status to read.
 - A rating of 0 doesn't clear the rating. Send `null`.
 - Adding a book that is already in the library overwrites its fields.
