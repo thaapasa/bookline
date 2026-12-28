@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -183,3 +184,8 @@ internal fun DescriptionAndLink(
         Text(stringResource(R.string.hardcover))
     }
 }
+
+/** Gives a control that has no disabled look of its own the one of Material 3. */
+internal fun Modifier.dimUnless(enabled: Boolean): Modifier = if (enabled) this else alpha(DISABLED_ALPHA)
+
+private const val DISABLED_ALPHA = 0.38f

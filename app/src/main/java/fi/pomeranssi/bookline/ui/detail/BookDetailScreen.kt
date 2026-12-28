@@ -300,7 +300,8 @@ private fun RatingButton(
             Modifier
                 .fillMaxWidth()
                 .clickable(enabled = enabled, onClickLabel = label, role = Role.Button, onClick = onClick)
-                .heightIn(min = 48.dp),
+                .heightIn(min = 48.dp)
+                .dimUnless(enabled),
     ) {
         if (rating != null) {
             RatingStars(rating = rating, starSize = 20.dp, tint = MaterialTheme.colorScheme.primary)
@@ -334,7 +335,8 @@ private fun StatusButton(
                         onClickLabel = stringResource(R.string.action_edit_status),
                         role = Role.DropdownList,
                         onClick = { expanded = true },
-                    ).heightIn(min = 48.dp),
+                    ).heightIn(min = 48.dp)
+                    .dimUnless(enabled),
         ) {
             ReadingStatusLabel(
                 status = book.status,
@@ -394,7 +396,8 @@ private fun ReadingRow(
                     onClickLabel = stringResource(R.string.action_edit_reading),
                     role = Role.Button,
                     onClick = onClick,
-                ).heightIn(min = 48.dp),
+                ).heightIn(min = 48.dp)
+                .dimUnless(canEdit),
     ) {
         Text(
             text = readingText(reading),
