@@ -113,7 +113,8 @@ are written for the website and don't mention the API:
 - [x] Test release build with shrinking/minification on a real device.
 - [x] Build an App Bundle (`./gradlew bundleRelease`) — Play requires `.aab`, not APK — and enroll
       in Play App Signing (mandatory); keep a backup of the upload keystore.
-- [x] Fill in Play Console data safety form (declared: no data collected or shared) and content
-      rating questionnaire (Everyone; all content questions No, online content Yes).
+- [x] Fill in Play Console data safety form (declared as collected: user IDs, in-app search history
+      and other user-generated content; nothing shared) and content rating questionnaire (Everyone;
+      all content questions No, online content Yes).
 - [x] Target audience declaration: 13+, no child age groups.
 - [x] Store listing assets: 512 px hi-res icon, 1024×500 feature graphic, public support email.
