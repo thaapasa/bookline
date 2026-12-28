@@ -12,7 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
@@ -46,15 +45,17 @@ fun BookCover(
 ) {
     if (imageUrl != null) {
         if (LocalInspectionMode.current) {
-            val packageName = LocalContext.current.packageName
             val resources = LocalResources.current
+            // The debug build has a suffix in its application ID, and the preview finds resources only by
+            // the package without it.
+            val resourcePackage = resources.getResourcePackageName(R.drawable.book_cover_placeholder)
             val previewResId =
                 if (imageUrl.startsWith(PREVIEW_IMAGE_SCHEME)) {
                     @Suppress("DiscouragedApi")
                     resources.getIdentifier(
                         imageUrl.removePrefix(PREVIEW_IMAGE_SCHEME),
                         "drawable",
-                        packageName,
+                        resourcePackage,
                     )
                 } else {
                     0
