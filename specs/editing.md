@@ -1,15 +1,29 @@
 # Editing
 
 Changing the user's library from the app. Each change goes to Hardcover and to the saved books on
-the device. This is the next step after the app shows the library from Hardcover, and it needs a
-round of planning of its own.
+the device.
 
 - [ ] User can set the reading status of a book.
 - [ ] User can set the start and end dates of a reading.
 - [ ] User can rate a book with half stars, and clear the rating.
 - [ ] User can search Hardcover for books, and add one to the library.
-- [ ] User can remove a book from the library.
+- [ ] User can remove a book from the library. The app asks for a confirmation first.
+- [ ] Books and lists that the app adds to Hardcover are private.
 - [ ] If Hardcover doesn't accept a change, the app says so and shows the book as it was.
+- [ ] Without a network connection, a change fails with an error. User can still browse the saved
+      books.
+
+## Not required
+
+- Saving changes made offline and sending them later. Editing needs a network connection.
+- Avoiding a new sign-in when the app starts to ask for write permissions. The app isn't deployed
+  anywhere, so signing in again is fine. A public release would make this matter.
+
+## Free choices
+
+- The permissions that the app asks for at sign-in, and the rest of the sign-in configuration. The
+  app still asks only for the permissions that it uses, as [Sync](sync.md#connecting-to-hardcover)
+  requires.
 
 ## Technical notes
 
@@ -22,7 +36,5 @@ Hardcover changes readings on its own when a book changes. These cases were test
 - An end date on the open reading of a book that is being read or paused sets the status to read.
 - A rating of 0 doesn't clear the rating. Send `null`.
 - Adding a book that is already in the library overwrites its fields.
-
-## Open questions
-
-- Do changes need to work without a network connection?
+- Removing a book or a reading that doesn't exist gives no error. The answer has the id that was
+  sent.
