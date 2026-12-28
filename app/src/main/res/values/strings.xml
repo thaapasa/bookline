@@ -3,7 +3,7 @@
 
     <!-- Bottom navigation -->
     <string name="nav_timeline">Timeline</string>
-    <string name="nav_to_read">To Read</string>
+    <string name="nav_to_read">To read</string>
     <string name="nav_series">Series</string>
     <string name="nav_library">Library</string>
 
@@ -45,8 +45,8 @@
     <string name="not_set">Not set</string>
 
     <!-- Timeline sections -->
-    <string name="timeline_currently_reading">Currently Reading</string>
-    <string name="timeline_date_unknown">Date Unknown</string>
+    <string name="timeline_currently_reading">Currently reading</string>
+    <string name="timeline_date_unknown">Date unknown</string>
 
     <!-- Empty / error states -->
     <string name="empty_no_books">No books here yet.</string>
@@ -189,7 +189,7 @@
     <string name="settings_sign_out">Sign out</string>
     <string name="sign_out_dialog_title">Sign out?</string>
     <string name="sign_out_dialog_text">This signs you out of Hardcover in Bookline and deletes all saved books from this device. Your library in Hardcover stays.</string>
-    <string name="settings_data_section">Data Management</string>
+    <string name="settings_data_section">Data management</string>
     <string name="settings_clear_description">Delete all saved books from this device. You stay signed in, and the books come back at the next sync.</string>
     <string name="settings_clear_all_data">Delete saved books</string>
     <string name="settings_database_cleared">✓ Saved books deleted</string>

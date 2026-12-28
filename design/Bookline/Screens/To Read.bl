@@ -2,6 +2,7 @@ bp:v1
 canvas:
   backgroundEnabled: false
   writer: 1
+  gen: 1798399924419
 ---
 e0ec57ea1db70de5 al(v) comp p(0,0) s(448,997) f[(54147c395bf81f8e,tok(color.surface,#FEF7FF))] clip "To Read"
   093cd3e1956cf3a1 inst(StatusBar,canvas(Components/Primitives),emb,al(h,x(sb),y(c),pad(0:$space.0,24:$space.24,0:$space.0,28:$space.28))) at(device(pixel8Pro)) ov[layoutBehavior] mid(4c103ed47c2eeeba) p(0,0) s(fill,50) ext(448,) f[] "StatusBar"
@@ -201,7 +202,7 @@ e0ec57ea1db70de5 al(v) comp p(0,0) s(448,997) f[(54147c395bf81f8e,tok(color.surf
           d47b49934f198be2 inst(Icon,canvas(Components/Icons),emb) at(name(book)) mid(4ea24686d43dd2bb) mref(6f9e2e018857af13) p(16,4) s(24,24) f[] "icon"
             80ead8ca3a6f8fdc v(nodes[(0,14,0,di),(1,2,0,di),(2,0,2,di),(3,0,18,di),(4,2,20,di),(5,14,20,di),(6,16,18,di),(7,16,2,di),(8,2,2,st),(9,7,2,st),(10,7,10,st),(11,4.5,8.5,st),(12,2,10,st)],edges[(0,0,1,0,0,0,0),(1,1,2,-1.1,0,0,-1.1),(2,2,3,0,0,0,0),(3,3,4,0,1.1,-1.1,0),(4,4,5,0,0,0,0),(5,5,6,1.1,0,0,1.1),(6,6,7,0,0,0,0),(7,0,7,1.1,0,0,-1.1),(8,8,9,0,0,0,0),(9,9,10,0,0,0,0),(10,10,11,0,0,0,0),(11,11,12,0,0,0,0),(12,8,12,0,0,0,0)],regions[(0-7+6-5-4-3-2-1-),(8+9+10+11+12-,hole)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(4,2) s(16,20) "glyph"
               vr(r1) f[(d226659d078dfcbd,tok(color.onSecondaryContainer,#1D192B))]
-        32c455ed07613364 t("To Read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(29.71,50) s(hug:46.58,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#625B71))] $typography.labelMedium "label"
+        32c455ed07613364 t("To read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(31.4,50) s(hug:43.2,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#625B71))] $typography.labelMedium "label"
       3b134c0f66d6f2f1 al(v,x(c),y(c),g(4:$space.4)) mref(29a8c173af69d6b1) p(228,0) s(fill,fill) ext(106,80) f[] "Series"
         16de2ac4d0099c27 al(h,x(c),y(c)) mref(9be755c31afd1071) p(25,14) s(56,32) f[] rd(9999:$shape.full) "indicator"
           d674ad5882e5deaa inst(Icon,canvas(Components/Icons)) at(name(collections_bookmark)) mid(4ea24686d43dd2bb) p(16,4) ext(24,24) mref(7182d427e8678dc3) "icon"
@@ -425,7 +426,7 @@ e0ec57ea1db70de5 al(v) comp p(0,0) s(448,997) f[(54147c395bf81f8e,tok(color.surf
           e7941d23588ea465 inst(Icon,canvas(Components/Icons),emb) at(name(book)) mid(4ea24686d43dd2bb) mref(6f9e2e018857af13) p(16,4) s(24,24) f[] "icon"
             3059406c2881fafe v(nodes[(0,14,0,di),(1,2,0,di),(2,0,2,di),(3,0,18,di),(4,2,20,di),(5,14,20,di),(6,16,18,di),(7,16,2,di),(8,2,2,st),(9,7,2,st),(10,7,10,st),(11,4.5,8.5,st),(12,2,10,st)],edges[(0,0,1,0,0,0,0),(1,1,2,-1.1,0,0,-1.1),(2,2,3,0,0,0,0),(3,3,4,0,1.1,-1.1,0),(4,4,5,0,0,0,0),(5,5,6,1.1,0,0,1.1),(6,6,7,0,0,0,0),(7,0,7,1.1,0,0,-1.1),(8,8,9,0,0,0,0),(9,9,10,0,0,0,0),(10,10,11,0,0,0,0),(11,11,12,0,0,0,0),(12,8,12,0,0,0,0)],regions[(0-7+6-5-4-3-2-1-),(8+9+10+11+12-,hole)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(4,2) s(16,20) "glyph"
               vr(r1) f[(d226659d078dfcbd,tok(color.onSecondaryContainer,#E8DEF8))]
-        4a949b42eba98ed3 t("To Read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(29.71,50) s(hug:46.58,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#CCC2DC))] $typography.labelMedium "label"
+        4a949b42eba98ed3 t("To read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(31.4,50) s(hug:43.2,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#CCC2DC))] $typography.labelMedium "label"
       8b967fe17809df82 al(v,x(c),y(c),g(4:$space.4)) mref(29a8c173af69d6b1) p(228,0) s(fill,fill) ext(106,80) f[] "Series"
         8703a5617ea493a6 al(h,x(c),y(c)) mref(9be755c31afd1071) p(25,14) s(56,32) f[] rd(9999:$shape.full) "indicator"
           dd4f7770c185dda2 inst(Icon,canvas(Components/Icons),emb) at(name(collections_bookmark)) mid(4ea24686d43dd2bb) mref(7182d427e8678dc3) p(16,4) s(24,24) f[] "icon"
@@ -641,7 +642,7 @@ ccf8a8f45f1b181d inst("To Read",emb,al(v)) ov[size] p(1056,0) s(384,832) f[(5414
           5c4a961906e1e11f inst(Icon,canvas(Components/Icons),emb) at(name(book)) mid(4ea24686d43dd2bb) mref(6f9e2e018857af13) p(16,4) s(24,24) f[] "icon"
             1e1b91bfabe885d6 v(nodes[(0,14,0,di),(1,2,0,di),(2,0,2,di),(3,0,18,di),(4,2,20,di),(5,14,20,di),(6,16,18,di),(7,16,2,di),(8,2,2,st),(9,7,2,st),(10,7,10,st),(11,4.5,8.5,st),(12,2,10,st)],edges[(0,0,1,0,0,0,0),(1,1,2,-1.1,0,0,-1.1),(2,2,3,0,0,0,0),(3,3,4,0,1.1,-1.1,0),(4,4,5,0,0,0,0),(5,5,6,1.1,0,0,1.1),(6,6,7,0,0,0,0),(7,0,7,1.1,0,0,-1.1),(8,8,9,0,0,0,0),(9,9,10,0,0,0,0),(10,10,11,0,0,0,0),(11,11,12,0,0,0,0),(12,8,12,0,0,0,0)],regions[(0-7+6-5-4-3-2-1-),(8+9+10+11+12-,hole)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(4,2) s(16,20) "glyph"
               vr(r1) f[(d226659d078dfcbd,tok(color.onSecondaryContainer,#1D192B))]
-        baa0ba9b2016b30a t("To Read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(21.71,50) s(hug:46.58,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#625B71))] $typography.labelMedium "label"
+        baa0ba9b2016b30a t("To read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(23.4,50) s(hug:43.2,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#625B71))] $typography.labelMedium "label"
       3fcd3530eeedb6ad al(v,x(c),y(c),g(4:$space.4)) mref(29a8c173af69d6b1) p(196,0) s(fill,fill) ext(90,80) f[] "Series"
         00f25acad2fd179e al(h,x(c),y(c)) mref(9be755c31afd1071) p(17,14) s(56,32) f[] rd(9999:$shape.full) "indicator"
           3de7018a62f224a5 inst(Icon,canvas(Components/Icons)) at(name(collections_bookmark)) mid(4ea24686d43dd2bb) p(16,4) ext(24,24) mref(7182d427e8678dc3) "icon"
@@ -865,7 +866,7 @@ ccf8a8f45f1b181d inst("To Read",emb,al(v)) ov[size] p(1056,0) s(384,832) f[(5414
           d8c51462e2a097b7 inst(Icon,canvas(Components/Icons),emb) at(name(book)) mid(4ea24686d43dd2bb) mref(6f9e2e018857af13) p(16,4) s(24,24) f[] "icon"
             14f63f3338f8e11f v(nodes[(0,14,0,di),(1,2,0,di),(2,0,2,di),(3,0,18,di),(4,2,20,di),(5,14,20,di),(6,16,18,di),(7,16,2,di),(8,2,2,st),(9,7,2,st),(10,7,10,st),(11,4.5,8.5,st),(12,2,10,st)],edges[(0,0,1,0,0,0,0),(1,1,2,-1.1,0,0,-1.1),(2,2,3,0,0,0,0),(3,3,4,0,1.1,-1.1,0),(4,4,5,0,0,0,0),(5,5,6,1.1,0,0,1.1),(6,6,7,0,0,0,0),(7,0,7,1.1,0,0,-1.1),(8,8,9,0,0,0,0),(9,9,10,0,0,0,0),(10,10,11,0,0,0,0),(11,11,12,0,0,0,0),(12,8,12,0,0,0,0)],regions[(0-7+6-5-4-3-2-1-),(8+9+10+11+12-,hole)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(4,2) s(16,20) "glyph"
               vr(r1) f[(d226659d078dfcbd,tok(color.onSecondaryContainer,#E8DEF8))]
-        d54cb9376ff927ef t("To Read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(21.71,50) s(hug:46.58,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#CCC2DC))] $typography.labelMedium "label"
+        d54cb9376ff927ef t("To read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(23.4,50) s(hug:43.2,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#CCC2DC))] $typography.labelMedium "label"
       9e735a8cf65bb1a6 al(v,x(c),y(c),g(4:$space.4)) mref(29a8c173af69d6b1) p(196,0) s(fill,fill) ext(90,80) f[] "Series"
         065069c8f53e90d2 al(h,x(c),y(c)) mref(9be755c31afd1071) p(17,14) s(56,32) f[] rd(9999:$shape.full) "indicator"
           db01c6c37d571b6b inst(Icon,canvas(Components/Icons),emb) at(name(collections_bookmark)) mid(4ea24686d43dd2bb) mref(7182d427e8678dc3) p(16,4) s(24,24) f[] "icon"
@@ -1081,7 +1082,7 @@ ccf8a8f45f1b181d inst("To Read",emb,al(v)) ov[size] p(1056,0) s(384,832) f[(5414
           4f92969c28f35d1b inst(Icon,canvas(Components/Icons),emb) at(name(book)) mid(4ea24686d43dd2bb) mref(6f9e2e018857af13) p(16,4) s(24,24) f[] "icon"
             fd99492fcea7d354 v(nodes[(0,14,0,di),(1,2,0,di),(2,0,2,di),(3,0,18,di),(4,2,20,di),(5,14,20,di),(6,16,18,di),(7,16,2,di),(8,2,2,st),(9,7,2,st),(10,7,10,st),(11,4.5,8.5,st),(12,2,10,st)],edges[(0,0,1,0,0,0,0),(1,1,2,-1.1,0,0,-1.1),(2,2,3,0,0,0,0),(3,3,4,0,1.1,-1.1,0),(4,4,5,0,0,0,0),(5,5,6,1.1,0,0,1.1),(6,6,7,0,0,0,0),(7,0,7,1.1,0,0,-1.1),(8,8,9,0,0,0,0),(9,9,10,0,0,0,0),(10,10,11,0,0,0,0),(11,11,12,0,0,0,0),(12,8,12,0,0,0,0)],regions[(0-7+6-5-4-3-2-1-),(8+9+10+11+12-,hole)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(4,2) s(16,20) "glyph"
               vr(r1) f[(d226659d078dfcbd,tok(color.onSecondaryContainer,#1D192B))]
-        ba320f70f2b325e0 t("To Read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(29.71,50) s(hug:46.58,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#625B71))] $typography.labelMedium "label"
+        ba320f70f2b325e0 t("To read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(31.4,50) s(hug:43.2,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#625B71))] $typography.labelMedium "label"
       7d563e07f8c5da13 al(v,x(c),y(c),g(4:$space.4)) mref(29a8c173af69d6b1) p(228,0) s(fill,fill) ext(106,80) f[] "Series"
         a5c71d2435cbf895 al(h,x(c),y(c)) mref(9be755c31afd1071) p(25,14) s(56,32) f[] rd(9999:$shape.full) "indicator"
           64845e88e8d602ac inst(Icon,canvas(Components/Icons)) at(name(collections_bookmark)) mid(4ea24686d43dd2bb) p(16,4) ext(24,24) mref(7182d427e8678dc3) "icon"
@@ -1301,7 +1302,7 @@ cffe0bc564e7b383 inst("To Read",emb,al(v)) p(528,1117) s(448,997) f[(54147c395bf
           2b96fda52fdb677f inst(Icon,canvas(Components/Icons),emb) at(name(book)) mid(4ea24686d43dd2bb) mref(6f9e2e018857af13) p(16,4) s(24,24) f[] "icon"
             0f206626ccbec513 v(nodes[(0,14,0,di),(1,2,0,di),(2,0,2,di),(3,0,18,di),(4,2,20,di),(5,14,20,di),(6,16,18,di),(7,16,2,di),(8,2,2,st),(9,7,2,st),(10,7,10,st),(11,4.5,8.5,st),(12,2,10,st)],edges[(0,0,1,0,0,0,0),(1,1,2,-1.1,0,0,-1.1),(2,2,3,0,0,0,0),(3,3,4,0,1.1,-1.1,0),(4,4,5,0,0,0,0),(5,5,6,1.1,0,0,1.1),(6,6,7,0,0,0,0),(7,0,7,1.1,0,0,-1.1),(8,8,9,0,0,0,0),(9,9,10,0,0,0,0),(10,10,11,0,0,0,0),(11,11,12,0,0,0,0),(12,8,12,0,0,0,0)],regions[(0-7+6-5-4-3-2-1-),(8+9+10+11+12-,hole)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(4,2) s(16,20) "glyph"
               vr(r1) f[(d226659d078dfcbd,tok(color.onSecondaryContainer,#1D192B))]
-        5d3bf01851ed0786 t("To Read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(29.71,50) s(hug:46.58,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#625B71))] $typography.labelMedium "label"
+        5d3bf01851ed0786 t("To read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(31.4,50) s(hug:43.2,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#625B71))] $typography.labelMedium "label"
       2fabf4ac40b9d18e al(v,x(c),y(c),g(4:$space.4)) mref(29a8c173af69d6b1) p(228,0) s(fill,fill) ext(106,80) f[] "Series"
         f819133563d7aa20 al(h,x(c),y(c)) mref(9be755c31afd1071) p(25,14) s(56,32) f[] rd(9999:$shape.full) "indicator"
           186dd85268f70b6e inst(Icon,canvas(Components/Icons)) at(name(collections_bookmark)) mid(4ea24686d43dd2bb) p(16,4) ext(24,24) mref(7182d427e8678dc3) "icon"
@@ -1553,7 +1554,7 @@ cffe0bc564e7b383 inst("To Read",emb,al(v)) p(528,1117) s(448,997) f[(54147c395bf
           36918a375e78c212 inst(Icon,canvas(Components/Icons),emb) at(name(book)) mid(4ea24686d43dd2bb) mref(6f9e2e018857af13) p(16,4) s(24,24) f[] "icon"
             4b10f222d471b181 v(nodes[(0,14,0,di),(1,2,0,di),(2,0,2,di),(3,0,18,di),(4,2,20,di),(5,14,20,di),(6,16,18,di),(7,16,2,di),(8,2,2,st),(9,7,2,st),(10,7,10,st),(11,4.5,8.5,st),(12,2,10,st)],edges[(0,0,1,0,0,0,0),(1,1,2,-1.1,0,0,-1.1),(2,2,3,0,0,0,0),(3,3,4,0,1.1,-1.1,0),(4,4,5,0,0,0,0),(5,5,6,1.1,0,0,1.1),(6,6,7,0,0,0,0),(7,0,7,1.1,0,0,-1.1),(8,8,9,0,0,0,0),(9,9,10,0,0,0,0),(10,10,11,0,0,0,0),(11,11,12,0,0,0,0),(12,8,12,0,0,0,0)],regions[(0-7+6-5-4-3-2-1-),(8+9+10+11+12-,hole)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(4,2) s(16,20) "glyph"
               vr(r1) f[(d226659d078dfcbd,tok(color.onSecondaryContainer,#1D192B))]
-        c913f7bca6b84c6a t("To Read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(29.71,50) s(hug:46.58,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#625B71))] $typography.labelMedium "label"
+        c913f7bca6b84c6a t("To read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(31.4,50) s(hug:43.2,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#625B71))] $typography.labelMedium "label"
       5bdf64279a9c5212 al(v,x(c),y(c),g(4:$space.4)) mref(29a8c173af69d6b1) p(228,0) s(fill,fill) ext(106,80) f[] "Series"
         d2cfd6f0b5e55eaf al(h,x(c),y(c)) mref(9be755c31afd1071) p(25,14) s(56,32) f[] rd(9999:$shape.full) "indicator"
           b8d5a87e819883fd inst(Icon,canvas(Components/Icons)) at(name(collections_bookmark)) mid(4ea24686d43dd2bb) p(16,4) ext(24,24) mref(7182d427e8678dc3) "icon"
@@ -1806,7 +1807,7 @@ cffe0bc564e7b383 inst("To Read",emb,al(v)) p(528,1117) s(448,997) f[(54147c395bf
           e41ce37df66697b6 inst(Icon,canvas(Components/Icons),emb) at(name(book)) mid(4ea24686d43dd2bb) mref(6f9e2e018857af13) p(16,4) s(24,24) f[] "icon"
             6351126f79d4fd13 v(nodes[(0,14,0,di),(1,2,0,di),(2,0,2,di),(3,0,18,di),(4,2,20,di),(5,14,20,di),(6,16,18,di),(7,16,2,di),(8,2,2,st),(9,7,2,st),(10,7,10,st),(11,4.5,8.5,st),(12,2,10,st)],edges[(0,0,1,0,0,0,0),(1,1,2,-1.1,0,0,-1.1),(2,2,3,0,0,0,0),(3,3,4,0,1.1,-1.1,0),(4,4,5,0,0,0,0),(5,5,6,1.1,0,0,1.1),(6,6,7,0,0,0,0),(7,0,7,1.1,0,0,-1.1),(8,8,9,0,0,0,0),(9,9,10,0,0,0,0),(10,10,11,0,0,0,0),(11,11,12,0,0,0,0),(12,8,12,0,0,0,0)],regions[(0-7+6-5-4-3-2-1-),(8+9+10+11+12-,hole)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(4,2) s(16,20) "glyph"
               vr(r1) f[(d226659d078dfcbd,tok(color.onSecondaryContainer,#1D192B))]
-        e2917d595471509f t("To Read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(29.71,50) s(hug:46.58,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#625B71))] $typography.labelMedium "label"
+        e2917d595471509f t("To read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(31.4,50) s(hug:43.2,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#625B71))] $typography.labelMedium "label"
       cdd7732a5de096e3 al(v,x(c),y(c),g(4:$space.4)) mref(29a8c173af69d6b1) p(228,0) s(fill,fill) ext(106,80) f[] "Series"
         82c7b3449c117de0 al(h,x(c),y(c)) mref(9be755c31afd1071) p(25,14) s(56,32) f[] rd(9999:$shape.full) "indicator"
           4b56af4c9e382e91 inst(Icon,canvas(Components/Icons)) at(name(collections_bookmark)) mid(4ea24686d43dd2bb) p(16,4) ext(24,24) mref(7182d427e8678dc3) "icon"
@@ -2062,7 +2063,7 @@ cffe0bc564e7b383 inst("To Read",emb,al(v)) p(528,1117) s(448,997) f[(54147c395bf
           4bf715199b3d52f6 inst(Icon,canvas(Components/Icons),emb) at(name(book)) mid(4ea24686d43dd2bb) mref(6f9e2e018857af13) p(16,4) s(24,24) f[] "icon"
             f39e47578163840f v(nodes[(0,14,0,di),(1,2,0,di),(2,0,2,di),(3,0,18,di),(4,2,20,di),(5,14,20,di),(6,16,18,di),(7,16,2,di),(8,2,2,st),(9,7,2,st),(10,7,10,st),(11,4.5,8.5,st),(12,2,10,st)],edges[(0,0,1,0,0,0,0),(1,1,2,-1.1,0,0,-1.1),(2,2,3,0,0,0,0),(3,3,4,0,1.1,-1.1,0),(4,4,5,0,0,0,0),(5,5,6,1.1,0,0,1.1),(6,6,7,0,0,0,0),(7,0,7,1.1,0,0,-1.1),(8,8,9,0,0,0,0),(9,9,10,0,0,0,0),(10,10,11,0,0,0,0),(11,11,12,0,0,0,0),(12,8,12,0,0,0,0)],regions[(0-7+6-5-4-3-2-1-),(8+9+10+11+12-,hole)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(4,2) s(16,20) "glyph"
               vr(r1) f[(d226659d078dfcbd,tok(color.onSecondaryContainer,#1D192B))]
-        11adad5f4f7f402a t("To Read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(29.71,50) s(hug:46.58,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#625B71))] $typography.labelMedium "label"
+        11adad5f4f7f402a t("To read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(31.4,50) s(hug:43.2,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#625B71))] $typography.labelMedium "label"
       ec59cb9253c8f35a al(v,x(c),y(c),g(4:$space.4)) mref(29a8c173af69d6b1) p(228,0) s(fill,fill) ext(106,80) f[] "Series"
         6b78be6aea8764de al(h,x(c),y(c)) mref(9be755c31afd1071) p(25,14) s(56,32) f[] rd(9999:$shape.full) "indicator"
           fff66c9d0c44f2b0 inst(Icon,canvas(Components/Icons)) at(name(collections_bookmark)) mid(4ea24686d43dd2bb) p(16,4) ext(24,24) mref(7182d427e8678dc3) "icon"
@@ -2318,7 +2319,7 @@ bc18dd1fb742d8ae inst("To Read",emb,al(v)) p(2640,1117) s(448,997) f[(54147c395b
           9aaee9c0239db5b6 inst(Icon,canvas(Components/Icons),emb) at(name(book)) mid(4ea24686d43dd2bb) mref(6f9e2e018857af13) p(16,4) s(24,24) f[] "icon"
             a66bb84589b2eb0a v(nodes[(0,14,0,di),(1,2,0,di),(2,0,2,di),(3,0,18,di),(4,2,20,di),(5,14,20,di),(6,16,18,di),(7,16,2,di),(8,2,2,st),(9,7,2,st),(10,7,10,st),(11,4.5,8.5,st),(12,2,10,st)],edges[(0,0,1,0,0,0,0),(1,1,2,-1.1,0,0,-1.1),(2,2,3,0,0,0,0),(3,3,4,0,1.1,-1.1,0),(4,4,5,0,0,0,0),(5,5,6,1.1,0,0,1.1),(6,6,7,0,0,0,0),(7,0,7,1.1,0,0,-1.1),(8,8,9,0,0,0,0),(9,9,10,0,0,0,0),(10,10,11,0,0,0,0),(11,11,12,0,0,0,0),(12,8,12,0,0,0,0)],regions[(0-7+6-5-4-3-2-1-),(8+9+10+11+12-,hole)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(4,2) s(16,20) "glyph"
               vr(r1) f[(d226659d078dfcbd,tok(color.onSecondaryContainer,#1D192B))]
-        a019881d6b4907f5 t("To Read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(29.71,50) s(hug:46.58,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#625B71))] $typography.labelMedium "label"
+        a019881d6b4907f5 t("To read",Roboto,12,m,align(l),lh(1.3333),ls(0.5px)) mref(bb69c7064f3aa703) p(31.4,50) s(hug:43.2,hug:16) f[(b5a53b5f3c7d4ab3,tok(color.secondary,#625B71))] $typography.labelMedium "label"
       180e5c6aadb3416e al(v,x(c),y(c),g(4:$space.4)) mref(29a8c173af69d6b1) p(228,0) s(fill,fill) ext(106,80) f[] "Series"
         8df88b8f27fba41b al(h,x(c),y(c)) mref(9be755c31afd1071) p(25,14) s(56,32) f[] rd(9999:$shape.full) "indicator"
           61ec6bf97dbf83c1 inst(Icon,canvas(Components/Icons)) at(name(collections_bookmark)) mid(4ea24686d43dd2bb) p(16,4) ext(24,24) mref(7182d427e8678dc3) "icon"

@@ -75,7 +75,7 @@ fi.pomeranssi.bookline
 │   │   ├── TimelineEntry         # Turns books into cards, one for each reading
 │   │   ├── TimelineScreen        # LazyColumn of book cards with covers
 │   │   └── TimelineViewModel     # Groups the cards into sections, exposes TimelineUiState
-│   ├── shelves                   # To Read screen
+│   ├── shelves                   # To read screen
 │   │   ├── ToReadScreen          # LazyColumn of BookCards, or ReorderList when reordering is on
 │   │   ├── ToReadViewModel       # Shows the order that the user has made also while it is being saved
 │   │   └── ReorderList           # Compact rows that the user can drag
@@ -90,7 +90,7 @@ fi.pomeranssi.bookline
 │   ├── detail                    # Book detail screen, and the dialogs for the rating and the dates of a reading
 │   │   ├── EditionPicker         # Loads and filters the editions, owned by the ViewModel of a page
 │   │   └── EditionSheet          # Bottom sheet where the user chooses an edition
-│   ├── add                       # Searches Hardcover and adds a book, opened from To Read and Library
+│   ├── add                       # Searches Hardcover and adds a book, opened from To read and Library
 │   ├── settings                  # Settings screen (language, sign-in, saved books)
 │   │   ├── SettingsScreen        # Compose UI for settings
 │   │   └── SettingsViewModel     # Signs in and out, deletes the saved books
@@ -154,7 +154,7 @@ page of the book before the change ends.
 
 1. **Timeline** — chronological view of books read (main screen)
 2. **Series** — browse the main series of the books with fan-style cover cards
-3. **To Read** — books with the status Want to read, in the user's order
+3. **To read** — books with the status Want to read, in the user's order
 4. **Library** — all books with search (title/author), and filters by list and reading status
 5. **Book detail** — cover, metadata, rating, readings, description; editing and removing the book;
    choosing the edition; series names link to series detail

@@ -14,7 +14,7 @@ Bookline is an unofficial app. It is not affiliated with, endorsed by, or sponso
 - **Reading Timeline** — your books by the year and month when you read them. A book that you have
   read many times appears once for each reading. The books that you are reading now or have paused
   come first. You can collapse one section or all of them.
-- **To Read** — the books that you want to read, in your own order. Turn on reordering in the top
+- **To read** — the books that you want to read, in your own order. Turn on reordering in the top
   bar and drag the books. New books come first. Bookline saves the order in a private list in
   Hardcover.
 - **Series** — the main series of your books as cards with a fan of covers. Filter them by name, and
@@ -22,7 +22,7 @@ Bookline is an unofficial app. It is not affiliated with, endorsed by, or sponso
 - **Library** — all your books. Search by title or author, and filter by reading status or by your
   Hardcover lists.
 - **Add a Book** — search Hardcover by title, author or ISBN, and add a book to the ones that you
-  want to read. Tap the plus sign in To Read or Library. Tap a result to see its details first. A
+  want to read. Tap the plus sign in To read or Library. Tap a result to see its details first. A
   result also shows the translated title that you searched for. On the details page, you can choose
   the edition before you add the book.
 - **Did Not Finish** — books that you gave up have a gray cover and muted colors, so that they stand
@@ -61,9 +61,9 @@ Bookline is an unofficial app. It is not affiliated with, endorsed by, or sponso
 
 ## 📸 Screenshots
 
-| Timeline                              | To Read                             | Series                                |
+| Timeline                              | To read                             | Series                                |
 | ------------------------------------- | ----------------------------------- | ------------------------------------- |
-| ![Timeline](screenshots/timeline.png) | ![To Read](screenshots/to_read.png) | ![Series](screenshots/series_all.png) |
+| ![Timeline](screenshots/timeline.png) | ![To read](screenshots/to_read.png) | ![Series](screenshots/series_all.png) |
 
 | Series Detail                                   | Library                             | Book Detail                                  |
 | ----------------------------------------------- | ----------------------------------- | -------------------------------------------- |
@@ -145,7 +145,7 @@ bookline/
 │       │   │   ├── components/      # Shared composables (BookCard, SearchField, etc.)
 │       │   │   ├── navigation/      # App scaffold, routes, bottom nav
 │       │   │   ├── timeline/        # Timeline screen + ViewModel
-│       │   │   ├── shelves/         # To Read screen + ViewModel
+│       │   │   ├── shelves/         # To read screen + ViewModel
 │       │   │   ├── series/          # Series list & detail screens + ViewModels
 │       │   │   ├── library/         # Library screen + ViewModel
 │       │   │   ├── add/             # Add a book screen + ViewModel
