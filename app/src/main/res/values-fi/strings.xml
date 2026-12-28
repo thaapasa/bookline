@@ -101,6 +101,7 @@
 
     <!-- Order of the to-read list -->
     <string name="action_reorder">Muuta järjestystä</string>
+    <string name="reorder_hint">Siirrä kirjaa vetämällä sitä kahvasta.</string>
     <string name="action_done">Valmis</string>
     <string name="action_move_up">Siirrä ylös</string>
     <string name="action_move_down">Siirrä alas</string>

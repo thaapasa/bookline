@@ -24,7 +24,7 @@ canvas:
       b34c70a8a7073cf2 inst(Icon,canvas(Components/Icons),emb) at(name(arrow_back)) mid(4ea24686d43dd2bb) mref(8a2a777fcd06aaca) p(12,12) s(24,24) f[] "icon"
         b4fc8ddf2c36b218 v(nodes[(0,16,7,st),(1,3.83,7,st),(2,9.42,1.4100000000000001,st),(3,8,0,st),(4,0,8,st),(5,8,16,st),(6,9.41,14.59,st),(7,3.83,9,st),(8,16,9,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,0,0,0,0),(8,0,8,0,0,0,0)],regions[(0-8+7-6-5-4-3-2-1-)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(4,4) s(16,16) "glyph"
           vr(r1) f[(9f2a73121682f2de,tok(color.onSurface,#1D1B20))]
-    9e190895f02b885a t("Book Details",Roboto,22,r,align(l),lh(1.2727),ls(0px),clamp(1)) mref(951013e17732a292) p(56,18) s(fill,hug:28.01) ext(388,) f[(942c4aa7512e4f65,tok(color.onSurface,#1D1B20))] $typography.titleLarge "title"
+    9e190895f02b885a t("Book details",Roboto,22,r,align(l),lh(1.2727),ls(0px),clamp(1)) mref(951013e17732a292) p(56,18) s(fill,hug:28.01) ext(388,) f[(942c4aa7512e4f65,tok(color.onSurface,#1D1B20))] $typography.titleLarge "title"
   21fcb6e5008f8f07 al(v) p(0,114) s(fill,fill) ext(448,883) f[] clip "content"
     f2c87acfd9a80605 al(v,g(16:$space.16),pad(16:$space.16)) p(0,0) s(fill,hug:639) ext(448,) f[] "list"
       867b0d5e20128ac7 inst(BookHeader,canvas(Components/Screen parts),emb,al(h,g(16:$space.16))) at(page(catalogBook)) ov[layoutBehavior] mid(a827829efe95324f) p(16,16) s(fill,hug:180) ext(416,) f[] "BookHeader"
@@ -116,7 +116,7 @@ canvas:
       45a52b14e13545f1 inst(Icon,canvas(Components/Icons),emb) at(name(arrow_back)) mid(4ea24686d43dd2bb) mref(8a2a777fcd06aaca) p(12,12) s(24,24) f[] "icon"
         d7e67220367d9ed0 v(nodes[(0,16,7,st),(1,3.83,7,st),(2,9.42,1.4100000000000001,st),(3,8,0,st),(4,0,8,st),(5,8,16,st),(6,9.41,14.59,st),(7,3.83,9,st),(8,16,9,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,0,0,0,0),(8,0,8,0,0,0,0)],regions[(0-8+7-6-5-4-3-2-1-)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(4,4) s(16,16) "glyph"
           vr(r1) f[(9f2a73121682f2de,tok(color.onSurface,#E6E0E9))]
-    c9febee721265a01 t("Book Details",Roboto,22,r,align(l),lh(1.2727),ls(0px),clamp(1)) mref(951013e17732a292) p(56,18) s(fill,hug:28.01) ext(388,) f[(942c4aa7512e4f65,tok(color.onSurface,#E6E0E9))] $typography.titleLarge "title"
+    c9febee721265a01 t("Book details",Roboto,22,r,align(l),lh(1.2727),ls(0px),clamp(1)) mref(951013e17732a292) p(56,18) s(fill,hug:28.01) ext(388,) f[(942c4aa7512e4f65,tok(color.onSurface,#E6E0E9))] $typography.titleLarge "title"
   c28144b8a3d792a6 al(v) mref(21fcb6e5008f8f07) p(0,114) s(fill,fill) ext(448,883) f[] clip "content"
     883efbac55b76ab3 al(v,g(16:$space.16),pad(16:$space.16)) mref(f2c87acfd9a80605) p(0,0) s(fill,hug:639) ext(448,) f[] "list"
       d7fb8f656f608841 inst(BookHeader,canvas(Components/Screen parts),emb,al(h,g(16:$space.16))) at(page(catalogBook)) ov[layoutBehavior] mid(a827829efe95324f) mref(867b0d5e20128ac7) p(16,16) s(fill,hug:180) ext(416,) f[] "BookHeader"
@@ -230,7 +230,7 @@ canvas:
       ccc80a65fd49d43d inst(Icon,canvas(Components/Icons),emb) at(name(arrow_back)) mid(4ea24686d43dd2bb) mref(8a2a777fcd06aaca) p(12,12) s(24,24) f[] "icon"
         e0423c2696f0a3ec v(nodes[(0,16,7,st),(1,3.83,7,st),(2,9.42,1.4100000000000001,st),(3,8,0,st),(4,0,8,st),(5,8,16,st),(6,9.41,14.59,st),(7,3.83,9,st),(8,16,9,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,0,0,0,0),(8,0,8,0,0,0,0)],regions[(0-8+7-6-5-4-3-2-1-)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(4,4) s(16,16) "glyph"
           vr(r1) f[(9f2a73121682f2de,tok(color.onSurface,#1D1B20))]
-    2e965226e1583040 t("Book Details",Roboto,22,r,align(l),lh(1.2727),ls(0px),clamp(1)) mref(951013e17732a292) p(56,18) s(fill,hug:28.01) ext(324,) f[(942c4aa7512e4f65,tok(color.onSurface,#1D1B20))] $typography.titleLarge "title"
+    2e965226e1583040 t("Book details",Roboto,22,r,align(l),lh(1.2727),ls(0px),clamp(1)) mref(951013e17732a292) p(56,18) s(fill,hug:28.01) ext(324,) f[(942c4aa7512e4f65,tok(color.onSurface,#1D1B20))] $typography.titleLarge "title"
   e5d5b4d665703e07 al(v) mref(21fcb6e5008f8f07) p(0,96) s(fill,fill) ext(384,736) f[] clip "content"
     4427689b7d3d0eab al(v,g(16:$space.16),pad(16:$space.16)) mref(f2c87acfd9a80605) p(0,0) s(fill,hug:659) ext(384,) f[] "list"
       8c69901a99490bce inst(BookHeader,canvas(Components/Screen parts),emb,al(h,g(16:$space.16))) at(page(catalogBook)) ov[layoutBehavior] mid(a827829efe95324f) mref(867b0d5e20128ac7) p(16,16) s(fill,hug:180) ext(352,) f[] "BookHeader"
@@ -252,7 +252,22 @@ canvas:
         159a3bb69b055c7f al(v,g(6:$space.6),pad(16:$space.16,0:$space.0,0:$space.0,0:$space.0)) mref(ace780f37b3c0ed7) p(0,1) s(fill,hug:88) ext(352,) f[] "body"
           541bb8649a2a325d inst(AverageRatingRow,canvas(Components/Screen parts),emb,al(h,y(c))) ov[layoutBehavior] mid(b545cbde005d16aa) mref(13ee58920dd058a0) p(0,16) s(fill,hug:20) ext(352,) f[] "AverageRatingRow"
             542a8447febc3659 t("Average rating",Roboto,14,r,align(l),lh(1.4286),ls(0.2001px)) mref(c5b1e526ca535d8b) p(0,0) s(120,hug:20) f[(d51aaa9bfde15a86,tok(color.onSurfaceVariant,#49454F))] $typography.bodyMedium "label"
-            5024dde552fe2107 inst(RatingStars,canvas(Components/Components)) at(rating(4.5),use(average)) mid(183a8af4fc172d65) p(120,3) ext(70,14) mref(4990b8db03871935) "RatingStars"
+            5024dde552fe2107 inst(RatingStars,canvas(Components/Components),emb,al(h,y(c))) at(rating(4.5),use(average)) mid(183a8af4fc172d65) mref(4990b8db03871935) p(120,3) s(hug:70,14) f[] "RatingStars"
+              42bf50ca18f0d6bc inst(Icon,canvas(Components/Icons),emb) at(name(star)) ov[size] mid(4ea24686d43dd2bb) mref(f83c91cfc409a2b5) p(0,0) s(14,14) f[] "star 1"
+                14e9d8ebe8e07dcf v(nodes[(0,5.83,8.9,st),(1,9.44,11.08,st),(2,8.48,6.98,st),(3,11.66,4.22,st),(4,7.470000000000001,3.8600000000000003,st),(5,5.83,0,st),(6,4.19,3.8600000000000003,st),(7,0,4.22,st),(8,3.1799999999999997,6.98,st),(9,2.23,11.08,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,0,0,0,0),(8,8,9,0,0,0,0),(9,0,9,0,0,0,0)],regions[(0-9+8-7-6-5-4-3-2-1-)]) mref(09019cae5be8407e) p(1.17,1.17) s(11.66,11.08) "glyph"
+                  vr(r1) f[(0b6ee133624c8b82,tok(color.onSurfaceVariant,#49454F))]
+              61d5d9eef377af32 inst(Icon,canvas(Components/Icons),emb) at(name(star)) ov[size] mid(4ea24686d43dd2bb) mref(9d0f1377c1bbde7a) p(14,0) s(14,14) f[] "star 2"
+                af10f69dbeb49846 v(nodes[(0,5.83,8.9,st),(1,9.44,11.08,st),(2,8.48,6.98,st),(3,11.66,4.22,st),(4,7.470000000000001,3.8600000000000003,st),(5,5.83,0,st),(6,4.19,3.8600000000000003,st),(7,0,4.22,st),(8,3.1799999999999997,6.98,st),(9,2.23,11.08,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,0,0,0,0),(8,8,9,0,0,0,0),(9,0,9,0,0,0,0)],regions[(0-9+8-7-6-5-4-3-2-1-)]) mref(09019cae5be8407e) p(1.17,1.17) s(11.66,11.08) "glyph"
+                  vr(r1) f[(0b6ee133624c8b82,tok(color.onSurfaceVariant,#49454F))]
+              e29382cc12997953 inst(Icon,canvas(Components/Icons),emb) at(name(star)) ov[size] mid(4ea24686d43dd2bb) mref(e1eac02c6c5549aa) p(28,0) s(14,14) f[] "star 3"
+                77d6817527a25535 v(nodes[(0,5.83,8.9,st),(1,9.44,11.08,st),(2,8.48,6.98,st),(3,11.66,4.22,st),(4,7.470000000000001,3.8600000000000003,st),(5,5.83,0,st),(6,4.19,3.8600000000000003,st),(7,0,4.22,st),(8,3.1799999999999997,6.98,st),(9,2.23,11.08,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,0,0,0,0),(8,8,9,0,0,0,0),(9,0,9,0,0,0,0)],regions[(0-9+8-7-6-5-4-3-2-1-)]) mref(09019cae5be8407e) p(1.17,1.17) s(11.66,11.08) "glyph"
+                  vr(r1) f[(0b6ee133624c8b82,tok(color.onSurfaceVariant,#49454F))]
+              4277b02439dd4d93 inst(Icon,canvas(Components/Icons),emb) at(name(star)) ov[size] mid(4ea24686d43dd2bb) mref(4e9fc3ac42f48398) p(42,0) s(14,14) f[] "star 4"
+                b1b579e2b7bd5bb6 v(nodes[(0,5.83,8.9,st),(1,9.44,11.08,st),(2,8.48,6.98,st),(3,11.66,4.22,st),(4,7.470000000000001,3.8600000000000003,st),(5,5.83,0,st),(6,4.19,3.8600000000000003,st),(7,0,4.22,st),(8,3.1799999999999997,6.98,st),(9,2.23,11.08,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,0,0,0,0),(8,8,9,0,0,0,0),(9,0,9,0,0,0,0)],regions[(0-9+8-7-6-5-4-3-2-1-)]) mref(09019cae5be8407e) p(1.17,1.17) s(11.66,11.08) "glyph"
+                  vr(r1) f[(0b6ee133624c8b82,tok(color.onSurfaceVariant,#49454F))]
+              c9e8104affd8fb28 inst(Icon,canvas(Components/Icons),emb) at(name(star_half)) ov[size] mid(4ea24686d43dd2bb) mref(df8b6651cf70a4ac) p(56,0) s(14,14) f[] "star 5"
+                80b5202aa713fde8 v(nodes[(0,11.66,4.22,st),(1,7.470000000000001,3.8600000000000003,st),(2,5.83,0,st),(3,4.19,3.8600000000000003,st),(4,0,4.22,st),(5,3.1799999999999997,6.98,st),(6,2.23,11.08,st),(7,5.83,8.9,st),(8,9.44,11.08,st),(9,8.48,6.98,st),(10,5.83,7.8100000000000005,st),(11,5.83,2.39,st),(12,6.83,4.75,st),(13,9.38,4.97,st),(14,7.449999999999999,6.65,st),(15,8.03,9.14,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,0,0,0,0),(8,8,9,0,0,0,0),(9,0,9,0,0,0,0),(10,10,11,0,0,0,0),(11,11,12,0,0,0,0),(12,12,13,0,0,0,0),(13,13,14,0,0,0,0),(14,14,15,0,0,0,0),(15,10,15,0,0,0,0)],regions[(0-9+8-7-6-5-4-3-2-1-),(10+11+12+13+14+15-,hole)]) mref(09019cae5be8407e) p(1.17,1.17) s(11.66,11.08) "glyph"
+                  vr(r1) f[(93969614e59cf8a2,tok(color.onSurfaceVariant,#49454F))]
             6abaf4b97963722b al(h,pad(0:$space.0,0:$space.0,0:$space.0,4:$space.4)) mref(49b74599aac00838) p(190,2) s(hug:28.98,hug:16) f[] "value area"
               cff03651d71c63b0 t("4.32",Roboto,12,r,align(l),lh(1.3333),ls(0.4px)) mref(a8a946fe52516ac6) p(4,0) s(hug:24.98,hug:16) f[(56b1bd2b6c7765df,tok(color.onSurfaceVariant,#49454F))] $typography.bodySmall "value"
           157d27d71cc5f251 inst(MetaRow,canvas(Components/Screen parts),emb,al(h)) ov[isVisible,layoutBehavior] mid(5a5fa17ff36b5580) mref(a6084f2ff689b2dc) p(0,0) s(fill,hug:20) ext(416,) f[] hidden "row ISBN"
@@ -305,7 +320,7 @@ canvas:
       5aa1337b15a353e2 r mref(89c4cf2b23eaeb92) p(0,0) s(82.29,4) f[(1ff56cd53c7a4286,tok(color.secondaryContainer,#E8DEF8))] rd(9999:$shape.full) pin(scale,t) "track start"
       f71ebaa0863da4fe r mref(c0bc5e9e409e4355) p(85.71,0) s(157.71,4) f[(25a84576079820f3,tok(color.primary,#6650A4))] rd(9999:$shape.full) pin(scale,t) "bar"
       50d64798327febdc r mref(d7e44eb7ac585f84) p(246.86,0) s(137.14,4) f[(594a3a1af3735d79,tok(color.secondaryContainer,#E8DEF8))] rd(9999:$shape.full) pin(scale,t) "track end"
-  ed774b78cf8e920c inst(GestureBar,canvas(Components/Primitives),emb,al(h,x(c),y(c))) ov[layoutBehavior] mid(7260ff44671b114e) mref(a70465d04085945d) p(0,808) s(384,24) f[] abs pin(lr,b) "GestureBar"
+  ed774b78cf8e920c inst(GestureBar,canvas(Components/Primitives),emb,al(h,x(c),y(c))) ov[layoutBehavior,size] mid(7260ff44671b114e) mref(a70465d04085945d,vectorPath) p(0,808) s(384,24) f[] abs pin(lr,b) "GestureBar"
     8aeb5a5162c91504 r mref(c48d1c0022bc22d6) p(138,10) s(108,4) f[(49e29c7f2d1ef90b,tok(color.onSurface,#1D1B20))] rd(9999:$shape.full) "handle"
 d25e16f1ca3c2ec9 inst("Catalog Book",emb,al(v)) ov[fills,designSystem,size] ds(, theme(dark)) p(1520,0) s(384,832) f[(773af2b5e914c3f6,tok(color.surface,#141218))] clip "Catalog Book · Galaxy A15 dark"
   9cf50ff690770729 inst(StatusBar,canvas(Components/Primitives),emb,al(h,x(sb),y(c),pad(0:$space.0,24:$space.24,0:$space.0,28:$space.28))) at(device(galaxyA15)) ov[layoutBehavior,size] mid(4c103ed47c2eeeba) mref(f50e26d7f718ee29,vectorPath) p(0,0) s(fill,32) ext(384,) f[] "StatusBar"
@@ -328,7 +343,7 @@ d25e16f1ca3c2ec9 inst("Catalog Book",emb,al(v)) ov[fills,designSystem,size] ds(,
       bec6e0d072defc59 inst(Icon,canvas(Components/Icons),emb) at(name(arrow_back)) mid(4ea24686d43dd2bb) mref(8a2a777fcd06aaca) p(12,12) s(24,24) f[] "icon"
         42636ad08cb4b092 v(nodes[(0,16,7,st),(1,3.83,7,st),(2,9.42,1.4100000000000001,st),(3,8,0,st),(4,0,8,st),(5,8,16,st),(6,9.41,14.59,st),(7,3.83,9,st),(8,16,9,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,0,0,0,0),(8,0,8,0,0,0,0)],regions[(0-8+7-6-5-4-3-2-1-)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(4,4) s(16,16) "glyph"
           vr(r1) f[(9f2a73121682f2de,tok(color.onSurface,#E6E0E9))]
-    1c142e50ddc2b850 t("Book Details",Roboto,22,r,align(l),lh(1.2727),ls(0px),clamp(1)) mref(951013e17732a292) p(56,18) s(fill,hug:28.01) ext(324,) f[(942c4aa7512e4f65,tok(color.onSurface,#E6E0E9))] $typography.titleLarge "title"
+    1c142e50ddc2b850 t("Book details",Roboto,22,r,align(l),lh(1.2727),ls(0px),clamp(1)) mref(951013e17732a292) p(56,18) s(fill,hug:28.01) ext(324,) f[(942c4aa7512e4f65,tok(color.onSurface,#E6E0E9))] $typography.titleLarge "title"
   6eb335a6484ac1f4 al(v) mref(21fcb6e5008f8f07) p(0,96) s(fill,fill) ext(384,736) f[] clip "content"
     11e9aac87291a875 al(v,g(16:$space.16),pad(16:$space.16)) mref(f2c87acfd9a80605) p(0,0) s(fill,hug:659) ext(384,) f[] "list"
       932f556ae21cf9e6 inst(BookHeader,canvas(Components/Screen parts),emb,al(h,g(16:$space.16))) at(page(catalogBook)) ov[layoutBehavior] mid(a827829efe95324f) mref(867b0d5e20128ac7) p(16,16) s(fill,hug:180) ext(352,) f[] "BookHeader"
@@ -419,7 +434,7 @@ d25e16f1ca3c2ec9 inst("Catalog Book",emb,al(v)) ov[fills,designSystem,size] ds(,
       750f1da288d9241d r mref(89c4cf2b23eaeb92) p(0,0) s(82.29,4) f[(1ff56cd53c7a4286,tok(color.secondaryContainer,#4A4458))] rd(9999:$shape.full) pin(scale,t) "track start"
       729a60f9ba9fa974 r mref(c0bc5e9e409e4355) p(85.71,0) s(157.71,4) f[(25a84576079820f3,tok(color.primary,#D0BCFF))] rd(9999:$shape.full) pin(scale,t) "bar"
       3a01a47b1a588366 r mref(d7e44eb7ac585f84) p(246.86,0) s(137.14,4) f[(594a3a1af3735d79,tok(color.secondaryContainer,#4A4458))] rd(9999:$shape.full) pin(scale,t) "track end"
-  0617268ccc63498e inst(GestureBar,canvas(Components/Primitives),emb,al(h,x(c),y(c))) ov[layoutBehavior] mid(7260ff44671b114e) mref(a70465d04085945d) p(0,808) s(384,24) f[] abs pin(lr,b) "GestureBar"
+  0617268ccc63498e inst(GestureBar,canvas(Components/Primitives),emb,al(h,x(c),y(c))) ov[layoutBehavior,size] mid(7260ff44671b114e) mref(a70465d04085945d,vectorPath) p(0,808) s(384,24) f[] abs pin(lr,b) "GestureBar"
     22d1ab3542277fc1 r mref(c48d1c0022bc22d6) p(138,10) s(108,4) f[(49e29c7f2d1ef90b,tok(color.onSurface,#E6E0E9))] rd(9999:$shape.full) "handle"
 61def3a4cbeba742 inst("Catalog Book",emb,al(v)) p(0,1117) s(448,997) f[(773af2b5e914c3f6,tok(color.surface,#FEF7FF))] clip "Catalog Book · adding"
   9d413954cebab779 inst(StatusBar,canvas(Components/Primitives),emb,al(h,x(sb),y(c),pad(0:$space.0,24:$space.24,0:$space.0,28:$space.28))) at(device(pixel8Pro)) ov[layoutBehavior] mid(4c103ed47c2eeeba) mref(f50e26d7f718ee29) p(0,0) s(fill,50) ext(448,) f[] "StatusBar"
@@ -442,7 +457,7 @@ d25e16f1ca3c2ec9 inst("Catalog Book",emb,al(v)) ov[fills,designSystem,size] ds(,
       82f5cbd13887a864 inst(Icon,canvas(Components/Icons),emb) at(name(arrow_back)) mid(4ea24686d43dd2bb) mref(8a2a777fcd06aaca) p(12,12) s(24,24) f[] "icon"
         7dcf944227c0e923 v(nodes[(0,16,7,st),(1,3.83,7,st),(2,9.42,1.4100000000000001,st),(3,8,0,st),(4,0,8,st),(5,8,16,st),(6,9.41,14.59,st),(7,3.83,9,st),(8,16,9,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,0,0,0,0),(8,0,8,0,0,0,0)],regions[(0-8+7-6-5-4-3-2-1-)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(4,4) s(16,16) "glyph"
           vr(r1) f[(9f2a73121682f2de,tok(color.onSurface,#1D1B20))]
-    a3f2bcfa840d27f1 t("Book Details",Roboto,22,r,align(l),lh(1.2727),ls(0px),clamp(1)) mref(951013e17732a292) p(56,18) s(fill,hug:28.01) ext(388,) f[(942c4aa7512e4f65,tok(color.onSurface,#1D1B20))] $typography.titleLarge "title"
+    a3f2bcfa840d27f1 t("Book details",Roboto,22,r,align(l),lh(1.2727),ls(0px),clamp(1)) mref(951013e17732a292) p(56,18) s(fill,hug:28.01) ext(388,) f[(942c4aa7512e4f65,tok(color.onSurface,#1D1B20))] $typography.titleLarge "title"
   8d2f09f59d925277 al(v) mref(21fcb6e5008f8f07) p(0,114) s(fill,fill) ext(448,883) f[] clip "content"
     c39344122d1898e0 al(v,g(16:$space.16),pad(16:$space.16)) mref(f2c87acfd9a80605) p(0,0) s(fill,hug:639) ext(448,) f[] "list"
       1344d4c4ed8ddfef inst(BookHeader,canvas(Components/Screen parts),emb,al(h,g(16:$space.16))) at(page(catalogBook)) ov[layoutBehavior] mid(a827829efe95324f) mref(867b0d5e20128ac7) p(16,16) s(fill,hug:180) ext(416,) f[] "BookHeader"
@@ -457,7 +472,7 @@ d25e16f1ca3c2ec9 inst("Catalog Book",emb,al(v)) ov[fills,designSystem,size] ds(,
             44f07c7c6f0f1b45 inst(Button,canvas(Components/Primitives),emb,al(h,x(c),y(c),g(8:$space.8),pad(0:$space.0,24:$space.24,0:$space.0,24:$space.24))) at(icon(on),enabled(off)) mid(3d654bd3fa0c64e6) mref(184127a59fc76aff) p(0,16) s(hug:159.1,40) f[(5d3998dd4fe5cb64,solid(tok(color.onSurface,#1D1B20),o(0.1:$opacity.disabledContainer)))] rd(9999:$shape.full) "add to library"
               349fc114b0100b4f inst(Icon,canvas(Components/Icons),emb) at(name(add)) ov[size,opacity] mid(4ea24686d43dd2bb) mref(3693d7bf22fcd1ad) p(24,11) s(18,18) f[] o(0.38:$opacity.disabled) "icon"
                 8cdab001d5b5e971 v(nodes[(0,10.5,6,st),(1,6,6,st),(2,6,10.5,st),(3,4.5,10.5,st),(4,4.5,6,st),(5,0,6,st),(6,0,4.5,st),(7,4.5,4.5,st),(8,4.5,0,st),(9,6,0,st),(10,6,4.5,st),(11,10.5,4.5,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,0,0,0,0),(8,8,9,0,0,0,0),(9,9,10,0,0,0,0),(10,10,11,0,0,0,0),(11,0,11,0,0,0,0)],regions[(0+1+2+3+4+5+6+7+8+9+10+11-)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(3.75,3.75) s(10.5,10.5) "glyph"
-                  vr(r1) f[(dc03b25a0a6f0e83,tok(color.onSurface,#1D1B20))]
+                  vr(r1) f[(dc03b25a0a6f0e83,tok(color.onPrimary,#FFFFFF))]
               53f9d3f16f37fa20 t("Add to library",Roboto,14,m,align(l),lh(1.4286),ls(0.1px)) mref(fa70678b9af4555a) ov[textData] carry[textData] p(50,10) s(hug:85.1,hug:20) f[(b860bcf478255936,tok(color.onSurface,#1D1B20))] o(0.38:$opacity.disabled) $typography.labelLarge "label"
       3975291d2e31991c al(v,g(0:$space.0)) mref(6b896392839b9d99) p(16,212) s(fill,hug:137) ext(416,) f[] "meta"
         a8928e973c1a233f inst(HorizontalDivider,canvas(Components/Primitives),emb) ov[layoutBehavior] mid(86b32ee5d6d0ce95) mref(833b56aaa587eb8d) p(0,0) s(fill,1) ext(416,) f[(9ad89763d9a65cdc,tok(color.outlineVariant,#CAC4D0))] "HorizontalDivider"
@@ -534,7 +549,7 @@ d25e16f1ca3c2ec9 inst("Catalog Book",emb,al(v)) ov[fills,designSystem,size] ds(,
       a31a043cf58dc74f inst(Icon,canvas(Components/Icons),emb) at(name(arrow_back)) mid(4ea24686d43dd2bb) mref(8a2a777fcd06aaca) p(12,12) s(24,24) f[] "icon"
         cc08e9bc596ea0ec v(nodes[(0,16,7,st),(1,3.83,7,st),(2,9.42,1.4100000000000001,st),(3,8,0,st),(4,0,8,st),(5,8,16,st),(6,9.41,14.59,st),(7,3.83,9,st),(8,16,9,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,0,0,0,0),(8,0,8,0,0,0,0)],regions[(0-8+7-6-5-4-3-2-1-)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(4,4) s(16,16) "glyph"
           vr(r1) f[(9f2a73121682f2de,tok(color.onSurface,#1D1B20))]
-    1a732b8660416da6 t("Book Details",Roboto,22,r,align(l),lh(1.2727),ls(0px),clamp(1)) mref(951013e17732a292) p(56,18) s(fill,hug:28.01) ext(388,) f[(942c4aa7512e4f65,tok(color.onSurface,#1D1B20))] $typography.titleLarge "title"
+    1a732b8660416da6 t("Book details",Roboto,22,r,align(l),lh(1.2727),ls(0px),clamp(1)) mref(951013e17732a292) p(56,18) s(fill,hug:28.01) ext(388,) f[(942c4aa7512e4f65,tok(color.onSurface,#1D1B20))] $typography.titleLarge "title"
   c79a81bcbf67e7ac al(v) mref(21fcb6e5008f8f07) p(0,114) s(fill,fill) ext(448,883) f[] clip "content"
     5e3ed56700ed212a al(v,g(16:$space.16),pad(16:$space.16)) mref(f2c87acfd9a80605) ov[isVisible] p(0,0) s(fill,hug:639) ext(448,) f[] hidden "list"
       6785df4419dd0b87 inst(BookHeader,canvas(Components/Screen parts),emb,al(h,g(16:$space.16))) at(page(catalogBook)) ov[layoutBehavior] mid(a827829efe95324f) mref(867b0d5e20128ac7) p(16,16) s(fill,hug:180) ext(416,) f[] "BookHeader"
@@ -626,7 +641,7 @@ d25e16f1ca3c2ec9 inst("Catalog Book",emb,al(v)) ov[fills,designSystem,size] ds(,
       c6c5bf84a9c40f5d inst(Icon,canvas(Components/Icons),emb) at(name(arrow_back)) mid(4ea24686d43dd2bb) mref(8a2a777fcd06aaca) p(12,12) s(24,24) f[] "icon"
         495e5f71a2827f04 v(nodes[(0,16,7,st),(1,3.83,7,st),(2,9.42,1.4100000000000001,st),(3,8,0,st),(4,0,8,st),(5,8,16,st),(6,9.41,14.59,st),(7,3.83,9,st),(8,16,9,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,0,0,0,0),(8,0,8,0,0,0,0)],regions[(0-8+7-6-5-4-3-2-1-)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(4,4) s(16,16) "glyph"
           vr(r1) f[(9f2a73121682f2de,tok(color.onSurface,#1D1B20))]
-    5a6e677775d09ee6 t("Book Details",Roboto,22,r,align(l),lh(1.2727),ls(0px),clamp(1)) mref(951013e17732a292) p(56,18) s(fill,hug:28.01) ext(388,) f[(942c4aa7512e4f65,tok(color.onSurface,#1D1B20))] $typography.titleLarge "title"
+    5a6e677775d09ee6 t("Book details",Roboto,22,r,align(l),lh(1.2727),ls(0px),clamp(1)) mref(951013e17732a292) p(56,18) s(fill,hug:28.01) ext(388,) f[(942c4aa7512e4f65,tok(color.onSurface,#1D1B20))] $typography.titleLarge "title"
   cc7b778fb75e2199 al(v) mref(21fcb6e5008f8f07) p(0,114) s(fill,fill) ext(448,883) f[] clip "content"
     c0b15a4f4968af3c al(v,g(16:$space.16),pad(16:$space.16)) mref(f2c87acfd9a80605) ov[isVisible] p(0,0) s(fill,hug:639) ext(448,) f[] hidden "list"
       49e590f4d61cfc0c inst(BookHeader,canvas(Components/Screen parts),emb,al(h,g(16:$space.16))) at(page(catalogBook)) ov[layoutBehavior] mid(a827829efe95324f) mref(867b0d5e20128ac7) p(16,16) s(fill,hug:180) ext(416,) f[] "BookHeader"
@@ -718,7 +733,7 @@ a43bfa413b7f33af inst("Catalog Book",emb,al(v)) p(1584,1117) s(448,997) f[(773af
       c6c474a075bfe169 inst(Icon,canvas(Components/Icons),emb) at(name(arrow_back)) mid(4ea24686d43dd2bb) mref(8a2a777fcd06aaca) p(12,12) s(24,24) f[] "icon"
         ab9aff0f3ffac191 v(nodes[(0,16,7,st),(1,3.83,7,st),(2,9.42,1.4100000000000001,st),(3,8,0,st),(4,0,8,st),(5,8,16,st),(6,9.41,14.59,st),(7,3.83,9,st),(8,16,9,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,0,0,0,0),(8,0,8,0,0,0,0)],regions[(0-8+7-6-5-4-3-2-1-)]) mref(09019cae5be8407e) ov[fills] carry[fills] p(4,4) s(16,16) "glyph"
           vr(r1) f[(9f2a73121682f2de,tok(color.onSurface,#1D1B20))]
-    cb807731a9a41ca4 t("Book Details",Roboto,22,r,align(l),lh(1.2727),ls(0px),clamp(1)) mref(951013e17732a292) p(56,18) s(fill,hug:28.01) ext(388,) f[(942c4aa7512e4f65,tok(color.onSurface,#1D1B20))] $typography.titleLarge "title"
+    cb807731a9a41ca4 t("Book details",Roboto,22,r,align(l),lh(1.2727),ls(0px),clamp(1)) mref(951013e17732a292) p(56,18) s(fill,hug:28.01) ext(388,) f[(942c4aa7512e4f65,tok(color.onSurface,#1D1B20))] $typography.titleLarge "title"
   25a714a91d000e3d al(v) mref(21fcb6e5008f8f07) p(0,114) s(fill,fill) ext(448,883) f[] clip "content"
     76cae4fd9d5fa556 al(v,g(16:$space.16),pad(16:$space.16)) mref(f2c87acfd9a80605) p(0,0) s(fill,hug:665) ext(448,) f[] "list"
       8d31f1bce62438e0 inst(BookHeader,canvas(Components/Screen parts),emb,al(h,g(16:$space.16))) at(page(catalogBook)) ov[layoutBehavior] mid(a827829efe95324f) mref(867b0d5e20128ac7) p(16,16) s(fill,hug:180) ext(416,) f[] "BookHeader"

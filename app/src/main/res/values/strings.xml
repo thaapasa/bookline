@@ -101,6 +101,7 @@
 
     <!-- Order of the to-read list -->
     <string name="action_reorder">Change the order</string>
+    <string name="reorder_hint">Drag a book by its handle to move it.</string>
     <string name="action_done">Done</string>
     <string name="action_move_up">Move up</string>
     <string name="action_move_down">Move down</string>
@@ -113,7 +114,7 @@
     <string name="cover_from_series">Cover from %1$s</string>
 
     <!-- Book detail -->
-    <string name="book_details_title">Book Details</string>
+    <string name="book_details_title">Book details</string>
     <string name="readings_title">Readings</string>
     <string name="reading_period">%1$s – %2$s</string>
     <string name="reading_started">Started %1$s</string>
