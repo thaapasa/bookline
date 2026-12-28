@@ -13,8 +13,8 @@ Hardcover user on that user's own Android device. It has no server and no user a
 ## Languages
 
 - [x] The app is available in English and Finnish. In Finnish, the app's name is Lukujana.
-- [x] All text in the app is translated, except the technical reason of a failed sync, which is in
-      English.
+- [x] All text in the app is translated, except the technical reason of a failed sync, change or
+      search, which is in English.
 - [x] Dates, month names and counts follow the language of the app.
 
 User can change the language in [Settings](settings.md#language).
