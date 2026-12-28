@@ -1,0 +1,32 @@
+Bookline: Reading Timeline
+---
+Your reading journey as a beautiful timeline, synced with Hardcover.
+---
+Bookline turns your Hardcover library into a beautiful, visually rich timeline of your reading journey. See every book you've read, laid out by year and month, with your to-read list and series neatly organized alongside.
+
+FEATURES
+
+• Reading timeline: your books grouped by year and month, with the ones you're reading now on top. Books you've read more than once appear once for each reading.
+• To read: the books you want to read, in your own order. Drag a book to move it.
+• Series: browse your series as cards with fanned covers, and see your books in reading order.
+• Library: search all your books by title or author, and filter by reading status or by your Hardcover lists.
+• Edit your books: change the status, rating with half stars, and reading dates. Your changes are saved to Hardcover.
+• Add books: search Hardcover by title, author, or ISBN, and see the details before you add a book.
+• Choose the edition: pick the translation, paperback, e-book, or audiobook that you have.
+• Works offline: your library is saved on the device, so you can browse it without a connection. Editing and adding books need a connection.
+• Material You: dynamic color and full dark mode support.
+• Available in English and Finnish.
+
+EASY SETUP
+
+Tap "Sign in with Hardcover" in Settings and sign in on Hardcover's website. Bookline then fetches your library. You need a Hardcover account.
+
+PRIVATE BY DESIGN
+
+No analytics, no telemetry, no ads. The developer receives none of your data. Bookline connects only to Hardcover, to fetch your books and to save the changes you make. Your sign-in is stored encrypted on your device, and Bookline never sees your password. Privacy policy: https://pomeranssi.fi/bookline/privacy-policy.html
+
+FREE AND OPEN SOURCE
+
+Bookline is open source under the MIT License: https://github.com/thaapasa/bookline
+
+Bookline is an unofficial, third-party app. It is not affiliated with, endorsed by, or sponsored by Hardcover.

@@ -61,13 +61,13 @@ Bookline is an unofficial app. It is not affiliated with, endorsed by, or sponso
 
 ## 📸 Screenshots
 
-| Timeline                              | To read                             | Series                                |
-| ------------------------------------- | ----------------------------------- | ------------------------------------- |
-| ![Timeline](screenshots/timeline.png) | ![To read](screenshots/to_read.png) | ![Series](screenshots/series_all.png) |
+| Timeline                                                          | Book details                                                              | To read                                                         |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| ![Timeline](assets/play-store/screenshots/en/play-1-timeline.png) | ![Book details](assets/play-store/screenshots/en/play-2-book-details.png) | ![To read](assets/play-store/screenshots/en/play-3-to-read.png) |
 
-| Series Detail                                   | Library                             | Book Detail                                  |
-| ----------------------------------------------- | ----------------------------------- | -------------------------------------------- |
-| ![Series Detail](screenshots/series_within.png) | ![Library](screenshots/library.png) | ![Book Detail](screenshots/book_details.png) |
+| Series                                                        | Library                                                         | Editions                                                          |
+| ------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------- |
+| ![Series](assets/play-store/screenshots/en/play-4-series.png) | ![Library](assets/play-store/screenshots/en/play-5-library.png) | ![Editions](assets/play-store/screenshots/en/play-6-editions.png) |
 
 ## 🏗️ Tech Stack
 

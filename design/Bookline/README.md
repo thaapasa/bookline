@@ -22,8 +22,8 @@ app overwrites the files.
 - `Store/`: the framed screenshots for the Play Store listing, one canvas for each language. They hold
   instances of the screens, so they follow changes to them. The Finnish canvas replaces the texts
   with the ones in `app/src/main/res/values-fi/strings.xml`, so translate a changed text there too.
-  Export each one 1080 pixels wide. Google Play doesn't take images with an alpha channel, so remove
-  it from the PNG files.
+  Export each one 1080 pixels wide to `assets/play-store/screenshots` in the repository. Google Play
+  doesn't take images with an alpha channel, so remove it from the PNG files.
 - `Assets/`: the images that the canvases use, copied from the resources of the app.
 - `Explorations/`: design explorations, such as alternatives for a new feature. They are not kept in
   sync with the code and aren't a source for it.
@@ -42,9 +42,6 @@ tells what differs, such as `Timeline · dark`, `Timeline · Galaxy A15`, or `Ti
 One unit on a canvas is 1 dp.
 
 ## Images
-
-The pictures in the `screenshots` folder of the repository are exports of the master screens at scale
-2. Export them again when a screen changes.
 
 To replace an image in `Assets/`, save it under a new name. Brilliant caches images by path, so a
 new file under an old name keeps showing the old image.

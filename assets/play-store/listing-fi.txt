@@ -1,0 +1,32 @@
+Lukujana: lukemisen aikajana
+---
+Lukuhistoriasi kauniina aikajanana, synkronoituna Hardcoverin kanssa.
+---
+Lukujana tekee Hardcover-kirjastostasi kauniin ja visuaalisen aikajanan. Näet kaikki lukemasi kirjat vuosittain ja kuukausittain, ja lukulistasi ja kirjasarjasi pysyvät järjestyksessä niiden rinnalla.
+
+OMINAISUUDET
+
+• Aikajana: kirjasi vuosien ja kuukausien mukaan, ja parhaillaan luettavat ylimpänä. Useaan kertaan luettu kirja näkyy kerran jokaista lukukertaa kohden.
+• Lukulista: kirjat, jotka haluat lukea, omassa järjestyksessäsi. Siirrä kirjaa vetämällä.
+• Sarjat: selaa sarjojasi kortteina, joissa kannet ovat viuhkana, ja katso kirjasi lukujärjestyksessä.
+• Kirjasto: hae kirjojasi nimellä tai kirjailijalla, ja suodata lukutilan tai Hardcover-listojesi mukaan.
+• Muokkaa kirjojasi: muuta tilaa, arviota puolen tähden tarkkuudella ja lukupäiviä. Muutokset tallentuvat Hardcoveriin.
+• Lisää kirjoja: hae Hardcoverista nimellä, kirjailijalla tai ISBN-tunnuksella, ja katso kirjan tiedot ennen lisäämistä.
+• Valitse painos: poimi juuri se käännös, pokkari, e-kirja tai äänikirja, joka sinulla on.
+• Toimii ilman verkkoyhteyttä: kirjastosi on tallessa laitteella, joten voit selata sitä myös ilman yhteyttä. Kirjojen muokkaaminen ja lisääminen vaativat yhteyden.
+• Material You: dynaamiset värit ja tumma teema.
+• Saatavilla suomeksi ja englanniksi.
+
+HELPPO KÄYTTÖÖNOTTO
+
+Napauta asetuksissa "Kirjaudu Hardcoveriin" ja kirjaudu Hardcoverin verkkosivulla. Sen jälkeen Lukujana hakee kirjastosi. Tarvitset Hardcover-tilin.
+
+YKSITYISYYS EDELLÄ
+
+Ei analytiikkaa, ei seurantaa, ei mainoksia. Kehittäjä ei saa mitään tietojasi. Lukujana on yhteydessä vain Hardcoveriin: se hakee sieltä kirjasi ja tallentaa sinne tekemäsi muutokset. Kirjautumistietosi tallennetaan laitteellesi salattuina, eikä Lukujana näe salasanaasi. Tietosuojaseloste (englanniksi): https://pomeranssi.fi/bookline/privacy-policy.html
+
+ILMAINEN JA AVOIN
+
+Lukujanan lähdekoodi on avointa ja julkaistu MIT-lisenssillä: https://github.com/thaapasa/bookline
+
+Lukujana on epävirallinen, kolmannen osapuolen sovellus. Se ei ole Hardcoverin kumppani, eikä Hardcover tue tai sponsoroi sitä.
