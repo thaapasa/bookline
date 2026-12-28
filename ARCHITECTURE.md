@@ -40,7 +40,7 @@ Single `:app` module — no multi-module split planned unless complexity grows.
 fi.pomeranssi.bookline
 ├── data                          # Data layer
 │   ├── db                        # Room database
-│   │   ├── LibraryEntities       # Tables for books, readings, series, lists and the time of the last sync
+│   │   ├── LibraryEntities       # Tables for books, readings, series, lists, the to-read order and the time of the last sync
 │   │   ├── LibraryDao            # Observes all books, and replaces one or all of them in one transaction
 │   │   └── BooklineDatabase
 │   ├── network                   # Hardcover GraphQL API
@@ -48,7 +48,7 @@ fi.pomeranssi.bookline
 │   │   ├── HardcoverAuth         # OAuth sign-in, renewing and revoking the tokens
 │   │   ├── HardcoverHttp         # Sends requests, and turns failures into a SyncError
 │   │   ├── HardcoverDto          # The JSON of the API as data classes
-│   │   ├── HardcoverMapper       # JSON classes → Book
+│   │   ├── HardcoverMapper       # JSON classes → Book and OrderList
 │   │   └── SyncError             # Why a sync or a change failed
 │   └── repository
 │       ├── BookRepository        # The saved books, and the series and the to-read list made from them
@@ -57,6 +57,7 @@ fi.pomeranssi.bookline
 │   └── model
 │       ├── Book                  # Book, ReadingStatus, Reading and BookList
 │       ├── CatalogBook           # A search result, which may not be in the user's library
+│       ├── OrderList             # The Hardcover list that has the order of the to-read list
 │       ├── Series                # A series with the user's books in it
 │       └── SeriesEntry           # The place of a book in a series
 ├── ui                            # Presentation layer
@@ -100,7 +101,7 @@ Hardcover GraphQL API
    HardcoverApi        ──  one request for the whole library
         │
         ▼
-   HardcoverMapper     ──  checks that nothing is missing, JSON classes → List<Book>
+   HardcoverMapper     ──  checks that nothing is missing, JSON classes → Library
         │
         ▼
    SyncCoordinator     ──  at most one request at a time, writes only if the session is still the same
@@ -145,7 +146,7 @@ page of the book before the change ends.
 
 1. **Timeline** — chronological view of books read (main screen)
 2. **Series** — browse the main series of the books with fan-style cover cards
-3. **To Read** — books with the status Want to read, latest added first
+3. **To Read** — books with the status Want to read, in the user's order
 4. **Library** — all books with search (title/author), and filters by list and reading status
 5. **Book detail** — cover, metadata, rating, readings, description; editing and removing the book;
    series names link to series detail
@@ -184,6 +185,22 @@ A sync fetches the whole library or fails. A failed sync changes nothing.
 
 The tokens and the answers have private data. They are never logged, and the errors have only what
 Hardcover says about the failure. Redirects are off, so that the tokens go to no other host.
+
+## To-Read Order
+
+Hardcover has no order for the want-to-read status, so the order is a private list named "Bookline
+to read". Its positions are the places of the books. The app saves a copy of the places for use
+offline.
+
+- **Identity**: the mark `[bookline:to-read-order]` in the description identifies the list. The name
+  can't do that, because the user can rename the list or have another one with the same name. If the
+  user removes the mark, the list becomes a normal list that the app doesn't change. This takes
+  effect after the next sync. Until then, the app uses the list that it knows.
+- **Hidden**: `HardcoverMapper` leaves the list out of the lists of the books, so no screen shows
+  it.
+- **Books without a place** come first, with the latest added first.
+- **Cleanup**: after each sync and each change, `SyncCoordinator` takes off the books that the user
+  no longer wants to read. One request takes off at most 10, and the rest wait for the next time.
 
 ## Sign-in
 

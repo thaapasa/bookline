@@ -3,32 +3,49 @@ package fi.pomeranssi.bookline.data.network
 import fi.pomeranssi.bookline.domain.model.Book
 import fi.pomeranssi.bookline.domain.model.BookList
 import fi.pomeranssi.bookline.domain.model.CatalogBook
+import fi.pomeranssi.bookline.domain.model.OrderList
+import fi.pomeranssi.bookline.domain.model.OrderRow
 import fi.pomeranssi.bookline.domain.model.Reading
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import fi.pomeranssi.bookline.domain.model.SeriesEntry
 import java.time.DateTimeException
 import java.time.LocalDate
 
+/** What a sync saves. [orderList] is null until the user changes the order of the to-read list. */
+data class Library(
+    val books: List<Book>,
+    val orderList: OrderList?,
+)
+
 /**
- * Turns the answer of Hardcover into books.
+ * Turns the answer of Hardcover into books and the order of the to-read list.
  *
  * @throws SyncException when books or rows of lists are missing from the answer, because the sync
  * would then delete them from the device.
  */
-fun LibraryDto.toBooks(): List<Book> {
+fun LibraryDto.toLibrary(): Library {
     val isComplete =
         userBooks.size == userBooksAggregate.aggregate.count &&
             lists.all { it.books.size == it.booksAggregate.aggregate.count }
     if (!isComplete) throw SyncException(SyncError.Other("Hardcover sent only a part of the library"))
 
     val listsByBookId = listsByBookId()
-    return userBooks.map { it.toBook(lists = listsByBookId[it.book.id].orEmpty()) }
+    return Library(
+        books = userBooks.map { it.toBook(lists = listsByBookId[it.book.id].orEmpty()) },
+        orderList = lists.filter { it.isOrderList }.minByOrNull { it.id }?.toOrderList(),
+    )
 }
+
+private fun ListDto.toOrderList(): OrderList =
+    OrderList(
+        id = id,
+        rows = books.map { OrderRow(id = it.id, hardcoverBookId = it.bookId, position = it.position ?: Int.MAX_VALUE) },
+    )
 
 /** The user's lists that have each book, by the id of the book in the catalog. */
 fun LibraryDto.listsByBookId(): Map<Int, List<BookList>> =
     lists
-        .filter { it.slug != INTERNAL_LIST_SLUG }
+        .filter { it.slug != INTERNAL_LIST_SLUG && !it.isOrderList }
         .flatMap { list -> list.books.map { it.bookId to BookList(id = list.id, name = list.name) } }
         .distinct()
         .groupBy({ it.first }, { it.second })
@@ -116,6 +133,15 @@ private fun yearOf(date: String?): Int? = date?.take(4)?.toIntOrNull()
 private fun String?.orNullIfBlank(): String? = this?.takeIf { it.isNotBlank() }
 
 private fun Int?.orNullIfZero(): Int? = this?.takeIf { it > 0 }
+
+private val ListDto.isOrderList: Boolean
+    get() = description.orEmpty().contains(ORDER_LIST_MARKER)
+
+/**
+ * Identifies the list that has the order of the to-read list, by its description. The user can rename
+ * the list, or have another list with the same name, so the name can't identify it.
+ */
+internal const val ORDER_LIST_MARKER = "[bookline:to-read-order]"
 
 /** Hardcover makes this list itself, and doesn't show it as a list of the user. */
 private const val INTERNAL_LIST_SLUG = "owned"

@@ -56,6 +56,17 @@ data class BookListEntity(
 )
 
 /**
+ * A row of the Hardcover list that has the order of the to-read list. The table has every row, also of
+ * a book that isn't in the library.
+ */
+@Entity(tableName = "to_read_places", indices = [Index("hardcoverBookId")])
+data class ToReadPlaceEntity(
+    @PrimaryKey val rowId: Int,
+    val hardcoverBookId: Int,
+    val position: Int,
+)
+
+/**
  * The time of the last successful sync, in the only row of the table. It is in the database and not
  * in the preferences, so that it disappears together with the books when Room deletes the tables.
  */
@@ -63,6 +74,8 @@ data class BookListEntity(
 data class SyncInfoEntity(
     @PrimaryKey val id: Int = 0,
     val syncedAtMs: Long,
+    /** The Hardcover list that has the order of the to-read list, or null if there is none. */
+    val orderListId: Int?,
 )
 
 /** A book with everything that belongs to it. */
@@ -71,6 +84,8 @@ data class BookRow(
     @Relation(parentColumn = "id", entityColumn = "bookId") val readings: List<ReadingEntity>,
     @Relation(parentColumn = "id", entityColumn = "bookId") val series: List<BookSeriesEntity>,
     @Relation(parentColumn = "id", entityColumn = "bookId") val lists: List<BookListEntity>,
+    /** At most one, except when the book is on the order list twice. */
+    @Relation(parentColumn = "hardcoverBookId", entityColumn = "hardcoverBookId") val places: List<ToReadPlaceEntity>,
 ) {
     fun toDomain(): Book =
         Book(
@@ -101,6 +116,7 @@ data class BookRow(
                         )
                     },
             lists = lists.map { BookList(id = it.listId, name = it.name) }.sortedBy { it.name.lowercase() },
+            toReadPosition = places.minByOrNull { it.rowId }?.position,
         )
 
     companion object {
@@ -138,6 +154,8 @@ data class BookRow(
                         )
                     },
                 lists = book.lists.map { BookListEntity(bookId = book.id, listId = it.id, name = it.name) },
+                // The places come from the order list and not from the book, so they are saved separately.
+                places = emptyList(),
             )
     }
 }

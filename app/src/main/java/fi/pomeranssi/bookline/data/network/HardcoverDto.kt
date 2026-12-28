@@ -158,13 +158,16 @@ data class ListDto(
     val id: Int,
     val name: String,
     val slug: String?,
+    val description: String?,
     @SerialName("list_books") val books: List<ListBookDto>,
     @SerialName("list_books_aggregate") val booksAggregate: AggregateDto,
 )
 
 @Serializable
 data class ListBookDto(
+    val id: Int,
     @SerialName("book_id") val bookId: Int,
+    val position: Int?,
 )
 
 @Serializable

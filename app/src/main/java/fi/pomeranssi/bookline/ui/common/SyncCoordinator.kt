@@ -4,6 +4,7 @@ import android.os.SystemClock
 import android.util.Log
 import fi.pomeranssi.bookline.data.network.HardcoverApi
 import fi.pomeranssi.bookline.data.network.HardcoverAuth
+import fi.pomeranssi.bookline.data.network.MAX_FIELDS
 import fi.pomeranssi.bookline.data.network.PendingSignIn
 import fi.pomeranssi.bookline.data.network.Session
 import fi.pomeranssi.bookline.data.network.SignInAnswer
@@ -11,7 +12,7 @@ import fi.pomeranssi.bookline.data.network.SyncError
 import fi.pomeranssi.bookline.data.network.SyncException
 import fi.pomeranssi.bookline.data.network.needsSignIn
 import fi.pomeranssi.bookline.data.network.parseSignInAnswer
-import fi.pomeranssi.bookline.data.network.toBooks
+import fi.pomeranssi.bookline.data.network.toLibrary
 import fi.pomeranssi.bookline.data.repository.BookRepository
 import fi.pomeranssi.bookline.data.repository.SettingsRepository
 import kotlinx.coroutines.CancellationException
@@ -93,6 +94,7 @@ class SyncCoordinator(
             val session = settingsRepository.session ?: return null
             val error = attempt { Change(session).block() }
             lastChangeMs = SystemClock.elapsedRealtime()
+            if (error == null) cleanUpOrderList(session)
             error?.let { rememberSignInProblem(session, it) }
             if (!isCurrent(session)) return null
             // Hardcover can have saved the change or a part of it, so only a sync tells what it has.
@@ -259,13 +261,30 @@ class SyncCoordinator(
             val error =
                 attempt {
                     waitForReads()
-                    val books = request(session, hardcoverApi::fetchLibrary).toBooks()
+                    val library = request(session, hardcoverApi::fetchLibrary).toLibrary()
                     storeLock.withLock {
-                        if (isCurrent(session)) bookRepository.replaceLibrary(books)
+                        if (isCurrent(session)) bookRepository.replaceLibrary(library)
                     }
                 }
             storeLock.withLock {
                 if (isCurrent(session)) _lastError.value = error
+            }
+            if (error == null) cleanUpOrderList(session)
+        }
+    }
+
+    /**
+     * Takes books that the user doesn't want to read any more off the order list in Hardcover. A
+     * failure is only logged, because the sync or the change itself succeeded, and the next one tries
+     * again. The caller must hold [requestLock].
+     */
+    private suspend fun cleanUpOrderList(session: Session) {
+        attempt {
+            val rowIds = bookRepository.unneededOrderRows().map { it.id }.take(MAX_FIELDS)
+            if (rowIds.isNotEmpty()) {
+                requestOnce(session) { hardcoverApi.deleteListRows(it, rowIds) }
+                lastChangeMs = SystemClock.elapsedRealtime()
+                storeLock.withLock { bookRepository.deleteOrderRows(rowIds) }
             }
         }
     }

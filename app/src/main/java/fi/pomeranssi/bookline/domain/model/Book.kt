@@ -38,6 +38,8 @@ data class Book(
     /** The main series comes first. */
     val series: List<SeriesEntry>,
     val lists: List<BookList>,
+    /** The place on the to-read list, or null if the user hasn't given the book a place. */
+    val toReadPosition: Int? = null,
 ) {
     val mainSeries: SeriesEntry?
         get() = series.firstOrNull()

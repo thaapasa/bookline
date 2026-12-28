@@ -120,6 +120,22 @@ class HardcoverApi {
         change<DeletedDto>(accessToken, DELETE_USER_BOOK, buildJsonObject { put("id", userBookId) }).check()
     }
 
+    /** Takes rows off lists. A row that is gone already is not an error. */
+    suspend fun deleteListRows(
+        accessToken: String,
+        rowIds: List<Int>,
+    ) {
+        val parameters = rowIds.indices.joinToString { "\$id$it: Int!" }
+        val fields = rowIds.indices.joinToString(" ") { "row$it: delete_list_book(id: \$id$it) { id }" }
+        val answer =
+            post(
+                accessToken,
+                "mutation DeleteListRows($parameters) { $fields }",
+                buildJsonObject { rowIds.forEachIndexed { index, id -> put("id$index", id) } },
+            )
+        parseChange<JsonObject>(status = answer.status, body = answer.body, retryAfter = answer.retryAfter)
+    }
+
     private suspend inline fun <reified T> query(
         accessToken: String,
         query: String,
@@ -163,6 +179,9 @@ class HardcoverApi {
         const val PRIVATE = 3
     }
 }
+
+/** Hardcover refuses a request with more top-level fields. */
+const val MAX_FIELDS = 10
 
 /** Reads the data from an answer, or throws a [SyncException] that tells why the answer has none. */
 internal inline fun <reified T> parseAnswer(
@@ -264,7 +283,8 @@ query Library {
       id
       name
       slug
-      list_books { book_id }
+      description
+      list_books { id book_id position }
       list_books_aggregate { aggregate { count } }
     }
   }
@@ -292,7 +312,8 @@ query BookInLibrary(${'$'}bookId: Int!) {
       id
       name
       slug
-      list_books(where: {book_id: {_eq: ${'$'}bookId}}) { book_id }
+      description
+      list_books(where: {book_id: {_eq: ${'$'}bookId}}) { id book_id position }
       list_books_aggregate(where: {book_id: {_eq: ${'$'}bookId}}) { aggregate { count } }
     }
   }
