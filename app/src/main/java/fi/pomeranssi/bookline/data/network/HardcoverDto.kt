@@ -3,12 +3,12 @@ package fi.pomeranssi.bookline.data.network
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-// The answer to the query in HardcoverApi. The properties without a default value are always in the
-// answer, because the query asks for them.
+// The answers to the requests in HardcoverApi. The properties without a default value are always in
+// the answer, because the requests ask for them.
 
 @Serializable
-internal data class ResponseDto(
-    val data: DataDto? = null,
+internal data class ResponseDto<T>(
+    val data: T? = null,
     val errors: List<GraphQlErrorDto> = emptyList(),
 )
 
@@ -25,8 +25,79 @@ internal data class HttpErrorDto(
 )
 
 @Serializable
-internal data class DataDto(
-    val me: List<LibraryDto>,
+internal data class MeDto<T>(
+    val me: List<T>,
+)
+
+/** The answer to a change. The mutations give their only field the alias `result`. */
+@Serializable
+internal data class ResultDto<T>(
+    val result: T? = null,
+)
+
+@Serializable
+internal data class UserBookChangeDto(
+    val error: String? = null,
+    @SerialName("user_book") val userBook: UserBookDto? = null,
+)
+
+@Serializable
+internal data class ReadingChangeDto(
+    val error: String? = null,
+    @SerialName("user_book_read") val reading: ReadingOwnerDto? = null,
+)
+
+@Serializable
+internal data class ReadingOwnerDto(
+    @SerialName("user_book") val userBook: UserBookDto? = null,
+)
+
+@Serializable
+internal data class DeletedDto(
+    /** Only the deletion of a reading has this. */
+    val error: String? = null,
+    val id: Int? = null,
+)
+
+@Serializable
+internal data class CreatedListDto(
+    val errors: List<String>? = null,
+    val id: Int? = null,
+)
+
+@Serializable
+internal data class AddedRowDto(
+    @SerialName("list_book") val row: RowIdDto? = null,
+)
+
+@Serializable
+internal data class RowIdDto(
+    val id: Int,
+    @SerialName("book_id") val bookId: Int,
+)
+
+@Serializable
+internal data class AffectedRowsDto(
+    @SerialName("affected_rows") val affectedRows: Int,
+)
+
+@Serializable
+internal data class ListIdsDto(
+    val lists: List<ListIdDto>,
+)
+
+@Serializable
+internal data class ListIdDto(
+    val id: Int,
+    val description: String?,
+) {
+    val isOrderList: Boolean
+        get() = hasOrderListMarker(description)
+}
+
+@Serializable
+internal data class UserBooksDto(
+    @SerialName("user_books") val userBooks: List<UserBookDto>,
 )
 
 @Serializable
@@ -90,7 +161,7 @@ data class BookDto(
 
 @Serializable
 data class ImageDto(
-    val url: String?,
+    val url: String? = null,
 )
 
 @Serializable
@@ -123,11 +194,41 @@ data class ListDto(
     val id: Int,
     val name: String,
     val slug: String?,
+    val description: String?,
     @SerialName("list_books") val books: List<ListBookDto>,
     @SerialName("list_books_aggregate") val booksAggregate: AggregateDto,
 )
 
 @Serializable
 data class ListBookDto(
+    val id: Int,
     @SerialName("book_id") val bookId: Int,
+    val position: Int?,
+)
+
+@Serializable
+internal data class SearchDto(
+    val error: String? = null,
+    val results: SearchResultsDto? = null,
+)
+
+@Serializable
+internal data class SearchResultsDto(
+    val hits: List<SearchHitDto> = emptyList(),
+)
+
+@Serializable
+internal data class SearchHitDto(
+    val document: SearchDocumentDto,
+)
+
+/** A book in the search index of Hardcover. The schema of the API doesn't describe these fields. */
+@Serializable
+data class SearchDocumentDto(
+    /** The id of the book in the catalog, as text. */
+    val id: String,
+    val title: String,
+    @SerialName("author_names") val authorNames: List<String>? = null,
+    @SerialName("release_year") val releaseYear: Int? = null,
+    val image: ImageDto? = null,
 )

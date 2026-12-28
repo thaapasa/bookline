@@ -24,7 +24,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
@@ -41,7 +40,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -58,6 +56,7 @@ import androidx.core.net.toUri
 import fi.pomeranssi.bookline.R
 import fi.pomeranssi.bookline.data.network.SyncError
 import fi.pomeranssi.bookline.ui.common.SignInState
+import fi.pomeranssi.bookline.ui.components.ConfirmationDialog
 import fi.pomeranssi.bookline.ui.components.syncErrorText
 import fi.pomeranssi.bookline.ui.theme.BooklineTheme
 
@@ -437,37 +436,6 @@ private fun LanguageDropdown(
     }
 }
 
-@Composable
-private fun ConfirmationDialog(
-    title: String,
-    text: String,
-    confirmLabel: String,
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Text(text) },
-        confirmButton = {
-            TextButton(
-                onClick = onConfirm,
-                colors =
-                    ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
-            ) {
-                Text(confirmLabel)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_cancel))
-            }
-        },
-    )
-}
-
 @Preview(showBackground = true, widthDp = 360, heightDp = 780)
 @Composable
 private fun SettingsContentSignedOutPreview() {
@@ -498,20 +466,6 @@ private fun SettingsContentSignedInPreview() {
             booksDeleted = false,
             currentLanguageTag = "fi",
             onLanguageSelected = {},
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun ConfirmationDialogPreview() {
-    BooklineTheme(dynamicColor = false) {
-        ConfirmationDialog(
-            title = stringResource(R.string.sign_out_dialog_title),
-            text = stringResource(R.string.sign_out_dialog_text),
-            confirmLabel = stringResource(R.string.settings_sign_out),
-            onDismiss = {},
-            onConfirm = {},
         )
     }
 }

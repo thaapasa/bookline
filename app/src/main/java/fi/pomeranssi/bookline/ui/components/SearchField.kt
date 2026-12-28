@@ -3,6 +3,8 @@ package fi.pomeranssi.bookline.ui.components
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.FilterListOff
@@ -15,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fi.pomeranssi.bookline.R
@@ -25,6 +28,8 @@ import fi.pomeranssi.bookline.ui.theme.BooklineTheme
  *
  * When [onClearAll] is provided and [hasActiveFilters] is true, an extra
  * icon button is shown to the right of the field to clear all filters.
+ *
+ * When [onSearch] is provided, the keyboard has a search button that calls it.
  */
 @Composable
 fun SearchField(
@@ -34,6 +39,7 @@ fun SearchField(
     modifier: Modifier = Modifier,
     hasActiveFilters: Boolean = false,
     onClearAll: (() -> Unit)? = null,
+    onSearch: (() -> Unit)? = null,
 ) {
     Row(
         modifier =
@@ -63,6 +69,8 @@ fun SearchField(
                 }
             },
             singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = if (onSearch != null) ImeAction.Search else ImeAction.Unspecified),
+            keyboardActions = KeyboardActions(onSearch = { onSearch?.invoke() }),
             modifier = Modifier.weight(1f),
         )
         if (onClearAll != null && hasActiveFilters) {

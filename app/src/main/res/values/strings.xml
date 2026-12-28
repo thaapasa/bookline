@@ -36,8 +36,13 @@
     <string name="action_retry">Retry</string>
     <string name="action_refresh">Refresh</string>
     <string name="action_close">Close</string>
+    <string name="action_save">Save</string>
+    <string name="action_select">Select</string>
+    <string name="action_remove">Remove</string>
     <string name="action_expand">Expand</string>
     <string name="action_collapse">Collapse</string>
+    <string name="current_status">Current status</string>
+    <string name="not_set">Not set</string>
 
     <!-- Timeline sections -->
     <string name="timeline_currently_reading">Currently Reading</string>
@@ -57,6 +62,8 @@
         <item quantity="one">Too many requests to Hardcover. Try again in %d minute.</item>
         <item quantity="other">Too many requests to Hardcover. Try again in %d minutes.</item>
     </plurals>
+    <string name="change_failed">The change wasn\'t saved. %1$s</string>
+    <string name="change_unknown">Hardcover didn\'t answer, so the change may not be saved.</string>
 
     <!-- Search & filters -->
     <string name="search_books_placeholder">Search books…</string>
@@ -87,6 +94,20 @@
         <item quantity="other">%d pages</item>
     </plurals>
     <string name="published_in_year">Published %1$d</string>
+    <plurals name="rating_stars">
+        <item quantity="one">%1$s star</item>
+        <item quantity="other">%1$s stars</item>
+    </plurals>
+
+    <!-- Order of the to-read list -->
+    <string name="action_reorder">Change the order</string>
+    <string name="action_done">Done</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
+    <string name="action_move_top">Move to the top</string>
+    <string name="action_move_bottom">Move to the bottom</string>
+    <string name="order_saving">Saving the order…</string>
+    <string name="order_saving_slow">Saving the order. The first time can take a minute.</string>
 
     <!-- Series -->
     <string name="cover_from_series">Cover from %1$s</string>
@@ -106,6 +127,32 @@
     <string name="meta_published">Published</string>
     <string name="meta_date_added">Date added</string>
     <string name="meta_lists">Lists</string>
+    <string name="action_edit_status">Change the reading status</string>
+    <string name="action_rate">Rate this book</string>
+    <string name="rating_title">Your rating</string>
+    <string name="rating_clear">Clear</string>
+    <string name="action_edit_reading">Change the dates</string>
+    <string name="reading_edit_title">Reading dates</string>
+    <string name="reading_start">Start date</string>
+    <string name="reading_end">End date</string>
+    <string name="action_clear_date">Clear the date</string>
+    <string name="reading_end_marks_read">An end date marks the book as read.</string>
+    <string name="reading_end_before_start">The end date is before the start date.</string>
+    <string name="reading_add">Add a reading</string>
+    <string name="reading_remove">Remove this reading</string>
+    <string name="reading_remove_title">Remove this reading?</string>
+    <string name="reading_remove_text">This removes the reading from Hardcover: %1$s. You can\'t undo this.</string>
+    <string name="book_remove">Remove from library</string>
+    <string name="book_remove_title">Remove this book?</string>
+    <string name="book_remove_text">This removes %1$s from your Hardcover library, with your rating and reading dates. You can\'t undo this.</string>
+
+    <!-- Adding a book -->
+    <string name="add_book_title">Add a book</string>
+    <string name="add_book_hint">Search Hardcover by title, author or ISBN.</string>
+    <string name="add_book_no_results">No books found.</string>
+    <string name="search_failed">Search failed: %1$s</string>
+    <string name="action_add">Add</string>
+    <string name="in_library">In library</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -114,7 +161,7 @@
     <string name="language_english" translatable="false">English</string>
     <string name="language_finnish" translatable="false">Suomi</string>
     <string name="settings_connection_section">Hardcover connection</string>
-    <string name="settings_sign_in_description">Bookline reads your library from Hardcover. The browser opens, and you choose there whether Bookline can see your books.</string>
+    <string name="settings_sign_in_description">Bookline shows your library from Hardcover, and saves your changes there. The browser opens, and you choose there whether Bookline can see and change your books.</string>
     <string name="settings_sign_in">Sign in with Hardcover</string>
     <string name="settings_signed_in">✓ Signed in to Hardcover</string>
     <string name="settings_signed_out">You haven\'t signed in.</string>
@@ -137,7 +184,7 @@
     <string name="about_title">About</string>
     <string name="about_version">Version %1$s (%2$d)</string>
     <string name="about_tagline">A timeline for your books.</string>
-    <string name="about_description">Bookline reads your library from Hardcover and shows your books as a timeline. You can also browse your series, search your books, and use the app offline.</string>
+    <string name="about_description">Bookline reads your library from Hardcover and shows your books as a timeline. You can also browse your series, search your books, and change your library. The saved books work offline too.</string>
     <string name="about_disclaimer">Bookline is an unofficial, third-party app. It is not affiliated with, endorsed by, or sponsored by Hardcover.</string>
     <string name="about_license">Open source under the MIT License.</string>
     <string name="about_open_source_title">Open source licenses</string>

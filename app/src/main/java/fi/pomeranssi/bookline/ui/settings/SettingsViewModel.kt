@@ -3,6 +3,7 @@ package fi.pomeranssi.bookline.ui.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fi.pomeranssi.bookline.data.network.SyncError
+import fi.pomeranssi.bookline.data.network.needsSignIn
 import fi.pomeranssi.bookline.data.repository.SettingsRepository
 import fi.pomeranssi.bookline.ui.common.SignInState
 import fi.pomeranssi.bookline.ui.common.SyncCoordinator
@@ -19,12 +20,20 @@ class SettingsViewModel(
     private val syncCoordinator: SyncCoordinator,
 ) : ViewModel() {
     val connection: StateFlow<Connection> =
-        combine(settingsRepository.isConnected, syncCoordinator.lastError, ::connectionOf)
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(5_000),
-                connectionOf(settingsRepository.isConnected.value, syncCoordinator.lastError.value),
-            )
+        combine(
+            settingsRepository.isConnected,
+            syncCoordinator.lastError,
+            syncCoordinator.signInProblem,
+            ::connectionOf,
+        ).stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            connectionOf(
+                settingsRepository.isConnected.value,
+                syncCoordinator.lastError.value,
+                syncCoordinator.signInProblem.value,
+            ),
+        )
 
     val signInState: StateFlow<SignInState> = syncCoordinator.signInState
 
@@ -56,16 +65,17 @@ enum class Connection {
     SignedOut,
     SignedIn,
 
-    /** The user has to sign in again before the next sync can work. */
+    /** The user has to sign in again before the next sync or change can work. */
     Refused,
 }
 
 private fun connectionOf(
     isConnected: Boolean,
     lastError: SyncError?,
+    signInProblem: SyncError?,
 ): Connection =
     when {
         !isConnected -> Connection.SignedOut
-        lastError == SyncError.SignInExpired || lastError is SyncError.MissingPermission -> Connection.Refused
+        signInProblem != null || lastError?.needsSignIn == true -> Connection.Refused
         else -> Connection.SignedIn
     }

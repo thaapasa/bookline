@@ -2,9 +2,14 @@ package fi.pomeranssi.bookline.data.repository
 
 import fi.pomeranssi.bookline.data.db.BookRow
 import fi.pomeranssi.bookline.data.db.LibraryDao
+import fi.pomeranssi.bookline.data.db.SyncInfoEntity
+import fi.pomeranssi.bookline.data.db.ToReadPlaceEntity
+import fi.pomeranssi.bookline.data.network.Library
 import fi.pomeranssi.bookline.domain.model.Book
+import fi.pomeranssi.bookline.domain.model.OrderRow
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import fi.pomeranssi.bookline.domain.model.Series
+import fi.pomeranssi.bookline.domain.model.unneededRows
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
@@ -22,12 +27,16 @@ class BookRepository(
 
     fun observeBook(id: Int): Flow<Book?> = observeBooks().map { books -> books.firstOrNull { it.id == id } }
 
-    /** The books to read, with the latest added first. */
+    /** The books to read. The ones without a place come first, with the latest added first. */
     fun observeToReadBooks(): Flow<List<Book>> =
         observeBooks().map { books ->
             books
                 .filter { it.status == ReadingStatus.WantToRead }
-                .sortedWith(compareByDescending<Book> { it.dateAdded }.thenByDescending { it.id })
+                .sortedWith(
+                    compareBy<Book> { it.toReadPosition ?: -1 }
+                        .thenByDescending { it.dateAdded }
+                        .thenByDescending { it.id },
+                )
         }
 
     /**
@@ -67,9 +76,47 @@ class BookRepository(
     /** The time of the last successful sync, or null if the books have to be fetched again. */
     suspend fun lastSyncMs(): Long? = libraryDao.syncedAtMs()
 
+    /** Makes the next check for old books fetch them again. */
+    suspend fun expireSync() = libraryDao.expireSync()
+
     /** Replaces all saved books in one step. */
-    suspend fun replaceLibrary(books: List<Book>) =
-        libraryDao.replaceAll(rows = books.map(BookRow::fromDomain), syncedAtMs = System.currentTimeMillis())
+    suspend fun replaceLibrary(library: Library) =
+        libraryDao.replaceAll(
+            rows = library.books.map(BookRow::fromDomain),
+            places =
+                library.orderList
+                    ?.rows
+                    .orEmpty()
+                    .map { it.toEntity() },
+            syncInfo = SyncInfoEntity(syncedAtMs = System.currentTimeMillis(), orderListId = library.orderList?.id),
+        )
+
+    /** The rows that don't belong on the order list any more. */
+    suspend fun unneededOrderRows(): List<OrderRow> {
+        val (places, toReadBookIds) = libraryDao.placesAndToReadBookIds()
+        return places.map { it.toDomain() }.unneededRows(toReadBookIds.toSet())
+    }
+
+    /** The rows of the order list in Hardcover. */
+    suspend fun orderRows(): List<OrderRow> = libraryDao.places().map { it.toDomain() }
+
+    suspend fun replaceOrderRows(rows: List<OrderRow>) = libraryDao.replacePlaces(rows.map { it.toEntity() })
+
+    /** The id of the order list in Hardcover, or null if the last sync found none. */
+    suspend fun orderListId(): Int? = libraryDao.orderListId()
+
+    suspend fun setOrderListId(id: Int) = libraryDao.setOrderListId(id)
+
+    suspend fun deleteOrderRows(rowIds: List<Int>) = libraryDao.deletePlaces(rowIds)
+
+    /** Saves [book] over its old version, if there is one. */
+    suspend fun saveBook(book: Book) = libraryDao.replaceBook(BookRow.fromDomain(book))
+
+    suspend fun deleteBook(id: Int) = libraryDao.deleteBook(id)
 
     suspend fun deleteAll() = libraryDao.deleteAll()
 }
+
+private fun OrderRow.toEntity() = ToReadPlaceEntity(rowId = id, hardcoverBookId = hardcoverBookId, position = position)
+
+private fun ToReadPlaceEntity.toDomain() = OrderRow(id = rowId, hardcoverBookId = hardcoverBookId, position = position)

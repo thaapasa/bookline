@@ -27,10 +27,12 @@ internal suspend fun postToHardcover(
     accessToken: String? = null,
 ): HttpAnswer =
     withContext(Dispatchers.IO) {
+        var isSent = false
         try {
             val connection = URI(url).toURL().openConnection() as HttpURLConnection
             try {
                 connection.send(contentType, body.encodeToByteArray(), accessToken)
+                isSent = true
                 val status = connection.responseCode
                 val stream = if (status < HttpURLConnection.HTTP_BAD_REQUEST) connection.inputStream else connection.errorStream
                 HttpAnswer(
@@ -42,7 +44,7 @@ internal suspend fun postToHardcover(
                 connection.disconnect()
             }
         } catch (_: IOException) {
-            throw SyncException(SyncError.Network)
+            throw SyncException(if (isSent) SyncError.NoAnswer else SyncError.Network)
         }
     }
 

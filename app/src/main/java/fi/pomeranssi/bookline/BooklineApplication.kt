@@ -7,6 +7,7 @@ import fi.pomeranssi.bookline.data.network.HardcoverApi
 import fi.pomeranssi.bookline.data.network.HardcoverAuth
 import fi.pomeranssi.bookline.data.repository.BookRepository
 import fi.pomeranssi.bookline.data.repository.SettingsRepository
+import fi.pomeranssi.bookline.ui.common.LibraryEditor
 import fi.pomeranssi.bookline.ui.common.SyncCoordinator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,8 +26,14 @@ class BooklineApplication : Application() {
         BookRepository(BooklineDatabase.create(applicationContext).libraryDao())
     }
 
+    private val hardcoverApi = HardcoverApi()
+
     val syncCoordinator: SyncCoordinator by lazy {
-        SyncCoordinator(settingsRepository, bookRepository, HardcoverApi(), HardcoverAuth(), applicationScope)
+        SyncCoordinator(settingsRepository, bookRepository, hardcoverApi, HardcoverAuth(), applicationScope)
+    }
+
+    val libraryEditor: LibraryEditor by lazy {
+        LibraryEditor(bookRepository, hardcoverApi, syncCoordinator, applicationScope)
     }
 
     override fun onCreate() {

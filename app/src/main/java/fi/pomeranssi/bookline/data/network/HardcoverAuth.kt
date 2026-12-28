@@ -214,5 +214,5 @@ internal const val REDIRECT_URI = "${BuildConfig.APPLICATION_ID}:/oauth/callback
 private const val AUTHORIZE_URL = "https://hardcover.app/oauth2/authorize"
 private const val ISSUER = "https://api.hardcover.app"
 
-/** What the query of [HardcoverApi] needs. The registration at Hardcover must allow these. */
-private const val SCOPES = "read:catalog read:library read:lists read:me:content"
+/** What the requests of [HardcoverApi] need. The registration at Hardcover must allow these. */
+private const val SCOPES = "read:catalog read:library read:lists read:me:content write:library write:lists"

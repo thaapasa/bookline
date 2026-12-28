@@ -14,11 +14,15 @@ Bookline is an unofficial app. It is not affiliated with, endorsed by, or sponso
 - **Reading Timeline** — your books by the year and month when you read them. A book that you have
   read many times appears once for each reading. The books that you are reading now or have paused
   come first. You can collapse one section or all of them.
-- **To Read** — the books that you want to read, with the latest added first.
+- **To Read** — the books that you want to read, in your own order. Turn on reordering in the top
+  bar and drag the books. New books come first. Bookline saves the order in a private list in
+  Hardcover.
 - **Series** — the main series of your books as cards with a fan of covers. Filter them by name, and
   open a series to see its books in order.
 - **Library** — all your books. Search by title or author, and filter by reading status or by your
   Hardcover lists.
+- **Add a Book** — search Hardcover by title, author or ISBN, and add a book to the ones that you
+  want to read. Tap the plus sign in To Read or Library.
 - **Did Not Finish** — books that you gave up have a gray cover and muted colors, so that they stand
   out from the books that you finished.
 
@@ -26,6 +30,8 @@ Bookline is an unofficial app. It is not affiliated with, endorsed by, or sponso
 
 - Cover, title, author, reading status, and your rating with half stars. Tap the cover to view it
   full-screen, then pinch or double-tap to zoom.
+- Tap the status, the rating or the dates of a reading to change them. You can also add and remove
+  readings, and remove the book from your library.
 - All series of the book, with links to them
 - The start and end dates of every reading
 - Average rating, ISBN, page count, publication year, date added, and your lists that have the book
@@ -37,7 +43,8 @@ Bookline is an unofficial app. It is not affiliated with, endorsed by, or sponso
   old. To sync at any time, pull down a list.
 - **Offline-ready** — the books are saved on the device, so you can browse them without a network
   connection.
-- **Read-only** — Bookline doesn't change anything in Hardcover.
+- **Editing** — the changes that you make in Bookline go to Hardcover right away. They need a
+  network connection.
 
 ### Look & Feel
 
@@ -109,7 +116,7 @@ mise install
 To see your books, sign in with your Hardcover account:
 
 1. In Bookline, open **Settings** and tap **Sign in with Hardcover**. The browser opens.
-2. Approve the access. Bookline can only read your library, not change it.
+2. Approve the access. Bookline asks to read and change your library and your lists.
 3. The browser returns to Bookline, which fetches your books.
 
 The debug build is a separate app named Bookline Debug, so you can install it next to the production
@@ -117,7 +124,8 @@ app. It has its own books and sign-in.
 
 To publish your own version with another application ID, register it at Hardcover with the redirect
 URIs `<application ID>:/oauth/callback` and `<application ID>.debug:/oauth/callback`, and change the
-client ID in `HardcoverAuth`.
+client ID in `HardcoverAuth`. The registration must allow the permissions that `HardcoverAuth` asks
+for.
 
 ## 🗂️ Project Structure
 
@@ -136,6 +144,7 @@ bookline/
 │       │   │   ├── shelves/         # To Read screen + ViewModel
 │       │   │   ├── series/          # Series list & detail screens + ViewModels
 │       │   │   ├── library/         # Library screen + ViewModel
+│       │   │   ├── add/             # Add a book screen + ViewModel
 │       │   │   ├── detail/          # Book detail screen + ViewModel
 │       │   │   ├── settings/        # Settings screen + ViewModel
 │       │   │   └── theme/           # Material 3 theming

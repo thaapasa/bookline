@@ -2,6 +2,9 @@ package fi.pomeranssi.bookline.data.network
 
 import fi.pomeranssi.bookline.domain.model.Book
 import fi.pomeranssi.bookline.domain.model.BookList
+import fi.pomeranssi.bookline.domain.model.CatalogBook
+import fi.pomeranssi.bookline.domain.model.OrderList
+import fi.pomeranssi.bookline.domain.model.OrderRow
 import fi.pomeranssi.bookline.domain.model.Reading
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import org.junit.Assert.assertEquals
@@ -103,7 +106,49 @@ class HardcoverMapperTest {
                 list(id = 3, name = "Other", slug = null, bookIds = listOf(999)),
             )
 
-        assertEquals(listOf(BookList(id = 2, name = "Favorites")), library(listOf(userBook()), lists).toBooks().single().lists)
+        assertEquals(
+            listOf(BookList(id = 2, name = "Favorites")),
+            library(listOf(userBook()), lists)
+                .toLibrary()
+                .books
+                .single()
+                .lists,
+        )
+    }
+
+    @Test
+    fun `the list with the marker gives the order and is on no book`() {
+        val order =
+            list(id = 5, name = "Renamed by the user", slug = "renamed", bookIds = listOf(999, 100))
+                .copy(description = "My order. $ORDER_LIST_MARKER")
+
+        val library = library(listOf(userBook()), listOf(order)).toLibrary()
+
+        assertEquals(emptyList<BookList>(), library.books.single().lists)
+        assertEquals(OrderList(id = 5, rows = listOf(OrderRow(50, 999, 0), OrderRow(51, 100, 1))), library.orderList)
+    }
+
+    @Test
+    fun `of two lists with the marker, the older one gives the order and both are hidden`() {
+        val lists =
+            listOf(8, 6).map { id ->
+                list(id = id, name = "Bookline to read", slug = null, bookIds = listOf(100)).copy(description = ORDER_LIST_MARKER)
+            }
+
+        val library = library(listOf(userBook()), lists).toLibrary()
+
+        assertEquals(6, library.orderList?.id)
+        assertEquals(emptyList<BookList>(), library.books.single().lists)
+    }
+
+    @Test
+    fun `a list with only the same name is a normal list`() {
+        val list = list(id = 5, name = "Bookline to read", slug = "bookline-to-read", bookIds = listOf(100))
+
+        val library = library(listOf(userBook()), listOf(list)).toLibrary()
+
+        assertNull(library.orderList)
+        assertEquals(listOf(BookList(id = 5, name = "Bookline to read")), library.books.single().lists)
     }
 
     @Test
@@ -136,12 +181,32 @@ class HardcoverMapperTest {
         assertFails(library(listOf(userBook().copy(dateAdded = "yesterday"))))
     }
 
+    @Test
+    fun `a book in the search results can lack all but its id and title`() {
+        val body =
+            """
+            {"data":{"result":{"error":null,"results":{"found":2,"hits":[
+              {"document":{"id":"7","title":"Rain Atlas","author_names":["Ines Valtamo"],"release_year":2025,
+                "image":{"url":"https://example.com/7.jpg","color":"#fff"}}},
+              {"document":{"id":"8","title":"Snow Atlas","image":{}}}
+            ]}}}}
+            """.trimIndent()
+
+        assertEquals(
+            listOf(
+                CatalogBook(7, "Rain Atlas", listOf("Ines Valtamo"), 2025, "https://example.com/7.jpg"),
+                CatalogBook(8, "Snow Atlas", emptyList(), publishedYear = null, coverUrl = null),
+            ),
+            parseAnswer<ResultDto<SearchDto>>(status = 200, body = body, retryAfter = null).books().toCatalogBooks(),
+        )
+    }
+
     private fun assertFails(library: LibraryDto) {
-        val error = assertThrows(SyncException::class.java) { library.toBooks() }.error
+        val error = assertThrows(SyncException::class.java) { library.toLibrary() }.error
         assertTrue(error is SyncError.Other)
     }
 
-    private fun map(userBook: UserBookDto): Book = library(listOf(userBook)).toBooks().single()
+    private fun map(userBook: UserBookDto): Book = library(listOf(userBook)).toLibrary().books.single()
 
     private fun authorsOf(contributions: List<ContributionDto>) = map(userBook(book = book.copy(contributions = contributions))).authors
 
@@ -199,7 +264,14 @@ class HardcoverMapperTest {
         name: String,
         slug: String?,
         bookIds: List<Int>,
-    ) = ListDto(id = id, name = name, slug = slug, books = bookIds.map(::ListBookDto), booksAggregate = count(bookIds.size))
+    ) = ListDto(
+        id = id,
+        name = name,
+        slug = slug,
+        description = null,
+        books = bookIds.mapIndexed { index, bookId -> ListBookDto(id = id * 10 + index, bookId = bookId, position = index) },
+        booksAggregate = count(bookIds.size),
+    )
 
     private fun library(
         books: List<UserBookDto>,

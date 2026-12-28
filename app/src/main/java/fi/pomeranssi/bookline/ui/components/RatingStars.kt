@@ -13,13 +13,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import fi.pomeranssi.bookline.R
 import fi.pomeranssi.bookline.ui.theme.BooklineTheme
+import java.text.NumberFormat
 import kotlin.math.roundToInt
 
-/** Shows [rating] to the nearest half star. [showEmptyStars] fills the row up to five stars. */
+/**
+ * Shows [rating] to the nearest half star, and tells it to screen readers. [showEmptyStars] fills the
+ * row up to five stars.
+ */
 @Composable
 fun RatingStars(
     rating: Double,
@@ -37,7 +46,11 @@ fun RatingStars(
                 while (size < 5) add(Icons.Default.StarBorder)
             }
         }
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+    val description = ratingText(rating)
+    Row(
+        modifier = modifier.clearAndSetSemantics { contentDescription = description },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         stars.forEach { star ->
             Icon(
                 imageVector = star,
@@ -47,6 +60,13 @@ fun RatingStars(
             )
         }
     }
+}
+
+/** The rating in words, such as "3.5 stars". */
+@Composable
+internal fun ratingText(rating: Double): String {
+    val number = NumberFormat.getInstance(LocalConfiguration.current.locales[0]).format(rating)
+    return pluralStringResource(R.plurals.rating_stars, if (rating == 1.0) 1 else 2, number)
 }
 
 @Preview(showBackground = true)

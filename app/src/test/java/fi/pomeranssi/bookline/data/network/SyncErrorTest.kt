@@ -58,12 +58,57 @@ class SyncErrorTest {
             """
             {"data":{"me":[{"user_books":[],"user_books_aggregate":{"aggregate":{"count":0}},"lists":[]}]}}
             """.trimIndent()
-        assertEquals(0, parseLibrary(status = 200, body = body, retryAfter = null).userBooks.size)
+        assertEquals(0, parseLibrary(status = 200, body = body).userBooks.size)
     }
+
+    @Test
+    fun `an unclear answer to a change counts as a lost one`() {
+        assertEquals(SyncError.NoAnswer, changeErrorOf(502, "<html>Bad gateway</html>"))
+        assertEquals(SyncError.NoAnswer, changeErrorOf(200, "<html>Hello</html>"))
+        assertEquals(SyncError.NoAnswer, changeErrorOf(200, """{"data":{"result":{"error":null,"user_book":{"id":1}}}}"""))
+    }
+
+    @Test
+    fun `a refused change keeps its reason`() {
+        assertEquals(SyncError.RateLimited(7), changeErrorOf(429, "{}", retryAfter = "7"))
+        assertEquals(SyncError.Other("No"), changeErrorOf(200, """{"errors":[{"message":"No"}]}"""))
+        assertEquals(
+            SyncError.Other("Record not found"),
+            changeErrorOf(200, """{"data":{"result":{"error":"Record not found","user_book":null}}}"""),
+        )
+    }
+
+    @Test
+    fun `an answer to a change without a row fails`() {
+        assertTrue(changeErrorOf(200, """{"data":{"result":{"error":null,"user_book":null}}}""") is SyncError.Other)
+        assertTrue(errorOf { ReadingChangeDto(error = null, reading = null).row() } is SyncError.Other)
+        assertEquals(SyncError.Other("No"), errorOf { CreatedListDto(errors = listOf("No")).newId() })
+        assertTrue(errorOf { DeletedDto(id = null).check() } is SyncError.Other)
+    }
+
+    @Test
+    fun `a failed search keeps its reason`() {
+        assertEquals(SyncError.Other("No"), errorOf { ResultDto(SearchDto(error = "No")).books() })
+        assertTrue(errorOf { ResultDto<SearchDto>().books() } is SyncError.Other)
+    }
+
+    private fun changeErrorOf(
+        status: Int,
+        body: String,
+        retryAfter: String? = null,
+    ): SyncError = errorOf { parseChange<ResultDto<UserBookChangeDto>>(status, body, retryAfter).result!!.row() }
+
+    private fun errorOf(block: () -> Unit): SyncError = assertThrows(SyncException::class.java) { block() }.error
 
     private fun errorOf(
         status: Int,
         body: String,
         retryAfter: String? = null,
-    ): SyncError = assertThrows(SyncException::class.java) { parseLibrary(status, body, retryAfter) }.error
+    ): SyncError = errorOf { parseLibrary(status, body, retryAfter) }
+
+    private fun parseLibrary(
+        status: Int,
+        body: String,
+        retryAfter: String? = null,
+    ): LibraryDto = parseAnswer<MeDto<LibraryDto>>(status, body, retryAfter).user()
 }

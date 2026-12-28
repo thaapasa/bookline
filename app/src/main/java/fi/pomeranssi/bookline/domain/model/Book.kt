@@ -11,6 +11,17 @@ data class Reading(
     val finishedAt: LocalDate?,
 )
 
+/**
+ * Whether the readings of a book tell already that it has this status, so that the status needs no new
+ * reading. A reading without dates counts as read, because the user can have forgotten the dates.
+ */
+fun ReadingStatus.fits(readings: List<Reading>): Boolean =
+    when (this) {
+        ReadingStatus.CurrentlyReading -> readings.any { it.startedAt != null && it.finishedAt == null }
+        ReadingStatus.Read -> readings.isNotEmpty()
+        ReadingStatus.WantToRead, ReadingStatus.Paused, ReadingStatus.DidNotFinish -> true
+    }
+
 /** A list that the user has made in Hardcover. */
 data class BookList(
     val id: Int,
@@ -38,6 +49,8 @@ data class Book(
     /** The main series comes first. */
     val series: List<SeriesEntry>,
     val lists: List<BookList>,
+    /** The place on the to-read list, or null if the user hasn't given the book a place. */
+    val toReadPosition: Int? = null,
 ) {
     val mainSeries: SeriesEntry?
         get() = series.firstOrNull()

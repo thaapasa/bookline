@@ -5,9 +5,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.DropdownMenu
@@ -19,9 +22,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +54,10 @@ import androidx.navigation.navArgument
 import fi.pomeranssi.bookline.R
 import fi.pomeranssi.bookline.booklineApp
 import fi.pomeranssi.bookline.ui.about.AboutScreen
+import fi.pomeranssi.bookline.ui.add.AddBookScreen
+import fi.pomeranssi.bookline.ui.add.AddBookViewModel
+import fi.pomeranssi.bookline.ui.common.LibraryEditor
+import fi.pomeranssi.bookline.ui.components.changeErrorText
 import fi.pomeranssi.bookline.ui.detail.BookDetailScreen
 import fi.pomeranssi.bookline.ui.detail.BookDetailViewModel
 import fi.pomeranssi.bookline.ui.library.LibraryScreen
@@ -68,6 +79,7 @@ import fi.pomeranssi.bookline.ui.timeline.TimelineViewModel
 
 private const val SETTINGS_ROUTE = "settings"
 private const val ABOUT_ROUTE = "about"
+private const val ADD_BOOK_ROUTE = "add_book"
 private const val BOOK_DETAIL_ROUTE = "book/{bookId}"
 private const val SERIES_DETAIL_ROUTE = "series_detail/{seriesId}"
 
@@ -88,7 +100,7 @@ private fun toReadViewModel(): ToReadViewModel {
     return viewModel(
         factory =
             viewModelFactory {
-                initializer { ToReadViewModel(app.settingsRepository, app.bookRepository, app.syncCoordinator) }
+                initializer { ToReadViewModel(app.settingsRepository, app.bookRepository, app.syncCoordinator, app.libraryEditor) }
             },
     )
 }
@@ -127,13 +139,24 @@ private fun settingsViewModel(): SettingsViewModel {
 }
 
 @Composable
+private fun addBookViewModel(): AddBookViewModel {
+    val app = LocalContext.current.booklineApp
+    return viewModel(
+        factory =
+            viewModelFactory {
+                initializer { AddBookViewModel(app.bookRepository, app.libraryEditor) }
+            },
+    )
+}
+
+@Composable
 private fun bookDetailViewModel(bookId: Int): BookDetailViewModel {
     val app = LocalContext.current.booklineApp
     return viewModel(
         key = "book_$bookId",
         factory =
             viewModelFactory {
-                initializer { BookDetailViewModel(app.bookRepository, bookId) }
+                initializer { BookDetailViewModel(app.bookRepository, app.libraryEditor, bookId) }
             },
     )
 }
@@ -176,6 +199,15 @@ fun BooklineApp() {
     val filteredSeries by seriesListVm.filteredSeries.collectAsState()
     val libraryState by libraryVm.uiState.collectAsState()
     val filteredBooks by libraryVm.filteredBooks.collectAsState()
+
+    val shownToRead = (toReadState as? ToReadUiState.Success)?.takeIf { currentDestination?.route == TopLevelRoute.ToRead.route }
+    val isReordering = shownToRead?.isReordering == true
+    val canAddBooks =
+        when (currentDestination?.route) {
+            TopLevelRoute.ToRead.route -> shownToRead != null && !isReordering
+            TopLevelRoute.Library.route -> libraryState is LibraryUiState.Success
+            else -> false
+        }
 
     val subtitle =
         when (currentDestination?.route) {
@@ -237,6 +269,13 @@ fun BooklineApp() {
                     allCollapsed = allCollapsed,
                     onCollapseAll = { timelineVm.collapseAll() },
                     onExpandAll = { timelineVm.expandAll() },
+                    showReorderToggle = shownToRead != null && shownToRead.books.size > 1,
+                    isReordering = isReordering,
+                    onReorderToggle = { toReadVm.setReordering(!isReordering) },
+                    showAddBook = canAddBooks,
+                    onAddBookClick = {
+                        navController.navigate(ADD_BOOK_ROUTE) { launchSingleTop = true }
+                    },
                 )
             }
         },
@@ -245,6 +284,7 @@ fun BooklineApp() {
                 BooklineBottomBar(
                     currentDestination = currentDestination,
                     onTabSelected = { route ->
+                        toReadVm.setReordering(false)
                         navController.navigate(route) {
                             popUpTo(navController.graph.findStartDestination().id) {
                                 inclusive = false
@@ -255,6 +295,7 @@ fun BooklineApp() {
                 )
             }
         },
+        snackbarHost = { ChangeErrorSnackbar(LocalContext.current.booklineApp.libraryEditor) },
     ) { innerPadding ->
         BooklineNavHost(
             navController = navController,
@@ -265,6 +306,24 @@ fun BooklineApp() {
             libraryVm = libraryVm,
         )
     }
+}
+
+/**
+ * Tells that a change to the library failed, until the user dismisses it. It's here and not on the page
+ * of the book, because the user can leave the page before the change ends.
+ */
+@Composable
+private fun ChangeErrorSnackbar(libraryEditor: LibraryEditor) {
+    val error by libraryEditor.lastError.collectAsState()
+    val hostState = remember { SnackbarHostState() }
+    val message = error?.let { changeErrorText(it) }
+    LaunchedEffect(message) {
+        if (message != null) {
+            hostState.showSnackbar(message, withDismissAction = true, duration = SnackbarDuration.Indefinite)
+            libraryEditor.dismissError()
+        }
+    }
+    SnackbarHost(hostState)
 }
 
 // ---------------------------------------------------------------------------
@@ -362,6 +421,13 @@ private fun BooklineNavHost(
                 onNavigateBack = { navController.popBackStack() },
             )
         }
+        composable(ADD_BOOK_ROUTE) {
+            AddBookScreen(
+                viewModel = addBookViewModel(),
+                onNavigateBack = { navController.popBackStack() },
+                onBookClick = ::navigateToBook,
+            )
+        }
         composable(
             route = BOOK_DETAIL_ROUTE,
             arguments = listOf(navArgument("bookId") { type = NavType.IntType }),
@@ -401,6 +467,11 @@ private fun BooklineTopBar(
     allCollapsed: Boolean = false,
     onCollapseAll: () -> Unit = {},
     onExpandAll: () -> Unit = {},
+    showReorderToggle: Boolean = false,
+    isReordering: Boolean = false,
+    onReorderToggle: () -> Unit = {},
+    showAddBook: Boolean = false,
+    onAddBookClick: () -> Unit = {},
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
 
@@ -430,6 +501,22 @@ private fun BooklineTopBar(
                             } else {
                                 stringResource(R.string.action_collapse_all)
                             },
+                    )
+                }
+            }
+            if (showReorderToggle) {
+                IconButton(onClick = onReorderToggle) {
+                    Icon(
+                        imageVector = if (isReordering) Icons.Default.Check else Icons.Default.SwapVert,
+                        contentDescription = stringResource(if (isReordering) R.string.action_done else R.string.action_reorder),
+                    )
+                }
+            }
+            if (showAddBook) {
+                IconButton(onClick = onAddBookClick) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = stringResource(R.string.add_book_title),
                     )
                 }
             }

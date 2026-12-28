@@ -1,9 +1,12 @@
 package fi.pomeranssi.bookline.data.network
 
-/** Why a sync failed. The UI turns this into text, because the text depends on the language. */
+/** Why a sync or a change failed. The UI turns this into text, because the text depends on the language. */
 sealed interface SyncError {
-    /** No answer from Hardcover, such as without a network connection. */
+    /** The request didn't reach Hardcover, such as without a network connection. */
     data object Network : SyncError
+
+    /** The request was sent, but the answer got lost. A change can have been saved or not. */
+    data object NoAnswer : SyncError
 
     /** Hardcover no longer accepts the user's sign-in, so the user has to sign in again. */
     data object SignInExpired : SyncError
@@ -22,6 +25,10 @@ sealed interface SyncError {
         val reason: String,
     ) : SyncError
 }
+
+/** Whether a new sign-in is the way to fix this. */
+val SyncError.needsSignIn: Boolean
+    get() = this == SyncError.SignInExpired || this is SyncError.MissingPermission
 
 /** Has no cause, because the message of the original exception can contain the user's data. */
 class SyncException(
