@@ -15,7 +15,8 @@ app overwrites the files.
     bar and the gesture bar of the phone.
   - `Navigation` holds the top bars and the bottom bar from `ui/navigation`.
   - `Components` holds the components in `ui/components`.
-  - `Screen parts` holds the parts that belong to one screen, such as the dialogs in Settings.
+  - `Screen parts` holds the parts of the screens, from the packages of `ui/`, such as the dialogs
+    in Book Detail. A few of them, such as `BookHeader`, are on two screens.
 - `Screens/`: one canvas per screen in the packages of `ui/`, such as `Timeline` for
   `TimelineScreen`.
 - `Assets/`: the images that the canvases use, copied from the resources of the app.
