@@ -19,7 +19,7 @@ public release**: see the open blockers below.
     > Bookline is an unofficial, third-party app. Not affiliated with, endorsed by, or sponsored by
     > Hardcover.
 - The About screen shows the disclaimer.
-- **Open** — the Play Store listing (EN + FI) still names Goodreads and Amazon.
+- The Play Store listing shows it in English and Finnish. The texts are in `assets/play-store`.
 
 ### 2. Privacy policy
 
@@ -101,7 +101,7 @@ are written for the website and don't mention the API:
 - [x] Replace the token with OAuth.
 - [x] Read the policies page of Hardcover.
 - [ ] Update the privacy policy.
-- [ ] Update the Play Store listing (EN + FI) and its screenshots.
+- [x] Update the Play Store listing (EN + FI) and its screenshots.
 - [x] Show the disclaimer, the license, the app version and a link to the privacy policy on the
       About screen.
 - [x] Disable backups: `android:allowBackup="false"` plus exclude-all `data_extraction_rules.xml` /
