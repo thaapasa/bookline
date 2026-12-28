@@ -195,7 +195,8 @@ private fun SectionHeader(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clickable { onToggle() }
+                // Without an indication, a pressed or focused header has no background.
+                .clickable(interactionSource = null, indication = null, onClick = onToggle)
                 .padding(top = topPadding, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
