@@ -110,7 +110,7 @@ are written for the website and don't mention the API:
 - [x] Show third-party license attributions in the app — static list in the About screen (all
       shipped libraries are Apache-2.0), link to the license text. List is hand-maintained; see
       CLAUDE.md.
-- [ ] Bump `versionName` and `versionCode` in `app/build.gradle.kts`.
+- [x] Bump `versionName` and `versionCode` in `app/build.gradle.kts`.
 - [ ] Test release build with shrinking/minification on a real device.
 - [ ] Build an App Bundle (`./gradlew bundleRelease`) — Play requires `.aab`, not APK — and enroll
       in Play App Signing (mandatory); keep a backup of the upload keystore.
