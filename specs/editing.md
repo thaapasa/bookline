@@ -12,6 +12,10 @@ the device.
 - [x] User can remove a reading. The app asks for a confirmation first.
 - [x] User can rate a book with half stars, and clear the rating.
 - [x] User can search Hardcover for books, and add one to the library.
+- [x] User can open the details of a book in the search results before adding it, and add it on that
+      page. What needs the book in the library, such as the status, the rating and the readings,
+      appears once the book is there.
+- [x] The page of a book that isn't in the library links only to the series that the library has.
 - [x] User can remove a book from the library. The app asks for a confirmation first.
 - [x] Books and lists that the app adds to Hardcover are private.
 - [x] If Hardcover doesn't accept a change, the app says so and shows the book as it was.

@@ -34,6 +34,12 @@ class HardcoverApi {
         text: String,
     ): List<SearchDocumentDto> = query<ResultDto<SearchDto>>(accessToken, SEARCH_QUERY, buildJsonObject { put("text", text) }).books()
 
+    /** Fetches one book of the catalog, or null if Hardcover has no such book. */
+    suspend fun fetchCatalogBook(
+        accessToken: String,
+        hardcoverBookId: Int,
+    ): BookDto? = query<BooksDto>(accessToken, CATALOG_BOOK_QUERY, buildJsonObject { put("id", hardcoverBookId) }).books.firstOrNull()
+
     /**
      * Fetches what the user's library and lists have about one book of the catalog. Unlike
      * [fetchLibrary], this returns the row also when its status is Ignored.
@@ -343,6 +349,21 @@ private fun <T : Any> rowOrThrow(
 
 internal fun <T> MeDto<T>.user(): T = me.singleOrNull() ?: throw SyncException(SyncError.Other("Hardcover sent an answer without a user"))
 
+private const val CATALOG_BOOK = """
+fragment CatalogBook on books {
+  id
+  title
+  description
+  pages
+  release_date
+  rating
+  image { url }
+  contributions(order_by: {id: asc}) { contribution author { name } }
+  featured_book_series_id
+  book_series(order_by: {id: asc}) { id position details series { id name } }
+}
+"""
+
 /** A row of the user's library. Every request asks for the same fields, so that one mapper reads them all. */
 private const val LIBRARY_BOOK = """
 fragment LibraryBook on user_books {
@@ -352,20 +373,9 @@ fragment LibraryBook on user_books {
   date_added
   user_book_reads(order_by: {id: asc}) { id started_at finished_at }
   edition { title pages release_date isbn_13 isbn_10 image { url } }
-  book {
-    id
-    title
-    description
-    pages
-    release_date
-    rating
-    image { url }
-    contributions(order_by: {id: asc}) { contribution author { name } }
-    featured_book_series_id
-    book_series(order_by: {id: asc}) { id position details series { id name } }
-  }
+  book { ...CatalogBook }
 }
-"""
+$CATALOG_BOOK"""
 
 /**
  * The user's own library. The status filter names the statuses that the app knows, so that a status
@@ -393,6 +403,12 @@ query UserBook(${'$'}id: Int!) {
   me { user_books(where: {id: {_eq: ${'$'}id}}) { ...LibraryBook } }
 }
 $LIBRARY_BOOK"""
+
+private const val CATALOG_BOOK_QUERY = """
+query Book(${'$'}id: Int!) {
+  books(where: {id: {_eq: ${'$'}id}}) { ...CatalogBook }
+}
+$CATALOG_BOOK"""
 
 private const val SEARCH_QUERY = """
 query Search(${'$'}text: String!) {

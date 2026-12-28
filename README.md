@@ -22,7 +22,7 @@ Bookline is an unofficial app. It is not affiliated with, endorsed by, or sponso
 - **Library** — all your books. Search by title or author, and filter by reading status or by your
   Hardcover lists.
 - **Add a Book** — search Hardcover by title, author or ISBN, and add a book to the ones that you
-  want to read. Tap the plus sign in To Read or Library.
+  want to read. Tap the plus sign in To Read or Library. Tap a result to see its details first.
 - **Did Not Finish** — books that you gave up have a gray cover and muted colors, so that they stand
   out from the books that you finished.
 

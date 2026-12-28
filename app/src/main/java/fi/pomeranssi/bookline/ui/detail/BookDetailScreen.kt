@@ -1,7 +1,6 @@
 package fi.pomeranssi.bookline.ui.detail
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -45,10 +43,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fi.pomeranssi.bookline.R
@@ -57,15 +53,12 @@ import fi.pomeranssi.bookline.domain.model.Reading
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import fi.pomeranssi.bookline.ui.common.DateFormatters
 import fi.pomeranssi.bookline.ui.common.PreviewData
-import fi.pomeranssi.bookline.ui.components.BookCover
 import fi.pomeranssi.bookline.ui.components.ConfirmationDialog
-import fi.pomeranssi.bookline.ui.components.HtmlText
 import fi.pomeranssi.bookline.ui.components.LoadingContent
 import fi.pomeranssi.bookline.ui.components.RatingStars
 import fi.pomeranssi.bookline.ui.components.ReadingStatusLabel
 import fi.pomeranssi.bookline.ui.theme.BooklineTheme
 import java.time.LocalDate
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -185,8 +178,6 @@ private fun BookDetailContent(
     onSeriesClick: (seriesId: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val uriHandler = LocalUriHandler.current
-    var showCoverDialog by remember { mutableStateOf(false) }
     var showRatingDialog by remember { mutableStateOf(false) }
     var showNewReadingDialog by remember { mutableStateOf(false) }
     var editedReading by remember { mutableStateOf<Reading?>(null) }
@@ -200,14 +191,16 @@ private fun BookDetailContent(
                 .padding(16.dp),
     ) {
         // Cover + title header
-        BookDetailHeader(
-            book = book,
-            canEdit = canEdit,
-            onCoverClick = { showCoverDialog = true },
-            onStatusChange = onStatusChange,
-            onRatingClick = { showRatingDialog = true },
+        BookHeader(
+            title = book.title,
+            authors = book.authors,
+            series = book.series,
+            coverUrl = book.coverUrl,
             onSeriesClick = onSeriesClick,
-        )
+        ) {
+            RatingButton(rating = book.rating, enabled = canEdit, onClick = { showRatingDialog = true })
+            StatusButton(book = book, enabled = canEdit, onStatusChange = onStatusChange)
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
         HorizontalDivider()
@@ -237,43 +230,7 @@ private fun BookDetailContent(
             Text(stringResource(R.string.reading_add))
         }
 
-        // Description
-        if (book.description != null) {
-            Spacer(modifier = Modifier.height(16.dp))
-            HorizontalDivider()
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.description_title),
-                style = MaterialTheme.typography.titleSmall,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            HtmlText(
-                html = book.description,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-        HorizontalDivider()
-        Spacer(modifier = Modifier.height(8.dp))
-        TextButton(onClick = { uriHandler.openUri(book.hardcoverUrl) }) {
-            Icon(
-                imageVector = Icons.Default.AutoStories,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(stringResource(R.string.hardcover))
-        }
-    }
-
-    // Full-screen cover dialog
-    if (showCoverDialog && book.coverUrl != null) {
-        FullScreenCoverDialog(
-            imageUrl = book.coverUrl,
-            title = book.title,
-            onDismiss = { showCoverDialog = false },
-        )
+        DescriptionAndLink(description = book.description, hardcoverUrl = book.hardcoverUrl)
     }
 
     if (showRatingDialog) {
@@ -327,55 +284,6 @@ private fun BookDetailContent(
                 onReadingRemove(reading)
             },
         )
-    }
-}
-
-@Composable
-private fun BookDetailHeader(
-    book: Book,
-    canEdit: Boolean,
-    onCoverClick: () -> Unit,
-    onStatusChange: (ReadingStatus) -> Unit,
-    onRatingClick: () -> Unit,
-    onSeriesClick: (seriesId: Int) -> Unit,
-) {
-    Row(modifier = Modifier.fillMaxWidth()) {
-        BookCover(
-            imageUrl = book.coverUrl,
-            contentDescription = stringResource(R.string.cover_of_book, book.title),
-            modifier =
-                Modifier
-                    .size(width = 120.dp, height = 180.dp)
-                    .clickable(onClick = onCoverClick),
-        )
-
-        Spacer(modifier = Modifier.width(16.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = book.title,
-                style = MaterialTheme.typography.titleLarge,
-            )
-
-            book.series.forEach { entry ->
-                Text(
-                    text = entry.label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable { onSeriesClick(entry.seriesId) },
-                )
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = book.authors.joinToString(", "),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            RatingButton(rating = book.rating, enabled = canEdit, onClick = onRatingClick)
-            StatusButton(book = book, enabled = canEdit, onStatusChange = onStatusChange)
-        }
     }
 }
 
@@ -515,48 +423,7 @@ private fun MetaSection(book: Book) {
             }
         }
 
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        // Average rating with stars
-        book.averageRating?.let { rating ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(R.string.meta_average_rating),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.width(120.dp),
-                )
-                RatingStars(
-                    rating = rating,
-                    starSize = 14.dp,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    showEmptyStars = true,
-                    // The number next to the stars tells the same.
-                    modifier = Modifier.clearAndSetSemantics {},
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = String.format(Locale.getDefault(), "%.2f", rating),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-
-        items.forEach { (label, value) ->
-            Row {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.width(120.dp),
-                )
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
-    }
+    MetaRows(averageRating = book.averageRating, items = items)
 }
 
 /** The start and end dates of a reading, or the one that Hardcover has. */

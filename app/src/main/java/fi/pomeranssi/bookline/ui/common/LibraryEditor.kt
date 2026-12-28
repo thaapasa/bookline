@@ -10,6 +10,7 @@ import fi.pomeranssi.bookline.data.network.UserBookDto
 import fi.pomeranssi.bookline.data.network.id
 import fi.pomeranssi.bookline.data.network.listsByBookId
 import fi.pomeranssi.bookline.data.network.toBook
+import fi.pomeranssi.bookline.data.network.toCatalogBook
 import fi.pomeranssi.bookline.data.network.toCatalogBooks
 import fi.pomeranssi.bookline.data.network.toReadings
 import fi.pomeranssi.bookline.data.repository.BookRepository
@@ -82,6 +83,15 @@ class LibraryEditor(
      * @throws SyncException when the search fails.
      */
     suspend fun search(text: String): List<CatalogBook> = syncCoordinator.read { hardcoverApi.search(it, text) }.toCatalogBooks()
+
+    /**
+     * Fetches one book of the catalog with the details that the search results lack.
+     *
+     * @throws SyncException when the request fails.
+     */
+    suspend fun fetchCatalogBook(hardcoverBookId: Int): CatalogBook =
+        syncCoordinator.read { hardcoverApi.fetchCatalogBook(it, hardcoverBookId) }?.toCatalogBook()
+            ?: throw SyncException(SyncError.Other("Hardcover didn't find the book"))
 
     /**
      * Adds a book of the catalog to the library as one that the user wants to read. If the library in

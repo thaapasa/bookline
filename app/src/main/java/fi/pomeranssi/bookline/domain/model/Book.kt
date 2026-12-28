@@ -76,7 +76,9 @@ data class Book(
     val statusDate: LocalDate?
         get() = if (status == ReadingStatus.DidNotFinish) latestReading?.finishedAt else lastReadAt
 
-    /** Hardcover redirects this to the page of the book. */
     val hardcoverUrl: String
-        get() = "https://hardcover.app/id/book/$hardcoverBookId"
+        get() = hardcoverUrl(hardcoverBookId)
 }
+
+/** Hardcover redirects this to the page of the book. */
+internal fun hardcoverUrl(hardcoverBookId: Int): String = "https://hardcover.app/id/book/$hardcoverBookId"

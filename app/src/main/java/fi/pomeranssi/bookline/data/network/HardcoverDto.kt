@@ -101,6 +101,11 @@ internal data class UserBooksDto(
 )
 
 @Serializable
+internal data class BooksDto(
+    val books: List<BookDto>,
+)
+
+@Serializable
 data class LibraryDto(
     @SerialName("user_books") val userBooks: List<UserBookDto>,
     @SerialName("user_books_aggregate") val userBooksAggregate: AggregateDto,

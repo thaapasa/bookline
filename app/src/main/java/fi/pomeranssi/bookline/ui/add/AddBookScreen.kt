@@ -56,6 +56,7 @@ fun AddBookScreen(
     viewModel: AddBookViewModel,
     onNavigateBack: () -> Unit,
     onBookClick: (bookId: Int) -> Unit,
+    onCatalogBookClick: (hardcoverBookId: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -88,6 +89,7 @@ fun AddBookScreen(
             addingBookIds = addingBookIds,
             onAddClick = viewModel::add,
             onBookClick = onBookClick,
+            onCatalogBookClick = onCatalogBookClick,
             modifier = Modifier.padding(innerPadding),
         )
     }
@@ -103,6 +105,7 @@ private fun AddBookContent(
     addingBookIds: Set<Int>,
     onAddClick: (CatalogBook) -> Unit,
     onBookClick: (bookId: Int) -> Unit,
+    onCatalogBookClick: (hardcoverBookId: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
@@ -158,6 +161,7 @@ private fun AddBookContent(
                                 isAdding = book.hardcoverBookId in addingBookIds,
                                 onAddClick = { onAddClick(book) },
                                 onBookClick = onBookClick,
+                                onCatalogBookClick = onCatalogBookClick,
                             )
                         }
                     }
@@ -185,8 +189,12 @@ private fun CatalogBookCard(
     isAdding: Boolean,
     onAddClick: () -> Unit,
     onBookClick: (bookId: Int) -> Unit,
+    onCatalogBookClick: (hardcoverBookId: Int) -> Unit,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        onClick = { if (libraryBookId != null) onBookClick(libraryBookId) else onCatalogBookClick(book.hardcoverBookId) },
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             BookCover(
                 imageUrl = book.coverUrl,
@@ -263,6 +271,7 @@ private fun AddBookContentPreview() {
             addingBookIds = setOf(PreviewData.toReadBooks[1].hardcoverBookId),
             onAddClick = {},
             onBookClick = {},
+            onCatalogBookClick = {},
         )
     }
 }
@@ -280,6 +289,7 @@ private fun AddBookContentFailedPreview() {
             addingBookIds = emptySet(),
             onAddClick = {},
             onBookClick = {},
+            onCatalogBookClick = {},
         )
     }
 }

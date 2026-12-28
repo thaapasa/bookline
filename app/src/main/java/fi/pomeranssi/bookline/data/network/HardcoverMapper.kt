@@ -97,6 +97,19 @@ fun List<SearchDocumentDto>.toCatalogBooks(): List<CatalogBook> =
         }
     }.distinctBy { it.hardcoverBookId }
 
+fun BookDto.toCatalogBook(): CatalogBook =
+    CatalogBook(
+        hardcoverBookId = id,
+        title = title.orEmpty(),
+        authors = authorNames(),
+        publishedYear = yearOf(releaseDate),
+        coverUrl = image?.url.orNullIfBlank(),
+        pages = pages.orNullIfZero(),
+        averageRating = rating?.takeIf { it > 0 },
+        description = description.orNullIfBlank(),
+        series = seriesEntries(),
+    )
+
 private fun parseDate(date: String): LocalDate =
     try {
         LocalDate.parse(date)

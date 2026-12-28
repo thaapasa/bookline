@@ -155,7 +155,8 @@ page of the book before the change ends.
 5. **Book detail** — cover, metadata, rating, readings, description; editing and removing the book;
    series names link to series detail
 6. **Series detail** — books in a series ordered by position
-7. **Add a book** — search the catalog of Hardcover, and add a book as Want to read
+7. **Add a book** — search the catalog of Hardcover, and add a book as Want to read; a result opens
+   its details, and the book detail page replaces them when the book is in the library
 8. **Settings** — language, Hardcover sign-in, data management
 
 ## Sync Safety

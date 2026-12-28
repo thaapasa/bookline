@@ -56,6 +56,8 @@ import fi.pomeranssi.bookline.booklineApp
 import fi.pomeranssi.bookline.ui.about.AboutScreen
 import fi.pomeranssi.bookline.ui.add.AddBookScreen
 import fi.pomeranssi.bookline.ui.add.AddBookViewModel
+import fi.pomeranssi.bookline.ui.add.CatalogBookScreen
+import fi.pomeranssi.bookline.ui.add.CatalogBookViewModel
 import fi.pomeranssi.bookline.ui.common.LibraryEditor
 import fi.pomeranssi.bookline.ui.components.changeErrorText
 import fi.pomeranssi.bookline.ui.detail.BookDetailScreen
@@ -80,6 +82,7 @@ import fi.pomeranssi.bookline.ui.timeline.TimelineViewModel
 private const val SETTINGS_ROUTE = "settings"
 private const val ABOUT_ROUTE = "about"
 private const val ADD_BOOK_ROUTE = "add_book"
+private const val CATALOG_BOOK_ROUTE = "catalog_book/{hardcoverBookId}"
 private const val BOOK_DETAIL_ROUTE = "book/{bookId}"
 private const val SERIES_DETAIL_ROUTE = "series_detail/{seriesId}"
 
@@ -145,6 +148,18 @@ private fun addBookViewModel(): AddBookViewModel {
         factory =
             viewModelFactory {
                 initializer { AddBookViewModel(app.bookRepository, app.libraryEditor) }
+            },
+    )
+}
+
+@Composable
+private fun catalogBookViewModel(hardcoverBookId: Int): CatalogBookViewModel {
+    val app = LocalContext.current.booklineApp
+    return viewModel(
+        key = "catalog_book_$hardcoverBookId",
+        factory =
+            viewModelFactory {
+                initializer { CatalogBookViewModel(app.bookRepository, app.libraryEditor, hardcoverBookId) }
             },
     )
 }
@@ -426,6 +441,26 @@ private fun BooklineNavHost(
                 viewModel = addBookViewModel(),
                 onNavigateBack = { navController.popBackStack() },
                 onBookClick = ::navigateToBook,
+                onCatalogBookClick = { navController.navigate("catalog_book/$it") { launchSingleTop = true } },
+            )
+        }
+        composable(
+            route = CATALOG_BOOK_ROUTE,
+            arguments = listOf(navArgument("hardcoverBookId") { type = NavType.IntType }),
+        ) { backStackEntry ->
+            val hardcoverBookId = backStackEntry.arguments?.getInt("hardcoverBookId") ?: return@composable
+            CatalogBookScreen(
+                viewModel = catalogBookViewModel(hardcoverBookId),
+                onNavigateBack = { navController.popBackStack() },
+                onAdded = { bookId ->
+                    // The user can have left the page while it was still fading out.
+                    if (navController.currentDestination?.route == CATALOG_BOOK_ROUTE) {
+                        navController.navigate("book/$bookId") {
+                            popUpTo(CATALOG_BOOK_ROUTE) { inclusive = true }
+                        }
+                    }
+                },
+                onSeriesClick = ::navigateToSeries,
             )
         }
         composable(

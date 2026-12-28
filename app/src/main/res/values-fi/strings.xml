@@ -151,6 +151,8 @@
     <string name="search_failed">Haku epäonnistui: %1$s</string>
     <string name="action_add">Lisää</string>
     <string name="in_library">Kirjastossa</string>
+    <string name="action_add_to_library">Lisää kirjastoon</string>
+    <string name="book_load_failed">Kirjan lataaminen epäonnistui: %1$s</string>
 
     <!-- Settings -->
     <string name="settings_title">Asetukset</string>
