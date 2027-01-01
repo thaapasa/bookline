@@ -160,6 +160,22 @@ internal fun EditionMetaRow(
     value: String?,
     enabled: Boolean,
     onClick: () -> Unit,
+) = EditableMetaRow(
+    label = stringResource(R.string.meta_edition),
+    value = value ?: stringResource(R.string.edition_unknown),
+    clickLabel = stringResource(R.string.action_change_edition),
+    enabled = enabled,
+    onClick = onClick,
+)
+
+/** A label and a value that the user can change with a tap, below [MetaRows]. */
+@Composable
+internal fun EditableMetaRow(
+    label: String,
+    value: String,
+    clickLabel: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -168,20 +184,20 @@ internal fun EditionMetaRow(
                 .fillMaxWidth()
                 .clickable(
                     enabled = enabled,
-                    onClickLabel = stringResource(R.string.action_change_edition),
+                    onClickLabel = clickLabel,
                     role = Role.Button,
                     onClick = onClick,
                 ).heightIn(min = 48.dp)
                 .dimUnless(enabled),
     ) {
         Text(
-            text = stringResource(R.string.meta_edition),
+            text = label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.width(120.dp),
         )
         Text(
-            text = value ?: stringResource(R.string.edition_unknown),
+            text = value,
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f),
         )

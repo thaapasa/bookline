@@ -161,18 +161,33 @@ class HardcoverApi {
 
     /** Makes the private list that has the order of the to-read list, and returns its id. */
     suspend fun createOrderList(accessToken: String): Int =
-        change<CreatedListDto>(
+        createList(
             accessToken,
-            CREATE_LIST,
             buildJsonObject {
-                putJsonObject("object") {
-                    put("name", "Bookline to read")
-                    put("description", "The order of your to-read list in Bookline. Keep this mark: $ORDER_LIST_MARKER")
-                    put("privacy_setting_id", PRIVATE)
-                    put("ranked", true)
-                }
+                put("name", "Bookline to read")
+                put("description", "The order of your to-read list in Bookline. Keep this mark: $ORDER_LIST_MARKER")
+                put("privacy_setting_id", PRIVATE)
+                put("ranked", true)
             },
-        ).newId()
+        )
+
+    /** Makes a private list, and returns its id. */
+    suspend fun createList(
+        accessToken: String,
+        name: String,
+    ): Int =
+        createList(
+            accessToken,
+            buildJsonObject {
+                put("name", name)
+                put("privacy_setting_id", PRIVATE)
+            },
+        )
+
+    private suspend fun createList(
+        accessToken: String,
+        list: JsonObject,
+    ): Int = change<CreatedListDto>(accessToken, CREATE_LIST, buildJsonObject { put("object", list) }).newId()
 
     /**
      * Adds books to the end of a list, and returns the ids of their rows by the ids of the books.

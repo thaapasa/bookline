@@ -60,6 +60,13 @@ data class BookListEntity(
     val name: String,
 )
 
+/** A Hardcover list of the user. Unlike `book_lists`, the table also has the lists without books. */
+@Entity(tableName = "user_lists")
+data class UserListEntity(
+    @PrimaryKey val id: Int,
+    val name: String,
+)
+
 /**
  * A row of the Hardcover list that has the order of the to-read list. The table has every row, also of
  * a book that isn't in the library.

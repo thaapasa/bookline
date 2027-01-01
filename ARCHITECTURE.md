@@ -1,6 +1,6 @@
 # Bookline — Architecture
 
-> **Last updated:** 2026-12-28
+> **Last updated:** 2027-01-01
 
 ## Overview
 
@@ -40,7 +40,7 @@ Single `:app` module — no multi-module split planned unless complexity grows.
 fi.pomeranssi.bookline
 ├── data                          # Data layer
 │   ├── db                        # Room database
-│   │   ├── LibraryEntities       # Tables for books, readings, series, lists, the to-read order and the time of the last sync
+│   │   ├── LibraryEntities       # Tables for books, readings, series, the lists of the books, all lists, the to-read order and the time of the last sync
 │   │   ├── LibraryDao            # Observes all books, and replaces one or all of them in one transaction
 │   │   └── BooklineDatabase
 │   ├── network                   # Hardcover GraphQL API
@@ -48,7 +48,7 @@ fi.pomeranssi.bookline
 │   │   ├── HardcoverAuth         # OAuth sign-in, renewing and revoking the tokens
 │   │   ├── HardcoverHttp         # Sends requests, and turns failures into a SyncError
 │   │   ├── HardcoverDto          # The JSON of the API as data classes
-│   │   ├── HardcoverMapper       # JSON classes → Book, Edition and OrderList
+│   │   ├── HardcoverMapper       # JSON classes → Book, Edition, BookList and OrderList
 │   │   └── SyncError             # Why a sync or a change failed
 │   └── repository
 │       ├── BookRepository        # The saved books, and the series and the to-read list made from them
@@ -88,6 +88,7 @@ fi.pomeranssi.bookline
 │   │   ├── SeriesDetailScreen    # Books in a series ordered by position
 │   │   └── SeriesDetailViewModel # Loads one series by id
 │   ├── detail                    # Book detail screen, and the dialogs for the rating and the dates of a reading
+│   │   ├── ListsDialog           # Dialog where the user chooses the lists of a book and names a new one
 │   │   ├── EditionPicker         # Loads and filters the editions, owned by the ViewModel of a page
 │   │   └── EditionSheet          # Bottom sheet where the user chooses an edition
 │   ├── add                       # Searches Hardcover and adds a book, opened from To read and Library
@@ -145,6 +146,14 @@ Adding a book first reads what the library in Hardcover has about it. The saved 
 and an add would overwrite the fields of a book that is in the library already. If the library has
 the book, the app changes only the edition, and only if the user chose another one.
 
+Changing the lists of a book takes several requests. The app first reads which lists have the book,
+because taking it off a list needs the id of its row, and the app doesn't save those ids. An old id
+would give no error, so the app would wrongly show the book as removed. `ListsDialog` passes on only
+the lists that the user changed, so a list that the book got on the website stays as it is. The app
+first takes the book off lists, then adds it to others, and makes the new list last. It saves each
+step when it succeeds. If a later step fails, the app keeps the earlier ones, because Hardcover has
+them too.
+
 The app saves the answer, because Hardcover changes readings and statuses on its own when a book
 changes. The screens show the old values until the answer comes, so a refused change needs no undo.
 `BooklineApp` shows the error of a failed change on every screen, because the user can leave the
@@ -157,7 +166,7 @@ page of the book before the change ends.
 3. **To read** — books with the status Want to read, in the user's order
 4. **Library** — all books with search (title/author), and filters by list and reading status
 5. **Book detail** — cover, metadata, rating, readings, description; editing and removing the book;
-   choosing the edition; series names link to series detail
+   choosing the edition and the lists; series names link to series detail
 6. **Series detail** — books in a series ordered by position
 7. **Add a book** — search the catalog of Hardcover, and add a book as Want to read; a result opens
    its details, where the user can choose the edition, and the book detail page replaces them when
@@ -206,8 +215,8 @@ offline.
   can't do that, because the user can rename the list or have another one with the same name. If the
   user removes the mark, the list becomes a normal list that the app doesn't change. This takes
   effect after the next sync. Until then, the app uses the list that it knows.
-- **Hidden**: `HardcoverMapper` leaves the list out of the lists of the books, so no screen shows
-  it.
+- **Hidden**: `HardcoverMapper` leaves the list out of the lists of the books and out of the lists
+  that the user can choose from, so no screen shows it.
 - **Books without a place** come first, with the latest added first.
 - **Moving a book** gives a place to it and to every book below it, because the books without a
   place always come first. `ToReadOrder` calculates this.

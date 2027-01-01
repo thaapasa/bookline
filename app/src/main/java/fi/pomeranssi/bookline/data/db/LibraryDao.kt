@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.Upsert
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import kotlinx.coroutines.flow.Flow
 
@@ -12,6 +13,12 @@ abstract class LibraryDao {
     @Transaction
     @Query("SELECT * FROM books")
     abstract fun observeBooks(): Flow<List<BookRow>>
+
+    @Query("SELECT * FROM user_lists")
+    abstract fun observeUserLists(): Flow<List<UserListEntity>>
+
+    @Upsert
+    abstract suspend fun saveUserLists(rows: List<UserListEntity>)
 
     /** Null when no sync has succeeded since the books were last deleted. */
     @Query("SELECT syncedAtMs FROM sync_info")
@@ -50,6 +57,7 @@ abstract class LibraryDao {
     @Transaction
     open suspend fun replaceAll(
         rows: List<BookRow>,
+        userLists: List<UserListEntity>,
         places: List<ToReadPlaceEntity>,
         syncInfo: SyncInfoEntity,
     ) {
@@ -58,6 +66,7 @@ abstract class LibraryDao {
         insertReadings(rows.flatMap { it.readings })
         insertSeries(rows.flatMap { it.series })
         insertLists(rows.flatMap { it.lists })
+        saveUserLists(userLists)
         insertPlaces(places)
         insertSyncInfo(syncInfo)
     }
@@ -86,6 +95,7 @@ abstract class LibraryDao {
         deleteReadings()
         deleteSeries()
         deleteLists()
+        deleteUserLists()
         deletePlaces()
         deleteSyncInfo()
     }
@@ -131,6 +141,9 @@ abstract class LibraryDao {
 
     @Query("DELETE FROM book_lists")
     protected abstract suspend fun deleteLists()
+
+    @Query("DELETE FROM user_lists")
+    protected abstract suspend fun deleteUserLists()
 
     @Query("DELETE FROM to_read_places")
     protected abstract suspend fun deletePlaces()

@@ -30,6 +30,11 @@ the device.
       Hardcover has them.
 - [x] User can filter the editions by language.
 - [x] If the user doesn't choose an edition, Hardcover chooses it.
+- [x] User can choose which of their Hardcover lists have a book, on the page of a book in the
+      library. The choices include the lists that have no books yet.
+- [x] User can make a new list in the same place by giving it a name. The book goes on the new list.
+- [x] The app doesn't offer the lists that it hides elsewhere, such as the one that has the order of
+      the [to-read list](to-read.md).
 - [x] User can remove a book from the library. The app asks for a confirmation first.
 - [x] Books and lists that the app adds to Hardcover are private.
 - [x] If Hardcover doesn't accept a change, the app says so and shows the book as it was.
@@ -43,6 +48,10 @@ the device.
   anywhere, so signing in again is fine. A public release would make this matter.
 - Choosing the edition of a single reading. The app doesn't show the editions of readings.
 - Merging stray copies of a book. That is done in Hardcover.
+- Renaming, deleting and reordering lists, and changing their privacy. That is done in Hardcover.
+- Choosing the lists of a book that isn't in the library. User can add the book first.
+- A confirmation before taking a book off a list. User can add the book back, although it then goes
+  to the end of the list.
 
 ## Free choices
 
@@ -70,3 +79,6 @@ Hardcover changes readings on its own when a book changes. These cases were test
 - Hardcover accepts an edition of another book without an error, so the app must check it.
 - Removing a book or a reading that doesn't exist gives no error. The answer has the id that was
   sent.
+- Taking a book off a list needs the id of its row on the list. Removing a row that is gone gives no
+  error.
+- The notes about lists in [To read](to-read.md#technical-notes) apply to every list.

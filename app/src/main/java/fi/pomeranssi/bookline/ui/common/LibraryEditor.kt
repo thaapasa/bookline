@@ -8,6 +8,7 @@ import fi.pomeranssi.bookline.data.network.SyncError
 import fi.pomeranssi.bookline.data.network.SyncException
 import fi.pomeranssi.bookline.data.network.UserBookDto
 import fi.pomeranssi.bookline.data.network.id
+import fi.pomeranssi.bookline.data.network.listRowIds
 import fi.pomeranssi.bookline.data.network.listsByBookId
 import fi.pomeranssi.bookline.data.network.toBook
 import fi.pomeranssi.bookline.data.network.toCatalogBook
@@ -75,6 +76,9 @@ class LibraryEditor(
 
     /** When the app last added or removed each book, by [Book.hardcoverBookId]. Works like [savedAtMs]. */
     private val addedOrRemovedAtMs = mutableMapOf<Int, Long>()
+
+    /** When the app last changed the lists of each book, by [Book.hardcoverBookId]. Works like [savedAtMs]. */
+    private val listsChangedAtMs = mutableMapOf<Int, Long>()
 
     fun dismissError() {
         _lastError.value = null
@@ -195,6 +199,62 @@ class LibraryEditor(
     /** Hardcover accepts the edition of another book without an error. */
     private fun Edition.checkBook(expectedBookId: Int) {
         if (hardcoverBookId != expectedBookId) throw SyncException(SyncError.Other("The edition belongs to another book"))
+    }
+
+    /**
+     * Puts a book on lists and takes it off others. If [newListName] isn't null, also makes a private
+     * list with that name for the book.
+     *
+     * Each step is saved when it succeeds, because Hardcover keeps the earlier steps if a later one
+     * fails.
+     */
+    fun changeLists(
+        book: Book,
+        listsToAdd: List<BookList>,
+        listsToRemove: List<BookList>,
+        newListName: String?,
+    ) = changeBook(book.id) {
+        val hardcoverBookId = book.hardcoverBookId
+        // The row ids are fetched and not saved, because removing an old row id gives no error, and the
+        // app would then show a book as removed although it is still on the list.
+        listsChangedAtMs[hardcoverBookId]?.let { waitForReads(it) }
+        val library = request { hardcoverApi.fetchLibraryFor(it, hardcoverBookId) }
+        val rowIds = library.listRowIds(hardcoverBookId)
+        var lists = library.listsByBookId()[hardcoverBookId].orEmpty()
+        saveLists(book.id, lists)
+
+        val rowsToDelete = listsToRemove.flatMap { rowIds[it.id].orEmpty() }
+        if (rowsToDelete.isNotEmpty()) {
+            rowsToDelete.chunked(MAX_FIELDS).forEach { ids ->
+                request { hardcoverApi.deleteListRows(it, ids) }
+                listsChangedAtMs[hardcoverBookId] = SystemClock.elapsedRealtime()
+            }
+            val removedIds = listsToRemove.map { it.id }.toSet()
+            lists = lists.filter { it.id !in removedIds }
+            saveLists(book.id, lists)
+        }
+
+        suspend fun add(list: BookList) {
+            request { hardcoverApi.addListRows(it, list.id, listOf(hardcoverBookId)) }
+            listsChangedAtMs[hardcoverBookId] = SystemClock.elapsedRealtime()
+            lists = lists + list
+            saveLists(book.id, lists)
+        }
+        // Adding a book again could move it on the list.
+        listsToAdd.filter { it.id !in rowIds }.forEach { add(it) }
+        if (newListName != null) {
+            val newList = BookList(id = request { hardcoverApi.createList(it, newListName) }, name = newListName)
+            save { bookRepository.saveList(newList) }
+            add(newList)
+        }
+    }
+
+    /** Doesn't set [savedAtMs], because the lists don't tell whether the saved status is up to date. */
+    private suspend fun SyncCoordinator.Change.saveLists(
+        bookId: Int,
+        lists: List<BookList>,
+    ) {
+        savedBook(bookId)?.let { book -> save { bookRepository.saveBook(book.copy(lists = lists)) } }
     }
 
     /** Null clears a date. */

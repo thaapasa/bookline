@@ -112,4 +112,21 @@ c7a2275b6761a40c fr comp axes[selected[off,on]] p(480,460) s(227.16,72) f[] st[(
     2954b7f5bac91765 inst(Icon,canvas(Components/Icons),emb) at(name(close)) mid(4ea24686d43dd2bb) mref(8a2a777fcd06aaca) p(12,12) s(24,24) f[] "icon"
       bdbc7ac56f813be4 v(nodes[(0,14,1.4100000000000001,st),(1,12.59,0,st),(2,7,5.59,st),(3,1.4100000000000001,0,st),(4,0,1.4100000000000001,st),(5,5.59,7,st),(6,0,12.59,st),(7,1.4100000000000001,14,st),(8,7,8.41,st),(9,12.59,14,st),(10,14,12.59,st),(11,8.41,7,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,7,8,0,0,0,0),(8,8,9,0,0,0,0),(9,9,10,0,0,0,0),(10,10,11,0,0,0,0),(11,0,11,0,0,0,0)],regions[(0-11+10-9-8-7-6-5-4-3-2-1-)]) mref(09019cae5be8407e) ov[fills] carry[] p(5,5) s(14,14) "glyph"
         vr(r1) f[(1fee0b297dafbf10,tok(color.inverseOnSurface,#F5EFF7))]
+c4d11b0778e72db5 fr comp axes[checked[off,on]] p(480,760) s(112,64) f[] st[(d504bbd040b5ef3a,#7C6BF0,w(1),dash(10,5))] rd(16) "Checkbox"
+  654b60b654bfcec2 fr variant(checked(off)) p(20,20) s(24,24) f[] "Checkbox off"
+    651e93be305d30f7 r mref(651e93be305d30f7) p(3,3) s(18,18) f[] st[(4e2ac82f8c8e6752,tok(color.onSurfaceVariant,#49454F),w(2:$stroke.thick),pos(i))] rd(2:$space.2) "box"
+  a594f6ff5fc7951a fr variant(checked(on)) p(68,20) s(24,24) f[] "Checkbox on"
+    730c1f3420684083 r mref(651e93be305d30f7) p(3,3) s(18,18) f[(a44ba8d174e3550c,tok(color.primary,#6650A4))] rd(2:$space.2) "box"
+    d426607cb7c76df6 inst(Icon,canvas(Components/Icons),emb) at(name(check)) ov[size] mid(4ea24686d43dd2bb) mref(d426607cb7c76df6) p(4,4) s(16,16) f[] "check"
+      29013f4dd5f92223 v(nodes[(0,3.73,7.049999999999999,st),(1,0.9500000000000002,4.27,st),(2,0,5.209999999999999,st),(3,3.73,8.94,st),(4,11.73,0.94,st),(5,10.790000000000001,0,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,4,5,0,0,0,0),(5,0,5,0,0,0,0)],regions[(0-5+4-3-2-1-)]) mref(09019cae5be8407e) ov[fills] p(2.27,3.73) s(11.73,8.94) "glyph"
+        vr(r1) f[(e88f1d702eb1dfc5,tok(color.onPrimary,#FFFFFF))]
+4dce312ab3d70db2 fr comp axes[state[empty,filled]] p(480,860) s(592,104) f[] st[(89900e27c78ba638,#7C6BF0,w(1),dash(10,5))] rd(16) "OutlinedTextField"
+  6ce146687cb8b499 fr variant(state(empty)) p(20,20) s(264,64) f[] "OutlinedTextField empty"
+    dc19d859ae38979d al(h,y(c),pad(0:$space.0,16:$space.16,0:$space.0,16:$space.16)) mref(dc19d859ae38979d) p(0,8) s(264,56) f[] st[(e9bc93014992cb13,tok(color.outline,#79747E),w(1:$stroke.thin),pos(i))] rd(4:$shape.extraSmall) pin(lr,t) "box"
+      c5207e13ba172f52 t("Name of the new list",Roboto,16,r,align(l),lh(1.5),ls(0.5px)) mref(c5207e13ba172f52) p(16,16) s(fill,hug:24) ext(232,) f[(4ff3c329cd289946,tok(color.onSurfaceVariant,#49454F))] $typography.bodyLarge "label"
+  4e21c444b8417d80 fr variant(state(filled)) p(308,20) s(264,64) f[] "OutlinedTextField filled"
+    b83142eb1a086ce7 al(h,y(c),pad(0:$space.0,16:$space.16,0:$space.0,16:$space.16)) mref(dc19d859ae38979d) p(0,8) s(264,56) f[] st[(8da3a4633f1955d7,tok(color.primary,#6650A4),w(2:$stroke.thick),pos(i))] rd(4:$shape.extraSmall) pin(lr,t) "box"
+      55c89c3eec483ea6 t("Rainy day reads",Roboto,16,r,align(l),lh(1.5),ls(0.5px)) mref(c5207e13ba172f52) p(16,16) s(fill,hug:24) ext(232,) f[(ff64e33692ae6ed7,tok(color.onSurface,#1D1B20))] $typography.bodyLarge "text"
+    0f708e8f42911c2b al(h,pad(0:$space.0,4:$space.4,0:$space.0,4:$space.4)) mref(0f708e8f42911c2b) p(12,0) s(hug:125.67,hug:16) f[(132ed2b5678ad863,tok(color.surfaceContainerHigh,#ECE6F0))] "label area"
+      a1cb5569691e0fea t("Name of the new list",Roboto,12,r,align(l),lh(1.3333),ls(0.4px)) mref(a1cb5569691e0fea) p(4,0) s(hug:117.67,hug:16) f[(fc883901178fcd1d,tok(color.primary,#6650A4))] $typography.bodySmall "label"
 bp:end

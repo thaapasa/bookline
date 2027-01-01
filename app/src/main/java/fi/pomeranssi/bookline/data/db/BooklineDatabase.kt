@@ -12,10 +12,11 @@ import androidx.room.TypeConverters
         ReadingEntity::class,
         BookSeriesEntity::class,
         BookListEntity::class,
+        UserListEntity::class,
         ToReadPlaceEntity::class,
         SyncInfoEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = false,
 )
 @TypeConverters(Converters::class)

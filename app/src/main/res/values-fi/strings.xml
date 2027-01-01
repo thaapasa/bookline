@@ -126,6 +126,12 @@
     <string name="meta_published">Julkaistu</string>
     <string name="meta_date_added">Lisätty</string>
     <string name="meta_lists">Listat</string>
+    <string name="lists_none">Ei millään listalla</string>
+    <string name="action_change_lists">Muuta listoja</string>
+    <string name="lists_choose_title">Valitse listat</string>
+    <string name="lists_empty">Sinulla ei ole vielä listoja Hardcoverissa.</string>
+    <string name="list_new">Uusi lista</string>
+    <string name="list_new_name">Uuden listan nimi</string>
     <string name="meta_edition">Painos</string>
     <string name="edition_by_hardcover">Hardcover valitsee</string>
     <string name="edition_unknown">Ei tiedossa</string>

@@ -36,6 +36,7 @@ Bookline is an unofficial app. It is not affiliated with, endorsed by, or sponso
   readings, and remove the book from your library.
 - Choose the edition of the book, such as a translation or an audiobook. You can filter the editions
   by language. The title, cover, page count and ISBN come from the edition that you choose.
+- Choose which of your Hardcover lists have the book, or make a new private list for it.
 - All series of the book, with links to them
 - The start and end dates of every reading
 - Average rating, ISBN, page count, publication year, date added, and your lists that have the book

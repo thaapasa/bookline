@@ -125,14 +125,37 @@ class HardcoverMapperTest {
                 list(id = 3, name = "Other", slug = null, bookIds = listOf(999)),
             )
 
+        val library = library(listOf(userBook()), lists).toLibrary()
+
+        assertEquals(listOf(BookList(id = 2, name = "Favorites")), library.books.single().lists)
+    }
+
+    @Test
+    fun `the lists of the library include an empty one, but not the internal one`() {
+        val lists =
+            listOf(
+                list(id = 1, name = "Owned", slug = "owned", bookIds = listOf(100)),
+                list(id = 2, name = "Favorites", slug = "favorites", bookIds = listOf(100)),
+                list(id = 3, name = "Empty", slug = "empty", bookIds = emptyList()),
+            )
+
         assertEquals(
-            listOf(BookList(id = 2, name = "Favorites")),
-            library(listOf(userBook()), lists)
-                .toLibrary()
-                .books
-                .single()
-                .lists,
+            listOf(BookList(id = 2, name = "Favorites"), BookList(id = 3, name = "Empty")),
+            library(listOf(userBook()), lists).toLibrary().lists,
         )
+    }
+
+    @Test
+    fun `the row ids have every row of the book, but none of a hidden list`() {
+        val lists =
+            listOf(
+                list(id = 1, name = "Owned", slug = "owned", bookIds = listOf(100)),
+                list(id = 2, name = "Twice", slug = "twice", bookIds = listOf(100, 999, 100)),
+                list(id = 3, name = "Other", slug = "other", bookIds = listOf(999)),
+                list(id = 4, name = "Order", slug = "order", bookIds = listOf(100)).copy(description = ORDER_LIST_MARKER),
+            )
+
+        assertEquals(mapOf(2 to listOf(20, 22)), library(listOf(userBook()), lists).listRowIds(100))
     }
 
     @Test
@@ -144,6 +167,7 @@ class HardcoverMapperTest {
         val library = library(listOf(userBook()), listOf(order)).toLibrary()
 
         assertEquals(emptyList<BookList>(), library.books.single().lists)
+        assertEquals(emptyList<BookList>(), library.lists)
         assertEquals(OrderList(id = 5, rows = listOf(OrderRow(50, 999, 0), OrderRow(51, 100, 1))), library.orderList)
     }
 
@@ -157,6 +181,7 @@ class HardcoverMapperTest {
         val library = library(listOf(userBook()), lists).toLibrary()
 
         assertEquals(6, library.orderList?.id)
+        assertEquals(emptyList<BookList>(), library.lists)
         assertEquals(emptyList<BookList>(), library.books.single().lists)
     }
 

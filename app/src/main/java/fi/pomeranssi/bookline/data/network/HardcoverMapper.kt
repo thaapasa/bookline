@@ -18,14 +18,18 @@ import java.text.Normalizer
 import java.time.DateTimeException
 import java.time.LocalDate
 
-/** What a sync saves. [orderList] is null until the user changes the order of the to-read list. */
+/**
+ * What a sync saves. [lists] has also the lists without books. [orderList] is null until the user
+ * changes the order of the to-read list.
+ */
 data class Library(
     val books: List<Book>,
+    val lists: List<BookList>,
     val orderList: OrderList?,
 )
 
 /**
- * Turns the answer of Hardcover into books and the order of the to-read list.
+ * Turns the answer of Hardcover into books, lists and the order of the to-read list.
  *
  * @throws SyncException when books or rows of lists are missing from the answer, because the sync
  * would then delete them from the device.
@@ -39,6 +43,7 @@ fun LibraryDto.toLibrary(): Library {
     val listsByBookId = listsByBookId()
     return Library(
         books = userBooks.map { it.toBook(lists = listsByBookId[it.book.id].orEmpty()) },
+        lists = visibleLists.map { it.toBookList() },
         orderList = lists.filter { it.isOrderList }.minByOrNull { it.id }?.toOrderList(),
     )
 }
@@ -51,11 +56,25 @@ private fun ListDto.toOrderList(): OrderList =
 
 /** The user's lists that have each book, by the id of the book in the catalog. */
 fun LibraryDto.listsByBookId(): Map<Int, List<BookList>> =
-    lists
-        .filter { it.slug != INTERNAL_LIST_SLUG && !it.isOrderList }
-        .flatMap { list -> list.books.map { it.bookId to BookList(id = list.id, name = list.name) } }
+    visibleLists
+        .flatMap { list -> list.books.map { it.bookId to list.toBookList() } }
         .distinct()
         .groupBy({ it.first }, { it.second })
+
+/**
+ * The ids of the rows that a book of the catalog has on the user's lists, by the id of the list. A book
+ * can be on a list twice.
+ */
+fun LibraryDto.listRowIds(hardcoverBookId: Int): Map<Int, List<Int>> =
+    visibleLists
+        .associate { list -> list.id to list.books.filter { it.bookId == hardcoverBookId }.map { it.id } }
+        .filterValues { it.isNotEmpty() }
+
+/** The lists that the app shows to the user. */
+private val LibraryDto.visibleLists: List<ListDto>
+    get() = lists.filter { it.slug != INTERNAL_LIST_SLUG && !it.isOrderList }
+
+private fun ListDto.toBookList() = BookList(id = id, name = name)
 
 /** @throws SyncException when the app can't read a value. */
 fun UserBookDto.toBook(lists: List<BookList>): Book {

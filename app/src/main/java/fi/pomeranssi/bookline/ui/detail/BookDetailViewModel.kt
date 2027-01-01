@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fi.pomeranssi.bookline.data.repository.BookRepository
 import fi.pomeranssi.bookline.domain.model.Book
+import fi.pomeranssi.bookline.domain.model.BookList
 import fi.pomeranssi.bookline.domain.model.Edition
 import fi.pomeranssi.bookline.domain.model.Reading
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
@@ -20,9 +21,18 @@ class BookDetailViewModel(
     private val bookId: Int,
 ) : ViewModel() {
     val uiState: StateFlow<BookDetailUiState> =
-        combine(bookRepository.observeBook(bookId), libraryEditor.savingBookIds) { book, savingBookIds ->
+        combine(
+            bookRepository.observeBook(bookId),
+            bookRepository.observeLists(),
+            libraryEditor.savingBookIds,
+        ) { book, lists, savingBookIds ->
             if (book != null) {
-                BookDetailUiState.Success(book = book, isSaving = bookId in savingBookIds)
+                BookDetailUiState.Success(
+                    book = book,
+                    // A change can find a list of the book that is newer than the last sync.
+                    lists = (lists + book.lists).distinctBy { it.id }.sortedBy { it.name.lowercase() },
+                    isSaving = bookId in savingBookIds,
+                )
             } else {
                 BookDetailUiState.Gone
             }
@@ -41,6 +51,13 @@ class BookDetailViewModel(
         book: Book,
         edition: Edition,
     ) = libraryEditor.setEdition(book, edition)
+
+    fun changeLists(
+        book: Book,
+        listsToAdd: List<BookList>,
+        listsToRemove: List<BookList>,
+        newListName: String?,
+    ) = libraryEditor.changeLists(book, listsToAdd, listsToRemove, newListName)
 
     fun setReadingDates(
         reading: Reading,
@@ -66,6 +83,8 @@ sealed interface BookDetailUiState {
 
     data class Success(
         val book: Book,
+        /** The lists that the user can choose from. */
+        val lists: List<BookList>,
         /** Whether a change to the book is on its way to Hardcover. */
         val isSaving: Boolean,
     ) : BookDetailUiState

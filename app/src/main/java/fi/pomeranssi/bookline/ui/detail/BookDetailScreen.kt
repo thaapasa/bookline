@@ -50,6 +50,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fi.pomeranssi.bookline.R
 import fi.pomeranssi.bookline.domain.model.Book
+import fi.pomeranssi.bookline.domain.model.BookList
 import fi.pomeranssi.bookline.domain.model.Reading
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import fi.pomeranssi.bookline.ui.common.DateFormatters
@@ -108,10 +109,12 @@ fun BookDetailScreen(
                 Box(modifier = Modifier.padding(innerPadding)) {
                     BookDetailContent(
                         book = state.book,
+                        lists = state.lists,
                         canEdit = !state.isSaving,
                         onStatusChange = { viewModel.setStatus(state.book, it) },
                         onRatingChange = viewModel::setRating,
                         onEditionClick = { showEditions = true },
+                        onListsChange = { toAdd, toRemove, newName -> viewModel.changeLists(state.book, toAdd, toRemove, newName) },
                         onReadingChange = viewModel::setReadingDates,
                         onReadingAdd = viewModel::addReading,
                         onReadingRemove = viewModel::removeReading,
@@ -184,10 +187,12 @@ private fun BookMenu(
 @Composable
 private fun BookDetailContent(
     book: Book,
+    lists: List<BookList>,
     canEdit: Boolean,
     onStatusChange: (ReadingStatus) -> Unit,
     onRatingChange: (Double?) -> Unit,
     onEditionClick: () -> Unit,
+    onListsChange: (listsToAdd: List<BookList>, listsToRemove: List<BookList>, newListName: String?) -> Unit,
     onReadingChange: (reading: Reading, startedAt: LocalDate?, finishedAt: LocalDate?) -> Unit,
     onReadingAdd: (startedAt: LocalDate?, finishedAt: LocalDate?) -> Unit,
     onReadingRemove: (Reading) -> Unit,
@@ -195,6 +200,7 @@ private fun BookDetailContent(
     modifier: Modifier = Modifier,
 ) {
     var showRatingDialog by remember { mutableStateOf(false) }
+    var showListsDialog by remember { mutableStateOf(false) }
     var showNewReadingDialog by remember { mutableStateOf(false) }
     var editedReading by remember { mutableStateOf<Reading?>(null) }
     var readingToRemove by remember { mutableStateOf<Reading?>(null) }
@@ -229,6 +235,13 @@ private fun BookDetailContent(
             enabled = canEdit,
             onClick = onEditionClick,
         )
+        EditableMetaRow(
+            label = stringResource(R.string.meta_lists),
+            value = book.lists.joinToString(", ") { it.name }.ifEmpty { stringResource(R.string.lists_none) },
+            clickLabel = stringResource(R.string.action_change_lists),
+            enabled = canEdit,
+            onClick = { showListsDialog = true },
+        )
 
         // Readings
         Spacer(modifier = Modifier.height(16.dp))
@@ -261,6 +274,18 @@ private fun BookDetailContent(
             onSave = { rating ->
                 showRatingDialog = false
                 onRatingChange(rating)
+            },
+        )
+    }
+
+    if (showListsDialog) {
+        ListsDialog(
+            lists = lists,
+            bookLists = book.lists,
+            onDismiss = { showListsDialog = false },
+            onSave = { listsToAdd, listsToRemove, newListName ->
+                showListsDialog = false
+                onListsChange(listsToAdd, listsToRemove, newListName)
             },
         )
     }
@@ -442,9 +467,6 @@ private fun MetaSection(book: Book) {
             book.pages?.let { add(stringResource(R.string.meta_pages) to it.toString()) }
             book.publishedYear?.let { add(stringResource(R.string.meta_published) to it.toString()) }
             add(stringResource(R.string.meta_date_added) to book.dateAdded.format(DateFormatters.displayDate))
-            if (book.lists.isNotEmpty()) {
-                add(stringResource(R.string.meta_lists) to book.lists.joinToString(", ") { it.name })
-            }
         }
 
     MetaRows(averageRating = book.averageRating, items = items)
@@ -469,10 +491,12 @@ private fun BookDetailContentPreview() {
     BooklineTheme(dynamicColor = false) {
         BookDetailContent(
             book = PreviewData.bookRead,
+            lists = PreviewData.lists,
             canEdit = true,
             onStatusChange = {},
             onRatingChange = {},
             onEditionClick = {},
+            onListsChange = { _, _, _ -> },
             onReadingChange = { _, _, _ -> },
             onReadingAdd = { _, _ -> },
             onReadingRemove = {},
@@ -487,10 +511,12 @@ private fun BookDetailContentToReadPreview() {
     BooklineTheme(dynamicColor = false) {
         BookDetailContent(
             book = PreviewData.bookToRead,
+            lists = PreviewData.lists,
             canEdit = true,
             onStatusChange = {},
             onRatingChange = {},
             onEditionClick = {},
+            onListsChange = { _, _, _ -> },
             onReadingChange = { _, _, _ -> },
             onReadingAdd = { _, _ -> },
             onReadingRemove = {},

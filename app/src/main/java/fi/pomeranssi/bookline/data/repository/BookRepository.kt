@@ -4,8 +4,10 @@ import fi.pomeranssi.bookline.data.db.BookRow
 import fi.pomeranssi.bookline.data.db.LibraryDao
 import fi.pomeranssi.bookline.data.db.SyncInfoEntity
 import fi.pomeranssi.bookline.data.db.ToReadPlaceEntity
+import fi.pomeranssi.bookline.data.db.UserListEntity
 import fi.pomeranssi.bookline.data.network.Library
 import fi.pomeranssi.bookline.domain.model.Book
+import fi.pomeranssi.bookline.domain.model.BookList
 import fi.pomeranssi.bookline.domain.model.OrderRow
 import fi.pomeranssi.bookline.domain.model.ReadingStatus
 import fi.pomeranssi.bookline.domain.model.Series
@@ -26,6 +28,12 @@ class BookRepository(
             .flowOn(Dispatchers.Default)
 
     fun observeBook(id: Int): Flow<Book?> = observeBooks().map { books -> books.firstOrNull { it.id == id } }
+
+    /** The user's lists in no special order, also the ones without books. */
+    fun observeLists(): Flow<List<BookList>> =
+        libraryDao.observeUserLists().map { rows ->
+            rows.map { BookList(id = it.id, name = it.name) }
+        }
 
     /** The books to read. The ones without a place come first, with the latest added first. */
     fun observeToReadBooks(): Flow<List<Book>> =
@@ -83,6 +91,7 @@ class BookRepository(
     suspend fun replaceLibrary(library: Library) =
         libraryDao.replaceAll(
             rows = library.books.map(BookRow::fromDomain),
+            userLists = library.lists.map { it.toEntity() },
             places =
                 library.orderList
                     ?.rows
@@ -112,10 +121,14 @@ class BookRepository(
     /** Saves [book] over its old version, if there is one. */
     suspend fun saveBook(book: Book) = libraryDao.replaceBook(BookRow.fromDomain(book))
 
+    suspend fun saveList(list: BookList) = libraryDao.saveUserLists(listOf(list.toEntity()))
+
     suspend fun deleteBook(id: Int) = libraryDao.deleteBook(id)
 
     suspend fun deleteAll() = libraryDao.deleteAll()
 }
+
+private fun BookList.toEntity() = UserListEntity(id = id, name = name)
 
 private fun OrderRow.toEntity() = ToReadPlaceEntity(rowId = id, hardcoverBookId = hardcoverBookId, position = position)
 

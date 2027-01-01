@@ -100,6 +100,8 @@ are written for the website and don't mention the API:
 - [x] Replace the token with OAuth.
 - [x] Read the policies page of Hardcover.
 - [x] Update the privacy policy.
+- [x] Add the lists to the privacy policy: the lists that the user makes in the app, the books that
+      the user puts on lists or takes off them, and the names of the empty lists on the device.
 - [x] Update the Play Store listing (EN + FI) and its screenshots.
 - [x] Show the disclaimer, the license, the app version and a link to the privacy policy on the
       About screen.
